@@ -55,3 +55,4 @@ Este documento define as regras obrigatórias para qualquer agente de IA ou dese
   2. Verifique o comportamento visual em modo headless/background (proibido abrir janelas visíveis de navegador na tela do usuário).
   3. Faça commit seguindo **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`).
   4. Execute `git push origin main` para manter o repositório no GitHub da conta `seytanir` **sempre atualizado**.
+  5. Todo push para `main` dispara automaticamente o deploy para o **GitHub Pages** via `.github/workflows/deploy-pages.yml`; por isso, **nunca** dê push sem garantir `npm test` e `npm run build` verdes.

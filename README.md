@@ -21,6 +21,12 @@ Estrelando **Cledenir — O Fantasma do PABX**, empunhando dois **badiscos de te
 
 ---
 
+## Jogar Online (GitHub Pages)
+- URL pública: `https://seytanir.github.io/noc_warriors/`
+- Todo `git push` na branch `main` executa testes, gera o build de produção e publica automaticamente via `.github/workflows/deploy-pages.yml`.
+
+---
+
 ## Como Rodar Localmente
 
 ```bash
