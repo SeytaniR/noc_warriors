@@ -1,0 +1,83 @@
+{
+  "app": {
+    "title": "NOC WARRIORS",
+    "subtitle": "RL NET • OPERATIONS UNLEASHED",
+    "loading": "BOOTING RACKS & BUTT-SETS..."
+  },
+  "hero": {
+    "name": "CLEDENIR",
+    "epithet": "The Ghost of PBX",
+    "bio": "Armed with twin telecom lineman butt-sets tethered by coiled phone cords, he resolves every critical outage ticket with 90V AC fury!"
+  },
+  "hud": {
+    "hp": "SIGNAL",
+    "fury": "SIP FURY",
+    "wave": "TICKET",
+    "score": "SLA",
+    "combo": "COMBO",
+    "furyReady": "FURY READY!",
+    "furyActive": "SIP TRUNK OVERDRIVE!",
+    "holdMusicActive": "ON HOLD...",
+    "pauseBtn": "Pause",
+    "settingsBtn": "Settings"
+  },
+  "skills": {
+    "attack": "Butt-Sets",
+    "dash": "Cable Dash",
+    "grapple": "Alligator Hook",
+    "shock90v": "90V Shock",
+    "holdMusic": "Hold Music",
+    "sipFury": "SIP Fury"
+  },
+  "touch": {
+    "left": "Left",
+    "right": "Right",
+    "jump": "Jump",
+    "down": "Drop",
+    "attack": "ATK",
+    "dash": "DASH",
+    "grapple": "HOOK",
+    "shock90v": "90V",
+    "holdMusic": "HOLD",
+    "sipFury": "FURY"
+  },
+  "modals": {
+    "play": "ANSWER TICKET",
+    "resume": "RESUME SHIFT",
+    "restart": "REBOOT LINK",
+    "settings": "SETTINGS",
+    "backToMenu": "TITLE SCREEN",
+    "close": "CLOSE",
+    "pauseTitle": "SHIFT PAUSED",
+    "pauseDesc": "Checking Grafana metrics before jumping back into the rack fray.",
+    "settingsTitle": "NOC CONSOLE",
+    "languageLabel": "Language / Idioma",
+    "masterVolLabel": "Master Volume",
+    "sfxVolLabel": "Sound Effects (SFX)",
+    "musicVolLabel": "Music Volume",
+    "touchOverrideLabel": "Show Touch Controls",
+    "gameOverTitle": "LINK DOWN!",
+    "gameOverSubtitle": "Packet flood overwhelmed the PBX... Time to fail over!",
+    "finalWave": "Tickets Cleared",
+    "finalScore": "SLA Score",
+    "bestCombo": "Max Combo",
+    "controlsHintTitle": "QUICK CONTROLS",
+    "controlsHintBody": "Move: A/D or Arrows • Jump: W/Space • Attack: J/Z • Dash: Q/E • Hook: K/X • 90V: L/C • Hold: U/V • Fury: I/Shift"
+  },
+  "callouts": {
+    "shock90v": "90V RING!",
+    "grapple": "ALLIGATOR CLIP!",
+    "crossLine": "CROSSED LINE!",
+    "holdMusic": "PLEASE HOLD!",
+    "sipFury": "SIP TRUNK FURY!",
+    "waveStart": "OUTAGE #{wave}!",
+    "waveClear": "TICKET CLOSED!",
+    "loopSmash": "SWITCH LOOP!",
+    "ddosHit": "PACKET DROP!",
+    "parry": "LINE BUSY!"
+  },
+  "enemies": {
+    "botnet_ddos": "Botnet DDoS",
+    "switch_loop": "Switch Loop"
+  }
+}

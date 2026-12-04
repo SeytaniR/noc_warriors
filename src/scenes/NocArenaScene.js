@@ -1,0 +1,148 @@
+/**
+ * @file NocArenaScene.js
+ * @description Scene orchestrator assembling the ECS World, platforms, systems,
+ * and hero entity for the RL NET NOC Server Room arena.
+ * Emits throttled HUD snapshot updates via EventBus without touching the DOM.
+ */
+
+import { NOC_ARENA } from '../data/arenaLayout.js';
+import { World } from '../ecs/World.js';
+import { createPlatform } from '../ecs/components/PlatformComponent.js';
+import { spawnHero } from '../factories/HeroFactory.js';
+import { PlayerInputSystem } from '../ecs/systems/PlayerInputSystem.js';
+import { AiSystem } from '../ecs/systems/AiSystem.js';
+import { WaveSpawnerSystem } from '../ecs/systems/WaveSpawnerSystem.js';
+import { PhysicsSystem } from '../ecs/systems/PhysicsSystem.js';
+import { CollisionSystem } from '../ecs/systems/CollisionSystem.js';
+import { CombatSystem } from '../ecs/systems/CombatSystem.js';
+import { AnimationSystem } from '../ecs/systems/AnimationSystem.js';
+import { ParticleSystem } from '../ecs/systems/ParticleSystem.js';
+import { CameraSystem } from '../ecs/systems/CameraSystem.js';
+import { RenderSystem } from '../ecs/systems/RenderSystem.js';
+
+/**
+ * Coordinates the NOC Warriors arena lifecycle and ECS systems.
+ */
+export class NocArenaScene {
+  /**
+   * @param {object} deps - Scene service dependencies.
+   * @param {import('../core/EventBus.js').EventBus} deps.eventBus
+   * @param {import('../core/InputManager.js').InputManager} deps.input
+   * @param {import('../core/AssetLoader.js').AssetLoader} deps.assets
+   * @param {import('../core/ViewportManager.js').ViewportManager} deps.viewport
+   * @param {import('../i18n/I18nManager.js').I18nManager} deps.i18n
+   * @param {import('../core/GameLoop.js').GameLoop} deps.gameLoop
+   */
+  constructor({ eventBus, input, assets, viewport, i18n, gameLoop }) {
+    this.eventBus = eventBus;
+    this.input = input;
+    this.assets = assets;
+    this.viewport = viewport;
+    this.i18n = i18n;
+    this.gameLoop = gameLoop;
+
+    this.world = new World(eventBus, { arena: NOC_ARENA });
+    this.heroId = null;
+
+    this.waveSystem = new WaveSpawnerSystem(NOC_ARENA, i18n);
+    this.combatSystem = new CombatSystem(eventBus, i18n, gameLoop);
+    this.cameraSystem = new CameraSystem(viewport, NOC_ARENA, eventBus);
+    this.renderSystem = new RenderSystem(assets, this.cameraSystem, viewport, NOC_ARENA);
+
+    // Register systems in deterministic simulation order
+    this.world
+      .addSystem(new PlayerInputSystem(input, i18n))
+      .addSystem(new AiSystem(i18n))
+      .addSystem(this.waveSystem)
+      .addSystem(new PhysicsSystem(NOC_ARENA))
+      .addSystem(new CollisionSystem())
+      .addSystem(this.combatSystem)
+      .addSystem(new AnimationSystem())
+      .addSystem(new ParticleSystem())
+      .addSystem(this.cameraSystem)
+      .addSystem(this.renderSystem);
+  }
+
+  /**
+   * Initialize or reset the arena floor, server-rack platforms, waves, and Cledenir.
+   */
+  reset() {
+    this.world.clearEntities();
+    this.waveSystem.reset();
+
+    for (const plat of NOC_ARENA.platforms) {
+      const pid = this.world.createEntity();
+      this.world.addComponent(pid, 'platform', createPlatform(plat));
+    }
+
+    this.heroId = spawnHero(
+      this.world,
+      'cledenir',
+      NOC_ARENA.playerSpawn.x,
+      NOC_ARENA.playerSpawn.y
+    );
+
+    // Snap camera immediately to hero spawn
+    this.cameraSystem.x = NOC_ARENA.playerSpawn.x;
+    this.cameraSystem.y = NOC_ARENA.playerSpawn.y - 120;
+    this.emitHudSnapshot();
+  }
+
+  /**
+   * Advance ECS simulation by fixed step `dt` and publish HUD state.
+   * @param {number} dt - Fixed timestep in seconds.
+   */
+  update(dt) {
+    this.world.update(dt);
+    this.emitHudSnapshot();
+  }
+
+  /**
+   * Tick visual-only effects (screen shake decay) during hitstop frames.
+   * @param {number} dt - Raw frame delta in seconds.
+   */
+  tickVisual(dt) {
+    this.cameraSystem.tickVisual(dt);
+  }
+
+  /**
+   * Render current ECS state onto the 2D canvas context.
+   * @param {CanvasRenderingContext2D} ctx - Canvas 2D context.
+   */
+  render(ctx) {
+    this.world.render(ctx);
+  }
+
+  /**
+   * Publish lightweight HUD telemetry over EventBus for HudController.
+   */
+  emitHudSnapshot() {
+    if (this.heroId === null) return;
+    const h = this.world.getComponent(this.heroId, 'health');
+    const c = this.world.getComponent(this.heroId, 'combat');
+    const pc = this.world.getComponent(this.heroId, 'playerControl');
+    if (!h || !c || !pc) return;
+
+    this.eventBus.emit('hud:update', {
+      hp: h.current,
+      maxHp: h.max,
+      fury: c.fury,
+      maxFury: c.maxFury,
+      furyActive: c.furyActiveTimer > 0,
+      holdMusicActive: c.holdMusicTimer > 0,
+      wave: this.waveSystem.wave,
+      score: pc.score,
+      combo: c.comboCount,
+      bestCombo: c.bestCombo,
+      cooldowns: { ...c.cooldowns }
+    });
+  }
+
+  /**
+   * Clean up scene system listeners.
+   */
+  destroy() {
+    this.combatSystem.destroy();
+    this.cameraSystem.destroy();
+  }
+}

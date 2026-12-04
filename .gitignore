@@ -1,0 +1,18 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+.vite/
+
+# Raw unsegmented AI assets (processed RGBA sheets live in public/assets/)
+assets_raw/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+
+# Capacitor Android build artifacts
+android/build/
+android/app/build/
+android/.gradle/
+*.apk
+*.aab

@@ -1,0 +1,83 @@
+{
+  "app": {
+    "title": "NOC WARRIORS",
+    "subtitle": "RL NET • OPERACIONES EN FURIA",
+    "loading": "INICIANDO RACKS Y BADISCOS..."
+  },
+  "hero": {
+    "name": "CLEDENIR",
+    "epithet": "El Fantasma del PBX",
+    "bio": "Armado con dos teléfonos de prueba de línea atados por cables espiralados, resuelve cada incidente crítico a pura descarga de 90V AC!"
+  },
+  "hud": {
+    "hp": "SEÑAL",
+    "fury": "FURIA SIP",
+    "wave": "TICKET",
+    "score": "SLA",
+    "combo": "COMBO",
+    "furyReady": "¡FURIA LISTA!",
+    "furyActive": "¡SIP TRUNK OVERDRIVE!",
+    "holdMusicActive": "EN ESPERA...",
+    "pauseBtn": "Pausar",
+    "settingsBtn": "Ajustes"
+  },
+  "skills": {
+    "attack": "Badiscos",
+    "dash": "Esquiva",
+    "grapple": "Pinza Cocodrilo",
+    "shock90v": "Choque 90V",
+    "holdMusic": "Espera",
+    "sipFury": "Furia SIP"
+  },
+  "touch": {
+    "left": "Izquierda",
+    "right": "Derecha",
+    "jump": "Saltar",
+    "down": "Bajar",
+    "attack": "ATQ",
+    "dash": "DASH",
+    "grapple": "PINZA",
+    "shock90v": "90V",
+    "holdMusic": "ESPERA",
+    "sipFury": "FURIA"
+  },
+  "modals": {
+    "play": "ATENDER TICKET",
+    "resume": "CONTINUAR TURNO",
+    "restart": "REINICIAR ENLACE",
+    "settings": "AJUSTES",
+    "backToMenu": "PANTALLA INICIAL",
+    "close": "CERRAR",
+    "pauseTitle": "TURNO PAUSADO",
+    "pauseDesc": "Revisando las gráficas de Grafana antes de volver a la pelea.",
+    "settingsTitle": "CONSOLA DEL NOC",
+    "languageLabel": "Idioma / Language",
+    "masterVolLabel": "Volumen General",
+    "sfxVolLabel": "Efectos (SFX)",
+    "musicVolLabel": "Música",
+    "touchOverrideLabel": "Mostrar Controles Táctiles",
+    "gameOverTitle": "¡LINK DOWN!",
+    "gameOverSubtitle": "La tormenta de paquetes tumbó el PBX... ¡A levantar el respaldo!",
+    "finalWave": "Tickets Resueltos",
+    "finalScore": "Puntuación SLA",
+    "bestCombo": "Mejor Combo",
+    "controlsHintTitle": "CONTROLES RÁPIDOS",
+    "controlsHintBody": "Mover: A/D o Flechas • Saltar: W/Espacio • Ataque: J/Z • Dash: Q/E • Pinza: K/X • 90V: L/C • Espera: U/V • Furia: I/Shift"
+  },
+  "callouts": {
+    "shock90v": "¡90V AC!",
+    "grapple": "¡PINZA COCODRILO!",
+    "crossLine": "¡LÍNEA CRUZADA!",
+    "holdMusic": "¡ESPERE EN LÍNEA!",
+    "sipFury": "¡FURIA SIP TRUNK!",
+    "waveStart": "¡INCIDENTE #{wave}!",
+    "waveClear": "¡TICKET CERRADO!",
+    "loopSmash": "¡BUCLE DE SWITCH!",
+    "ddosHit": "¡PAQUETE PERDIDO!",
+    "parry": "¡LÍNEA OCUPADA!"
+  },
+  "enemies": {
+    "botnet_ddos": "Botnet DDoS",
+    "switch_loop": "Bucle de Switch"
+  }
+}

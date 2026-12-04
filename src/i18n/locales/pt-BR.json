@@ -1,0 +1,83 @@
+{
+  "app": {
+    "title": "NOC WARRIORS",
+    "subtitle": "RL NET • OPERAÇÕES EM FÚRIA",
+    "loading": "SUBINDO RACKS & BADISCOS..."
+  },
+  "hero": {
+    "name": "CLEDENIR",
+    "epithet": "O Fantasma do PABX",
+    "bio": "Armado com dois badiscos de telefonia amarrados por cabos espiralados, ele atende cada chamado crítico na base da pancada 90V AC!"
+  },
+  "hud": {
+    "hp": "SINAL",
+    "fury": "FÚRIA SIP",
+    "wave": "CHAMADO",
+    "score": "SLA",
+    "combo": "COMBO",
+    "furyReady": "FÚRIA PRONTA!",
+    "furyActive": "SIP TRUNK OVERDRIVE!",
+    "holdMusicActive": "EM ESPERA...",
+    "pauseBtn": "Pausar",
+    "settingsBtn": "Ajustes"
+  },
+  "skills": {
+    "attack": "Badiscos",
+    "dash": "Esquiva",
+    "grapple": "Garra Jacaré",
+    "shock90v": "Choque 90V",
+    "holdMusic": "Espera",
+    "sipFury": "Fúria SIP"
+  },
+  "touch": {
+    "left": "Esquerda",
+    "right": "Direita",
+    "jump": "Pular",
+    "down": "Descer",
+    "attack": "ATQ",
+    "dash": "DASH",
+    "grapple": "GARRA",
+    "shock90v": "90V",
+    "holdMusic": "ESPERA",
+    "sipFury": "FÚRIA"
+  },
+  "modals": {
+    "play": "ATENDER CHAMADO",
+    "resume": "CONTINUAR TURNO",
+    "restart": "REINICIAR LINK",
+    "settings": "CONFIGURAÇÕES",
+    "backToMenu": "PAINEL INICIAL",
+    "close": "FECHAR",
+    "pauseTitle": "CHAMADO PAUSADO",
+    "pauseDesc": "Dando aquela conferida no Grafana antes de voltar pro combate.",
+    "settingsTitle": "PAINEL DO NOC",
+    "languageLabel": "Idioma / Language",
+    "masterVolLabel": "Volume Geral",
+    "sfxVolLabel": "Efeitos (SFX)",
+    "musicVolLabel": "Trilha Sonora",
+    "touchOverrideLabel": "Exibir Controles Touch",
+    "gameOverTitle": "LINK DOWN!",
+    "gameOverSubtitle": "Os pacotes derrubaram o PABX... Hora de subir o backup!",
+    "finalWave": "Chamados Resolvidos",
+    "finalScore": "Pontuação SLA",
+    "bestCombo": "Maior Combo",
+    "controlsHintTitle": "CONTROLES RÁPIDOS",
+    "controlsHintBody": "Mover: A/D ou Setas • Pular: W/Espaço • Badiscos: J/Z • Dash: Q/E • Garra: K/X • 90V: L/C • Espera: U/V • Fúria: I/Shift"
+  },
+  "callouts": {
+    "shock90v": "90V AC!",
+    "grapple": "GARRA JACARÉ!",
+    "crossLine": "LINHA CRUZADA!",
+    "holdMusic": "AGUARDE NA LINHA!",
+    "sipFury": "FÚRIA DO SIP TRUNK!",
+    "waveStart": "INCIDENTE #{wave}!",
+    "waveClear": "CHAMADO FECHADO!",
+    "loopSmash": "LOOP DETECTADO!",
+    "ddosHit": "PACOTE PERDIDO!",
+    "parry": "RAMAL BLOQUEADO!"
+  },
+  "enemies": {
+    "botnet_ddos": "Botnet DDoS",
+    "switch_loop": "Loop de Switch"
+  }
+}

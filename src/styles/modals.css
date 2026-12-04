@@ -1,0 +1,238 @@
+/**
+ * @file modals.css
+ * @description Comic-book HQ styled modals for Title Screen, Pause,
+ * Settings, and Game Over summary. Scales cleanly down to mobile portrait.
+ */
+
+.comic-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(6, 8, 15, 0.8);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2.5vmin, 24px);
+  overflow-y: auto;
+}
+
+.modal-card {
+  background: linear-gradient(155deg, var(--bg-panel) 0%, #0e1322 100%);
+  border: var(--ink-border);
+  border-radius: clamp(10px, 1.5vmin, 16px);
+  box-shadow: var(--comic-shadow);
+  padding: clamp(14px, 2.6vmin, 28px);
+  max-width: min(94vw, 760px);
+  max-height: 92%;
+  overflow-y: auto;
+  color: var(--text-light);
+}
+
+.compact-card {
+  width: min(92vw, 440px);
+  text-align: center;
+}
+
+.compact-card h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  color: var(--accent-yellow);
+  text-shadow: 2px 2px 0 var(--ink-black);
+  margin: 0 0 8px;
+}
+
+.compact-card p {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  margin: 0 0 16px;
+}
+
+.title-card {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) 1fr;
+  gap: clamp(12px, 2.4vmin, 24px);
+  align-items: center;
+}
+
+.title-hero-art img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: var(--ink-border);
+  border-radius: var(--radius-comic);
+  box-shadow: var(--comic-shadow);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--accent-cyan);
+}
+
+.game-logo {
+  margin: 4px 0 8px;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  line-height: 1;
+  color: var(--accent-yellow);
+  text-shadow: 4px 4px 0 var(--ink-black);
+  transform: skewX(-4deg);
+}
+
+.hero-tag {
+  display: inline-block;
+  background: var(--accent-red);
+  border: 2px solid var(--ink-black);
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: var(--fs-sm);
+  margin-bottom: 8px;
+}
+
+.hero-bio {
+  margin: 0 0 12px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.controls-preview {
+  background: rgba(9, 12, 22, 0.72);
+  border: 2px solid var(--ink-black);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 14px;
+  font-size: var(--fs-xs);
+}
+
+.controls-preview strong {
+  color: var(--accent-yellow);
+  display: block;
+  margin-bottom: 3px;
+}
+
+.controls-preview p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.modal-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.title-copy .modal-btn-row {
+  justify-content: flex-start;
+}
+
+.modal-btn-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.comic-btn {
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  letter-spacing: 0.04em;
+  padding: clamp(8px, 1.4vmin, 12px) clamp(14px, 2.5vmin, 24px);
+  border: var(--ink-border);
+  border-radius: var(--radius-comic);
+  background: var(--bg-panel-alt);
+  color: var(--text-light);
+  box-shadow: var(--comic-shadow-sm);
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+
+.comic-btn:hover {
+  filter: brightness(1.1);
+}
+
+.comic-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink-black);
+}
+
+.comic-btn-primary {
+  background: var(--accent-yellow);
+  color: var(--ink-black);
+}
+
+.comic-btn-danger {
+  background: var(--accent-red);
+  color: #ffffff;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+
+.setting-row input[type='range'] {
+  width: 48%;
+  accent-color: var(--accent-yellow);
+}
+
+.comic-select {
+  background: var(--bg-deep);
+  color: var(--text-light);
+  border: 2px solid var(--ink-black);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: var(--fs-sm);
+}
+
+.gameover-title {
+  color: var(--accent-red) !important;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.summary-box {
+  background: var(--bg-deep);
+  border: 2px solid var(--ink-black);
+  border-radius: 8px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.summary-box strong {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  color: var(--accent-yellow);
+}
+
+@media (max-width: 600px) {
+  .title-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .title-hero-art img {
+    max-width: 130px;
+    margin: 0 auto;
+    display: block;
+  }
+  .title-copy .modal-btn-row {
+    justify-content: center;
+  }
+}

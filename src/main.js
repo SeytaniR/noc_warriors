@@ -1,0 +1,147 @@
+/**
+ * @file main.js
+ * @description Slim application bootstrap wiring Core services, i18n, procedural
+ * Web Audio, NocArenaScene, and UI controllers cleanly together.
+ */
+
+import { EventBus } from './core/EventBus.js';
+import { AssetLoader } from './core/AssetLoader.js';
+import { ViewportManager } from './core/ViewportManager.js';
+import { InputManager } from './core/InputManager.js';
+import { GameLoop } from './core/GameLoop.js';
+import { I18nManager } from './i18n/I18nManager.js';
+import { AudioEngine } from './audio/AudioEngine.js';
+import { SfxSynth } from './audio/SfxSynth.js';
+import { MusicSynth } from './audio/MusicSynth.js';
+import { NocArenaScene } from './scenes/NocArenaScene.js';
+import { HudController } from './ui/HudController.js';
+import { ModalController } from './ui/ModalController.js';
+import { TouchControlsController } from './ui/TouchControlsController.js';
+
+const ASSET_MANIFEST = {
+  cledenir_sheet: './assets/cledenir_sheet.png',
+  cledenir_portrait: './assets/cledenir_portrait.png',
+  enemy_drone_sheet: './assets/enemy_drone_sheet.png',
+  enemy_switch_sheet: './assets/enemy_switch_sheet.png',
+  vfx_sheet: './assets/vfx_sheet.png',
+  noc_arena_bg: './assets/noc_arena_bg.png'
+};
+
+/**
+ * Initialize and launch NOC Warriors.
+ */
+async function bootstrap() {
+  const eventBus = new EventBus();
+  const i18n = new I18nManager(eventBus);
+  i18n.translateDOM();
+
+  const canvas = document.getElementById('game-canvas');
+  const stageContainer = document.getElementById('stage-container');
+  const ctx = canvas.getContext('2d');
+
+  const viewport = new ViewportManager(canvas, stageContainer, eventBus);
+  const input = new InputManager(eventBus);
+  const assets = new AssetLoader();
+
+  const audioEngine = new AudioEngine(eventBus);
+  new SfxSynth(audioEngine, eventBus);
+  const music = new MusicSynth(audioEngine, eventBus);
+
+  await assets.loadAll(ASSET_MANIFEST);
+  viewport.update();
+
+  let gameState = 'menu'; // 'menu' | 'playing' | 'paused' | 'gameover'
+
+  const gameLoop = new GameLoop({
+    onUpdate: (dt) => {
+      if (gameState === 'playing') {
+        scene.update(dt);
+        if (input.justPressed('pause')) {
+          pauseGame();
+        }
+      }
+    },
+    onVisualTick: (dt) => {
+      scene.tickVisual(dt);
+    },
+    onRender: () => {
+      scene.render(ctx);
+    }
+  });
+
+  const scene = new NocArenaScene({
+    eventBus,
+    input,
+    assets,
+    viewport,
+    i18n,
+    gameLoop
+  });
+
+  const hud = new HudController(eventBus);
+  const modals = new ModalController({ eventBus, i18n, audioEngine, viewport });
+  new TouchControlsController(input);
+
+  /** Transition into active gameplay. */
+  function startNewGame() {
+    scene.reset();
+    gameState = 'playing';
+    gameLoop.setPaused(false);
+    hud.setVisible(true);
+    modals.show('none');
+    music.start();
+  }
+
+  /** Pause gameplay and show Pause modal. */
+  function pauseGame() {
+    if (gameState !== 'playing') return;
+    gameState = 'paused';
+    gameLoop.setPaused(true);
+    input.clearAll();
+    modals.show('pause');
+  }
+
+  /** Resume paused gameplay. */
+  function resumeGame() {
+    if (gameState !== 'paused') return;
+    gameState = 'playing';
+    gameLoop.setPaused(false);
+    modals.show('none');
+  }
+
+  /** Return cleanly to Title Screen. */
+  function backToMenu() {
+    scene.reset();
+    gameState = 'menu';
+    gameLoop.setPaused(true);
+    hud.setVisible(false);
+    music.stop();
+    modals.show('title');
+  }
+
+  eventBus.on('ui:startGame', startNewGame);
+  eventBus.on('ui:restartGame', startNewGame);
+  eventBus.on('ui:pauseGame', pauseGame);
+  eventBus.on('ui:resumeGame', resumeGame);
+  eventBus.on('ui:mainMenu', backToMenu);
+
+  eventBus.on('game:over', ({ score, bestCombo }) => {
+    gameState = 'gameover';
+    gameLoop.setPaused(true);
+    music.stop();
+    modals.showGameOver({
+      wave: scene.waveSystem.wave,
+      score,
+      bestCombo
+    });
+  });
+
+  // Render initial backdrop frame behind the Title Screen
+  scene.reset();
+  gameLoop.setPaused(true);
+  hud.setVisible(false);
+  modals.show('title');
+  gameLoop.start();
+}
+
+bootstrap();

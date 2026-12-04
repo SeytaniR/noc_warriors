@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-layout-mode="desktop" data-show-touch="false">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0e18" />
+    <title>NOC Warriors</title>
+    <link rel="stylesheet" href="./src/styles/tokens.css" />
+    <link rel="stylesheet" href="./src/styles/layout.css" />
+    <link rel="stylesheet" href="./src/styles/hud.css" />
+    <link rel="stylesheet" href="./src/styles/modals.css" />
+    <link rel="stylesheet" href="./src/styles/touch.css" />
+  </head>
+  <body>
+    <div id="app-shell">
+      <!-- Gameplay Stage + Overlay HUD -->
+      <main id="stage-container">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- In-Game Comic HUD -->
+        <header id="hud-overlay" class="hud-hidden" aria-live="polite">
+          <div class="hud-left">
+            <img
+              id="hud-portrait"
+              src="./assets/cledenir_portrait.png"
+              alt="Cledenir"
+              class="comic-frame"
+            />
+            <div class="hud-bars">
+              <div class="hud-hero-line">
+                <span class="hud-hero-name" data-i18n="hero.name"></span>
+                <span class="hud-badge hud-wave">
+                  <span data-i18n="hud.wave"></span> #<span id="hud-wave-num">1</span>
+                </span>
+              </div>
+
+              <!-- Signal (HP) Bar -->
+              <div class="bar-group">
+                <span class="bar-label" data-i18n="hud.hp"></span>
+                <div class="bar-track">
+                  <div id="hud-hp-fill" class="bar-fill bar-hp"></div>
+                  <span id="hud-hp-text" class="bar-val">140 / 140</span>
+                </div>
+              </div>
+
+              <!-- SIP Fury Bar -->
+              <div class="bar-group">
+                <span class="bar-label" data-i18n="hud.fury"></span>
+                <div class="bar-track">
+                  <div id="hud-fury-fill" class="bar-fill bar-fury"></div>
+                  <span id="hud-fury-text" class="bar-val">0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="hud-stats">
+              <div class="stat-pill">
+                <span class="stat-key" data-i18n="hud.score"></span>
+                <span id="hud-score-val" class="stat-num">0</span>
+              </div>
+              <div id="hud-combo-pill" class="stat-pill stat-combo hidden">
+                <span id="hud-combo-num" class="stat-num">0x</span>
+                <span class="stat-key" data-i18n="hud.combo"></span>
+              </div>
+            </div>
+
+            <div class="hud-actions">
+              <button
+                id="btn-hud-settings"
+                class="comic-icon-btn"
+                type="button"
+                data-i18n-aria="hud.settingsBtn"
+              >
+                ⚙
+              </button>
+              <button
+                id="btn-hud-pause"
+                class="comic-icon-btn"
+                type="button"
+                data-i18n-aria="hud.pauseBtn"
+              >
+                ❚❚
+              </button>
+            </div>
+          </div>
+
+          <!-- Desktop Skill Bar -->
+          <div id="hud-skill-strip">
+            <div class="skill-chip" data-skill="attack">
+              <kbd>J</kbd>
+              <span data-i18n="skills.attack"></span>
+            </div>
+            <div class="skill-chip" data-skill="dash">
+              <kbd>Q</kbd>
+              <span data-i18n="skills.dash"></span>
+              <span class="cd-badge" id="cd-dash"></span>
+            </div>
+            <div class="skill-chip" data-skill="grapple">
+              <kbd>K</kbd>
+              <span data-i18n="skills.grapple"></span>
+              <span class="cd-badge" id="cd-grapple"></span>
+            </div>
+            <div class="skill-chip" data-skill="shock90v">
+              <kbd>L</kbd>
+              <span data-i18n="skills.shock90v"></span>
+              <span class="cd-badge" id="cd-shock90v"></span>
+            </div>
+            <div class="skill-chip" data-skill="holdMusic">
+              <kbd>U</kbd>
+              <span data-i18n="skills.holdMusic"></span>
+              <span class="cd-badge" id="cd-holdMusic"></span>
+            </div>
+            <div class="skill-chip skill-fury-chip" data-skill="sipFury">
+              <kbd>I</kbd>
+              <span data-i18n="skills.sipFury"></span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Title / Menu Modal -->
+        <section id="modal-title" class="comic-modal">
+          <div class="modal-card title-card">
+            <div class="title-hero-art">
+              <img src="./assets/cledenir_portrait.png" alt="Cledenir" />
+            </div>
+            <div class="title-copy">
+              <p class="eyebrow" data-i18n="app.subtitle"></p>
+              <h1 class="game-logo" data-i18n="app.title"></h1>
+              <div class="hero-tag">
+                <strong data-i18n="hero.name"></strong> —
+                <span data-i18n="hero.epithet"></span>
+              </div>
+              <p class="hero-bio" data-i18n="hero.bio"></p>
+
+              <div class="controls-preview">
+                <strong data-i18n="modals.controlsHintTitle"></strong>
+                <p data-i18n="modals.controlsHintBody"></p>
+              </div>
+
+              <div class="modal-btn-row">
+                <button id="btn-play" class="comic-btn comic-btn-primary" type="button" data-i18n="modals.play"></button>
+                <button id="btn-open-settings" class="comic-btn" type="button" data-i18n="modals.settings"></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pause Modal -->
+        <section id="modal-pause" class="comic-modal hidden">
+          <div class="modal-card compact-card">
+            <h2 data-i18n="modals.pauseTitle"></h2>
+            <p data-i18n="modals.pauseDesc"></p>
+            <div class="modal-btn-col">
+              <button id="btn-resume" class="comic-btn comic-btn-primary" type="button" data-i18n="modals.resume"></button>
+              <button id="btn-pause-settings" class="comic-btn" type="button" data-i18n="modals.settings"></button>
+              <button id="btn-pause-restart" class="comic-btn comic-btn-danger" type="button" data-i18n="modals.restart"></button>
+              <button id="btn-pause-menu" class="comic-btn" type="button" data-i18n="modals.backToMenu"></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings Modal -->
+        <section id="modal-settings" class="comic-modal hidden">
+          <div class="modal-card compact-card">
+            <h2 data-i18n="modals.settingsTitle"></h2>
+
+            <div class="setting-row">
+              <label for="select-language" data-i18n="modals.languageLabel"></label>
+              <select id="select-language" class="comic-select">
+                <option value="pt-BR">Português (BR)</option>
+                <option value="en">English</option>
+                <option value="es">Español</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <label for="range-master" data-i18n="modals.masterVolLabel"></label>
+              <input id="range-master" type="range" min="0" max="100" value="75" />
+            </div>
+
+            <div class="setting-row">
+              <label for="range-sfx" data-i18n="modals.sfxVolLabel"></label>
+              <input id="range-sfx" type="range" min="0" max="100" value="85" />
+            </div>
+
+            <div class="setting-row">
+              <label for="range-music" data-i18n="modals.musicVolLabel"></label>
+              <input id="range-music" type="range" min="0" max="100" value="45" />
+            </div>
+
+            <div class="setting-row setting-toggle">
+              <label for="chk-force-touch" data-i18n="modals.touchOverrideLabel"></label>
+              <input id="chk-force-touch" type="checkbox" />
+            </div>
+
+            <div class="modal-btn-row">
+              <button id="btn-close-settings" class="comic-btn comic-btn-primary" type="button" data-i18n="modals.close"></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Game Over Modal -->
+        <section id="modal-gameover" class="comic-modal hidden">
+          <div class="modal-card compact-card">
+            <h2 class="gameover-title" data-i18n="modals.gameOverTitle"></h2>
+            <p data-i18n="modals.gameOverSubtitle"></p>
+
+            <div class="summary-grid">
+              <div class="summary-box">
+                <span data-i18n="modals.finalWave"></span>
+                <strong id="go-wave">1</strong>
+              </div>
+              <div class="summary-box">
+                <span data-i18n="modals.finalScore"></span>
+                <strong id="go-score">0</strong>
+              </div>
+              <div class="summary-box">
+                <span data-i18n="modals.bestCombo"></span>
+                <strong id="go-combo">0</strong>
+              </div>
+            </div>
+
+            <div class="modal-btn-row">
+              <button id="btn-go-restart" class="comic-btn comic-btn-primary" type="button" data-i18n="modals.restart"></button>
+              <button id="btn-go-menu" class="comic-btn" type="button" data-i18n="modals.backToMenu"></button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Responsive Touch Control Deck (Auto-positioned for Portrait vs Landscape) -->
+      <nav id="touch-deck" aria-label="Touch Controls">
+        <div class="touch-dpad">
+          <button class="touch-btn touch-dir" data-action="moveLeft" data-i18n-aria="touch.left" type="button">◀</button>
+          <div class="touch-mid-col">
+            <button class="touch-btn touch-jump" data-action="jump" data-i18n-aria="touch.jump" type="button">▲</button>
+            <button class="touch-btn touch-dir" data-action="down" data-i18n-aria="touch.down" type="button">▼</button>
+          </div>
+          <button class="touch-btn touch-dir" data-action="moveRight" data-i18n-aria="touch.right" type="button">▶</button>
+        </div>
+
+        <div class="touch-actions">
+          <div class="touch-skill-row">
+            <button class="touch-btn touch-skill" data-action="grapple" type="button" data-i18n="touch.grapple"></button>
+            <button class="touch-btn touch-skill" data-action="shock90v" type="button" data-i18n="touch.shock90v"></button>
+            <button class="touch-btn touch-skill" data-action="holdMusic" type="button" data-i18n="touch.holdMusic"></button>
+            <button class="touch-btn touch-fury" id="btn-touch-fury" data-action="sipFury" type="button" data-i18n="touch.sipFury"></button>
+          </div>
+          <div class="touch-primary-row">
+            <button class="touch-btn touch-dash" data-action="dash" type="button" data-i18n="touch.dash"></button>
+            <button class="touch-btn touch-attack" data-action="attack" type="button" data-i18n="touch.attack"></button>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

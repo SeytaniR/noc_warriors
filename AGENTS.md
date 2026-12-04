@@ -1,0 +1,57 @@
+# AGENTS.md — Governança Técnica e Regras de Desenvolvimento para NOC Warriors
+
+Este documento define as regras obrigatórias para qualquer agente de IA ou desenvolvedor trabalhando no repositório **NOC Warriors** (`seytanir/noc_warriors`).
+
+---
+
+## 1. Arquitetura ECS Pura & Zero God Objects
+- **ECS Estrito (`src/ecs/`):**
+  - **Entities** são apenas IDs numéricos gerenciados por `World`.
+  - **Components (`src/ecs/components/`)** são fábricas de dados puros (objetos JSON simples, **zero métodos**, **zero lógica**).
+  - **Systems (`src/ecs/systems/`)** contêm toda a lógica de simulação e operam exclusivamente sobre queries do `World`.
+- **Proibição de God Objects:**
+  - Nenhum arquivo pode acumular múltiplas responsabilidades.
+  - Alvo máximo por módulo: ~50 a 250 linhas bem coesas. Se um sistema ou controlador crescer demais, extraia helpers ou sub-sistemas dedicados.
+- **Comunicação Desacoplada:**
+  - Sistemas e UI conversam via `EventBus` (`src/core/EventBus.js`) — sistemas do jogo nunca manipulam o DOM diretamente, e controladores de UI nunca alteram componentes ECS diretamente.
+
+## 2. ES6 Modules Limpos
+- Projeto configurado com `"type": "module"` e Vite (`base: './'`).
+- Proibido uso de variáveis globais implícitas, `CommonJS` (`require`) ou dependências pesadas desnecessárias.
+
+## 3. Documentação e Comentários Obrigatórios
+- **Todo arquivo JS** deve iniciar com um cabeçalho `@file` e `@description`.
+- **Toda classe, função exportada, fábrica de componente e fórmula não trivial** deve possuir JSDoc (`/** ... */`) e comentários curtos explicando o *porquê* de decisões técnicas (física, hitstop, curvas Bezier, síntese de áudio).
+- Atualize os documentos em `docs/` (`GDD.md`, `ARCHITECTURE.md`, `ASSETS_GUIDE.md`, `ANDROID_BUILD.md`) sempre que adicionar heróis, inimigos, sistemas ou fluxos de build.
+
+## 4. Internacionalização (i18n) Obrigatória
+- **Zero texto visível hardcoded** em `index.html`, estilos ou arquivos JS.
+- Toda string exibida na interface, HUD, modais ou popups de combate deve existir em:
+  - `src/i18n/locales/pt-BR.json`
+  - `src/i18n/locales/en.json`
+  - `src/i18n/locales/es.json`
+- Todos os arquivos de idioma devem manter exatamente as mesmas chaves (validado por `tests/i18n.test.js`).
+
+## 5. Layout Fluido, Responsivo e Multi-Orientação
+- O jogo deve funcionar perfeitamente em:
+  - **Desktop** (`data-layout-mode="desktop"`)
+  - **Mobile Horizontal** (`data-layout-mode="mobile-landscape"`)
+  - **Mobile Vertical** (`data-layout-mode="mobile-portrait"`, com divisão ergonômica palco no topo + deck de controles na base)
+- Utilize unidades fluidas (`clamp()`, `dvw`, `dvh`, `env(safe-area-inset-*)`) e ajuste dinâmico de câmera/zoom no `ViewportManager` + `CameraSystem` sem distorcer o aspect ratio.
+
+## 6. Áudio 100% Procedural (Web Audio API)
+- Não utilize arquivos `.mp3`, `.wav` ou `.ogg` externos.
+- Todo efeito sonoro (`src/audio/SfxSynth.js`) e trilha dinâmica (`src/audio/MusicSynth.js`) deve ser sintetizado em tempo real via Web Audio API, respeitando a política de autoplay (retomar `AudioContext` na primeira interação do usuário).
+
+## 7. Pipeline de Assets 2D HQ Estilizado
+- Estilo visual oficial: **HQ / Quadrinhos 2D estilizado** (traço preto marcado, cel shading, alto contraste).
+- Sprite sheets padronizados em grade uniforme `2x2` (`512x512`px, células `256x256`px, personagem voltado para a direita, âncora `bottom-center`), processados pelo script `scripts/process_sprites.py` para transparência RGBA limpa em `public/assets/`.
+- Consulte `docs/ASSETS_GUIDE.md` antes de adicionar novos sprites.
+
+## 8. Verificação & Sincronização Contínua com GitHub (OBRIGATÓRIO)
+- O repositório oficial pertence à conta **`seytanir`** em `https://github.com/seytanir/noc_warriors.git`.
+- **Ao final de toda tarefa concluída:**
+  1. Execute `npm test` (100% dos testes passando) e `npm run build` (zero erros).
+  2. Verifique o comportamento visual em modo headless/background (proibido abrir janelas visíveis de navegador na tela do usuário).
+  3. Faça commit seguindo **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`).
+  4. Execute `git push origin main` para manter o repositório no GitHub da conta `seytanir` **sempre atualizado**.
