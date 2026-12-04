@@ -2,19 +2,21 @@
  * @file PlayerInputSystem.js
  * @description Translates unified InputManager actions into responsive 2D
  * platformer movement, variable/double jumps, coyote time, jump buffering,
- * cable dashes, 3-hit badisco combos, and Cledenir's 4 telephony skills.
+ * cable dashes, 3-hit combos (including 360° spins), and modular hero skills.
  */
 
 import { HEROES } from '../../data/heroes.js';
-import {
-  spawnComicPopup,
-  spawnShockRing,
-  spawnSparks,
-  spawnVfxBurst
-} from '../../factories/VfxFactory.js';
+import { cledenirSkills } from '../skills/cledenirSkills.js';
+import { thiagoSkills } from '../skills/thiagoSkills.js';
+import { spawnSparks } from '../../factories/VfxFactory.js';
+
+const HERO_SKILLS = {
+  cledenir: cledenirSkills,
+  thiago: thiagoSkills
+};
 
 /**
- * Drives hero movement, combo sequencing, and skill activation.
+ * Drives hero movement, combo sequencing, and modular skill delegation.
  */
 export class PlayerInputSystem {
   /**
@@ -41,7 +43,6 @@ export class PlayerInputSystem {
       'combat',
       'health'
     );
-    const cfg = HEROES.cledenir;
 
     for (const id of players) {
       const pc = world.getComponent(id, 'playerControl');
@@ -53,29 +54,30 @@ export class PlayerInputSystem {
 
       if (health.dead) continue;
 
+      const cfg = HEROES[pc.heroId] ?? HEROES.cledenir;
+      const skillSet = HERO_SKILLS[pc.heroId] ?? HERO_SKILLS.cledenir;
+
       this._tickTimers(pc, combat, chain, world, dt);
 
-      // Horizontal movement (locked briefly during dash impulse)
       const moveDir =
         (this.input.isDown('moveRight') ? 1 : 0) -
         (this.input.isDown('moveLeft') ? 1 : 0);
 
       const furySpeedMult =
-        combat.furyActiveTimer > 0 ? cfg.skills.sipFury.speedMult : 1;
+        combat.furyActiveTimer > 0 ? cfg.skills.ultimate.speedMult : 1;
 
       if (pc.dashTimer > 0) {
         ph.vx = pc.dashDir * cfg.skills.dash.speed;
         ph.vy = 0;
       } else if (moveDir !== 0) {
         tr.facing = moveDir > 0 ? 1 : -1;
-        // Slight momentum control while swinging heavy attacks
         const swingFactor = combat.attackTimer > 0 ? 0.55 : 1;
         ph.vx = moveDir * pc.moveSpeed * furySpeedMult * swingFactor;
       } else if (!ph.grounded) {
         ph.vx *= Math.pow(0.92, dt * 60);
       }
 
-      // Drop through one-way server rack platforms via Down + Jump
+      // Drop through one-way server-rack platforms via Down + Jump
       if (this.input.isDown('down') && this.input.justPressed('jump') && ph.grounded) {
         ph.dropThroughTimer = 0.22;
         ph.grounded = false;
@@ -83,7 +85,6 @@ export class PlayerInputSystem {
         continue;
       }
 
-      // Jump buffer allows pressing Jump a split-second before landing
       if (this.input.justPressed('jump')) {
         pc.jumpBufferTimer = 0.12;
       }
@@ -99,7 +100,6 @@ export class PlayerInputSystem {
             ? pc.maxJumps - 1
             : Math.max(0, pc.jumpsRemaining - 1);
 
-          // Squash & stretch launch
           tr.scaleX = 0.84;
           tr.scaleY = 1.18;
           spawnSparks(world, tr.x, tr.y - 6, '#00e5ff', 5);
@@ -107,12 +107,11 @@ export class PlayerInputSystem {
         }
       }
 
-      // Variable jump height when button released early
       if (this.input.justReleased('jump') && ph.vy < -240) {
         ph.vy *= 0.55;
       }
 
-      // Cable Dash with brief invulnerability frames
+      // Dash with brief invulnerability frames
       if (this.input.justPressed('dash') && combat.cooldowns.dash <= 0) {
         pc.dashTimer = cfg.skills.dash.duration;
         pc.dashDir = moveDir !== 0 ? moveDir : tr.facing;
@@ -123,44 +122,47 @@ export class PlayerInputSystem {
         world.eventBus.emit('sfx:dash');
       }
 
-      // 3-Hit Badisco Combo Attack
+      // 3-Hit Combo Attack
       if (this.input.justPressed('attack') && combat.attackTimer <= 0.04) {
-        this._startComboAttack(world, tr, ph, combat, chain, cfg);
+        this._startComboAttack(world, id, tr, ph, health, combat, chain, cfg, skillSet);
       }
 
-      // Skill 1: Alligator Clip Grapple
-      if (this.input.justPressed('grapple') && combat.cooldowns.grapple <= 0) {
-        this._castGrapple(world, id, tr, combat, chain, cfg);
+      const ctx = { world, heroId: id, tr, ph, health, combat, chain, cfg, i18n: this.i18n };
+
+      // Skill 1 (Garra Jacaré / Bumerangue de Crachá)
+      if (this.input.justPressed('grapple') && combat.cooldowns.skill1 <= 0) {
+        skillSet.castSkill1(ctx);
       }
 
-      // Skill 2: 90V AC Ring-Voltage Shock AoE
-      if (this.input.justPressed('shock90v') && combat.cooldowns.shock90v <= 0) {
-        this._castShock90v(world, id, tr, combat, cfg);
+      // Skill 2 (Choque 90V / Bomba de Ping)
+      if (this.input.justPressed('shock90v') && combat.cooldowns.skill2 <= 0) {
+        skillSet.castSkill2(ctx);
       }
 
-      // Skill 3: Hold Music Crowd Control Aura
-      if (this.input.justPressed('holdMusic') && combat.cooldowns.holdMusic <= 0) {
-        this._castHoldMusic(world, id, tr, combat, cfg);
+      // Skill 3 (Música de Espera / Escudo SLA)
+      if (this.input.justPressed('holdMusic') && combat.cooldowns.skill3 <= 0) {
+        skillSet.castSkill3(ctx);
       }
 
-      // Ultimate: SIP Trunk Fury
+      // Ultimate (Fúria SIP / Ocarina do Plantão)
       if (
         this.input.justPressed('sipFury') &&
         combat.fury >= combat.maxFury &&
         combat.furyActiveTimer <= 0
       ) {
-        this._activateSipFury(world, tr, combat, cfg);
+        skillSet.activateUltimate(ctx);
       }
     }
   }
 
   /**
-   * Decrement cooldowns, combo windows, coyote time, and active buff timers.
+   * Decrement cooldowns, combo windows, parry guard, and active buff timers.
    */
   _tickTimers(pc, combat, chain, world, dt) {
     if (pc.coyoteTimer > 0) pc.coyoteTimer = Math.max(0, pc.coyoteTimer - dt);
     if (pc.jumpBufferTimer > 0) pc.jumpBufferTimer = Math.max(0, pc.jumpBufferTimer - dt);
     if (pc.dashTimer > 0) pc.dashTimer = Math.max(0, pc.dashTimer - dt);
+    if (combat.parryTimer > 0) combat.parryTimer = Math.max(0, combat.parryTimer - dt);
 
     for (const key of Object.keys(combat.cooldowns)) {
       if (combat.cooldowns[key] > 0) {
@@ -210,9 +212,9 @@ export class PlayerInputSystem {
   }
 
   /**
-   * Launch the next step in Cledenir's 3-hit badisco whip combo.
+   * Launch the next step in the active hero's 3-hit melee combo.
    */
-  _startComboAttack(world, tr, ph, combat, chain, cfg) {
+  _startComboAttack(world, heroId, tr, ph, health, combat, chain, cfg, skillSet) {
     const step = combat.comboStep % cfg.combo.length;
     const spec = cfg.combo[step];
 
@@ -225,10 +227,11 @@ export class PlayerInputSystem {
 
     const dmgMult =
       spec.damageMult *
-      (combat.furyActiveTimer > 0 ? cfg.skills.sipFury.damageMult : 1);
+      (combat.furyActiveTimer > 0 ? cfg.skills.ultimate.damageMult : 1);
 
     combat.activeHitbox = {
-      offsetX: tr.facing * (spec.reach * 0.55),
+      // 360-degree spin attacks center the hitbox on the hero instead of offsetting forward
+      offsetX: spec.spin360 ? 0 : tr.facing * (spec.reach * 0.55),
       offsetY: -54,
       width: spec.reach,
       height: spec.height,
@@ -238,207 +241,21 @@ export class PlayerInputSystem {
       heavy: spec.heavy
     };
 
-    // Slight forward lunge on ground swings
     if (ph.grounded) {
       ph.vx = tr.facing * (spec.heavy ? 240 : 140);
     }
 
-    if (chain) {
-      chain.swingTimer = spec.duration;
-      chain.swingReach = spec.reach;
-      chain.swingAngle = step === 1 ? -0.35 : 0.25;
-    }
-
-    spawnVfxBurst(world, {
-      x: tr.x + tr.facing * (spec.reach * 0.6),
-      y: tr.y - 56,
-      vfxFrame: step === 2 ? 3 : 1,
-      facing: tr.facing,
-      size: spec.heavy ? 165 : 125,
-      life: 0.2
-    });
-
-    world.eventBus.emit('sfx:attack', { step });
-  }
-
-  /**
-   * Cast Skill 1: Garra Jacaré — hooks the closest enemy in front and reels them in.
-   */
-  _castGrapple(world, heroId, tr, combat, chain, cfg) {
-    const g = cfg.skills.grapple;
-    combat.cooldowns.grapple = g.cooldown;
-    world.eventBus.emit('sfx:grappleCast');
-
-    let bestTarget = null;
-    let bestDist = g.range;
-
-    for (const eid of world.query('ai', 'transform', 'health', 'combat')) {
-      if (eid === heroId) continue;
-      const eh = world.getComponent(eid, 'health');
-      if (eh.dead) continue;
-      const et = world.getComponent(eid, 'transform');
-      const dx = et.x - tr.x;
-      const dy = Math.abs(et.y - tr.y);
-      if (dx * tr.facing > 10 && Math.abs(dx) < bestDist && dy < 145) {
-        bestDist = Math.abs(dx);
-        bestTarget = eid;
-      }
-    }
-
-    if (chain) {
-      chain.grappleActive = true;
-      chain.grappleTimer = g.pullDuration + 0.08;
-      chain.grappleHookedEntityId = bestTarget;
-      chain.grappleTargetX = tr.x + tr.facing * Math.min(bestDist, g.range * 0.75);
-      chain.grappleTargetY = tr.y - 56;
-    }
-
-    if (bestTarget !== null) {
-      const et = world.getComponent(bestTarget, 'transform');
-      const ec = world.getComponent(bestTarget, 'combat');
-      ec.grapplePullTimer = g.pullDuration;
-      ec.stunTimer = Math.max(ec.stunTimer, 0.5);
-
-      world.eventBus.emit('combat:applyDirectHit', {
-        attackerId: heroId,
-        targetId: bestTarget,
-        damage: g.damage,
-        knockbackX: 0,
-        knockbackY: -60,
-        heavy: false
-      });
-
-      world.eventBus.emit('sfx:grappleHook');
-      spawnComicPopup(
-        world,
-        et.x,
-        et.y - 110,
-        this.i18n.t('callouts.grapple'),
-        '#ffd400',
-        22
-      );
-    }
-  }
-
-  /**
-   * Cast Skill 2: Choque 90V AC — high-voltage AoE burst around Cledenir.
-   */
-  _castShock90v(world, heroId, tr, combat, cfg) {
-    const s = cfg.skills.shock90v;
-    combat.cooldowns.shock90v = s.cooldown;
-    world.eventBus.emit('sfx:shock90v');
-    world.eventBus.emit('camera:shake', { amount: 0.45 });
-
-    spawnVfxBurst(world, {
-      x: tr.x,
-      y: tr.y - 56,
-      vfxFrame: 0,
-      facing: tr.facing,
-      size: 250,
-      life: 0.34
-    });
-    spawnShockRing(world, tr.x, tr.y - 54, s.radius, '#00e5ff', 0.34);
-    spawnComicPopup(
+    skillSet.onComboAttack({
       world,
-      tr.x,
-      tr.y - 135,
-      this.i18n.t('callouts.shock90v'),
-      '#00e5ff',
-      30
-    );
-
-    const dmg = Math.round(
-      s.damage * (combat.furyActiveTimer > 0 ? cfg.skills.sipFury.damageMult : 1)
-    );
-
-    for (const eid of world.query('ai', 'transform', 'health')) {
-      const eh = world.getComponent(eid, 'health');
-      if (eh.dead) continue;
-      const et = world.getComponent(eid, 'transform');
-      const dx = et.x - tr.x;
-      const dy = et.y - tr.y;
-      if (Math.hypot(dx, dy) <= s.radius) {
-        const pushDir = dx >= 0 ? 1 : -1;
-        world.eventBus.emit('combat:applyDirectHit', {
-          attackerId: heroId,
-          targetId: eid,
-          damage: dmg,
-          knockbackX: pushDir * s.knockbackX,
-          knockbackY: s.knockbackY,
-          heavy: true
-        });
-      }
-    }
-  }
-
-  /**
-   * Cast Skill 3: Música de Espera — stuns/slows nearby enemies and switches music to elevator chimes.
-   */
-  _castHoldMusic(world, heroId, tr, combat, cfg) {
-    const hm = cfg.skills.holdMusic;
-    combat.cooldowns.holdMusic = hm.cooldown;
-    combat.holdMusicTimer = hm.duration;
-
-    world.eventBus.emit('sfx:holdMusic');
-    world.eventBus.emit('music:holdMode', { active: true });
-
-    spawnVfxBurst(world, {
-      x: tr.x,
-      y: tr.y - 58,
-      vfxFrame: 2,
-      facing: 1,
-      size: 290,
-      life: 0.5
+      heroId,
+      tr,
+      health,
+      combat,
+      chain,
+      cfg,
+      spec,
+      step,
+      i18n: this.i18n
     });
-    spawnShockRing(world, tr.x, tr.y - 58, hm.radius, '#c084fc', 0.55);
-    spawnComicPopup(
-      world,
-      tr.x,
-      tr.y - 138,
-      this.i18n.t('callouts.holdMusic'),
-      '#e879f9',
-      26
-    );
-
-    for (const eid of world.query('ai', 'transform', 'combat', 'health')) {
-      if (eid === heroId) continue;
-      const eh = world.getComponent(eid, 'health');
-      if (eh.dead) continue;
-      const et = world.getComponent(eid, 'transform');
-      if (Math.hypot(et.x - tr.x, et.y - tr.y) <= hm.radius) {
-        const ec = world.getComponent(eid, 'combat');
-        ec.stunTimer = Math.max(ec.stunTimer, hm.stunSeconds);
-        ec.slowTimer = Math.max(ec.slowTimer, hm.duration);
-      }
-    }
-  }
-
-  /**
-   * Trigger Ultimate: Fúria do SIP Trunk when Fury reaches 100%.
-   */
-  _activateSipFury(world, tr, combat, cfg) {
-    combat.fury = 0;
-    combat.furyActiveTimer = cfg.skills.sipFury.duration;
-
-    world.eventBus.emit('sfx:sipFury');
-    world.eventBus.emit('camera:shake', { amount: 0.6 });
-
-    spawnVfxBurst(world, {
-      x: tr.x,
-      y: tr.y - 60,
-      vfxFrame: 3,
-      facing: tr.facing,
-      size: 240,
-      life: 0.45
-    });
-    spawnShockRing(world, tr.x, tr.y - 60, 210, '#ff3b30', 0.42);
-    spawnComicPopup(
-      world,
-      tr.x,
-      tr.y - 148,
-      this.i18n.t('callouts.sipFury'),
-      '#ff4d4d',
-      32
-    );
   }
 }

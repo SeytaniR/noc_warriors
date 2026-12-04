@@ -1,17 +1,19 @@
 /**
  * @file heroes.js
  * @description Pure gameplay data & balancing table for playable NOC Warriors heroes.
+ * Each hero defines stats, combo steps, 4 skill definitions, and i18n label keys.
  */
 
 /**
  * Playable hero definitions keyed by hero ID.
- * Separating stats here makes future hero additions (BGP, Fiber, Zabbix) trivial.
  */
 export const HEROES = {
   cledenir: {
     id: 'cledenir',
     sheetKey: 'cledenir_sheet',
     portraitKey: 'cledenir_portrait',
+    hasCables: true,
+    hasNavi: false,
     maxHp: 140,
     moveSpeed: 420,
     jumpVelocity: 750,
@@ -25,10 +27,69 @@ export const HEROES = {
     ],
     skills: {
       dash: { cooldown: 0.85, duration: 0.18, speed: 860 },
-      grapple: { cooldown: 3.5, range: 430, pullDuration: 0.22, damage: 18 },
-      shock90v: { cooldown: 5.5, radius: 175, damage: 46, knockbackX: 460, knockbackY: -310 },
-      holdMusic: { cooldown: 8.0, duration: 4.0, radius: 260, slowFactor: 0.35, stunSeconds: 1.25 },
-      sipFury: { duration: 7.0, speedMult: 1.45, damageMult: 1.8 }
+      skill1: { cooldown: 3.5, range: 430, pullDuration: 0.22, damage: 18 },
+      skill2: { cooldown: 5.5, radius: 175, damage: 46, knockbackX: 460, knockbackY: -310 },
+      skill3: { cooldown: 8.0, duration: 4.0, radius: 260, slowFactor: 0.35, stunSeconds: 1.25 },
+      ultimate: { duration: 7.0, speedMult: 1.45, damageMult: 1.8 }
+    },
+    skillKeys: {
+      attack: 'heroes.cledenir.skills.attack',
+      dash: 'heroes.cledenir.skills.dash',
+      skill1: 'heroes.cledenir.skills.skill1',
+      skill2: 'heroes.cledenir.skills.skill2',
+      skill3: 'heroes.cledenir.skills.skill3',
+      ultimate: 'heroes.cledenir.skills.ultimate'
+    },
+    touchKeys: {
+      attack: 'heroes.cledenir.touch.attack',
+      dash: 'heroes.cledenir.touch.dash',
+      skill1: 'heroes.cledenir.touch.skill1',
+      skill2: 'heroes.cledenir.touch.skill2',
+      skill3: 'heroes.cledenir.touch.skill3',
+      ultimate: 'heroes.cledenir.touch.ultimate'
+    }
+  },
+  thiago: {
+    id: 'thiago',
+    sheetKey: 'thiago_sheet',
+    portraitKey: 'thiago_portrait',
+    hasCables: false,
+    hasNavi: true,
+    maxHp: 150,
+    moveSpeed: 405,
+    jumpVelocity: 745,
+    baseDamage: 22,
+    beamHpThreshold: 0.8,
+    collider: { width: 58, height: 108 },
+    sprite: { drawWidth: 142, drawHeight: 142 },
+    combo: [
+      { duration: 0.20, reach: 96, height: 84, damageMult: 1.0, knockbackX: 180, knockbackY: -100, heavy: false },
+      { duration: 0.20, reach: 106, height: 88, damageMult: 1.15, knockbackX: 220, knockbackY: -130, heavy: false },
+      // Hit 3 is Thiago's 360-degree "Escalonamento Total" Spin Attack hitting both sides
+      { duration: 0.30, reach: 185, height: 108, damageMult: 1.7, knockbackX: 410, knockbackY: -240, heavy: true, spin360: true }
+    ],
+    skills: {
+      dash: { cooldown: 0.85, duration: 0.18, speed: 840 },
+      skill1: { cooldown: 3.2, damage: 22, speed: 740, maxDist: 380 },
+      skill2: { cooldown: 5.0, damage: 52, explosionRadius: 155 },
+      skill3: { cooldown: 4.5, duration: 0.65, reflectDamage: 36, stunSeconds: 1.4 },
+      ultimate: { duration: 7.0, heal: 35, radius: 340, damage: 55, stunSeconds: 1.8, speedMult: 1.38, damageMult: 1.7 }
+    },
+    skillKeys: {
+      attack: 'heroes.thiago.skills.attack',
+      dash: 'heroes.thiago.skills.dash',
+      skill1: 'heroes.thiago.skills.skill1',
+      skill2: 'heroes.thiago.skills.skill2',
+      skill3: 'heroes.thiago.skills.skill3',
+      ultimate: 'heroes.thiago.skills.ultimate'
+    },
+    touchKeys: {
+      attack: 'heroes.thiago.touch.attack',
+      dash: 'heroes.thiago.touch.dash',
+      skill1: 'heroes.thiago.touch.skill1',
+      skill2: 'heroes.thiago.touch.skill2',
+      skill3: 'heroes.thiago.touch.skill3',
+      ultimate: 'heroes.thiago.touch.ultimate'
     }
   }
 };

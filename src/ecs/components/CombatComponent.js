@@ -1,7 +1,8 @@
 /**
  * @file CombatComponent.js
  * @description Pure ECS data factory tracking attack swings, combo steps,
- * skill cooldowns, Fury gauge, status debuffs (stun/slow), and active hitboxes.
+ * standardized skill cooldowns (dash, skill1..3), Fury gauge, shield parry,
+ * status debuffs (stun/slow), and active hitboxes.
  */
 
 /**
@@ -9,7 +10,7 @@
  * @param {object} [opts={}] - Combat parameters.
  * @param {'player' | 'enemy'} [opts.team='enemy'] - Faction identifier.
  * @param {number} [opts.baseDamage=20] - Base melee damage.
- * @param {number} [opts.fury=0] - Current SIP Fury charge (0..100).
+ * @param {number} [opts.fury=0] - Current ultimate Fury charge (0..100).
  * @param {number} [opts.maxFury=100] - Fury gauge ceiling.
  * @returns {object} Plain Combat component object.
  */
@@ -25,6 +26,7 @@ export function createCombat({
     fury,
     maxFury,
     furyActiveTimer: 0,
+    parryTimer: 0,
     comboStep: 0,
     comboResetTimer: 0,
     attackTimer: 0,
@@ -34,9 +36,9 @@ export function createCombat({
     activeHitbox: null,
     cooldowns: {
       dash: 0,
-      grapple: 0,
-      shock90v: 0,
-      holdMusic: 0
+      skill1: 0,
+      skill2: 0,
+      skill3: 0
     },
     holdMusicTimer: 0,
     slowTimer: 0,

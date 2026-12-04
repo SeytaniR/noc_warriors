@@ -1,15 +1,16 @@
 /**
  * @file RenderSystem.js
- * @description Renders the 2D HQ comic-book NOC arena, parallax server-room
- * background, inked server-rack platforms with blinking LEDs, dynamic coiled
- * telephone cables + swinging badisco weapons, 2x2 sprite entities, VFX bursts,
- * and bold outlined comic-book callouts.
+ * @description Renders the 2D HQ comic-book NOC arena, server-rack platforms,
+ * dynamic coiled badisco cables, Thiago's Navi-Zabbix companion & SLA Shield barrier,
+ * hero projectiles, 2x2 sprite entities, VFX bursts, and comic callouts.
  */
+
+import { HEROES } from '../../data/heroes.js';
 
 const CELL_SIZE = 256;
 
 /**
- * Draws the entire visual scene from World state onto the HTML5 Canvas 2D context.
+ * Draws the visual scene from World state onto the HTML5 Canvas 2D context.
  */
 export class RenderSystem {
   /**
@@ -40,7 +41,6 @@ export class RenderSystem {
     ctx.fillStyle = '#090c16';
     ctx.fillRect(0, 0, width, height);
 
-    // Apply camera transform with dynamic zoom + screen shake
     ctx.translate(width * 0.5 + this.camera.shakeX, height * 0.5 + this.camera.shakeY);
     ctx.scale(this.camera.zoom, this.camera.zoom);
     ctx.translate(-this.camera.x, -this.camera.y);
@@ -49,7 +49,9 @@ export class RenderSystem {
     this._drawPlatforms(world, ctx);
     this._drawHoldMusicAura(world, ctx);
     this._drawActors(world, ctx);
+    this._drawHeroExtras(world, ctx);
     this._drawBadiscoCables(world, ctx);
+    this._drawProjectiles(world, ctx);
     this._drawParticles(world, ctx);
 
     ctx.restore();
@@ -63,7 +65,6 @@ export class RenderSystem {
     if (bg) {
       ctx.drawImage(bg, 0, 0, this.arena.width, this.arena.height);
     }
-    // Subtle dark gradient near the floor so bright characters pop crisply
     const grad = ctx.createLinearGradient(0, this.arena.floorY - 240, 0, this.arena.height);
     grad.addColorStop(0, 'rgba(9, 12, 22, 0)');
     grad.addColorStop(1, 'rgba(9, 12, 22, 0.55)');
@@ -75,15 +76,13 @@ export class RenderSystem {
    * Draw solid floor and stylized inked server-rack catwalks with blinking LEDs.
    */
   _drawPlatforms(world, ctx) {
-    const platforms = world.query('platform');
-    for (const pid of platforms) {
+    for (const pid of world.query('platform')) {
       const p = world.getComponent(pid, 'platform');
       ctx.save();
 
       if (p.style === 'floor') {
         ctx.fillStyle = '#101626';
         ctx.fillRect(p.x, p.y, p.width, p.height);
-        // Comic hazard stripe top trim
         ctx.fillStyle = '#1f2942';
         ctx.fillRect(p.x, p.y, p.width, 10);
         ctx.strokeStyle = '#06080f';
@@ -93,7 +92,6 @@ export class RenderSystem {
         ctx.lineTo(p.x + p.width, p.y);
         ctx.stroke();
       } else {
-        // Server-rack catwalk beam with bold HQ ink border
         ctx.fillStyle = '#192238';
         ctx.fillRect(p.x, p.y, p.width, p.height);
         ctx.fillStyle = '#2f3d61';
@@ -102,12 +100,12 @@ export class RenderSystem {
         ctx.lineWidth = 3.5;
         ctx.strokeRect(p.x, p.y, p.width, p.height);
 
-        // Blinking NOC rack status LEDs along the catwalk beam
         const leds = Math.floor(p.width / 42);
         for (let i = 1; i < leds; i++) {
           const lx = p.x + i * 42;
           const blink = Math.sin(this.elapsed * 5 + i * 1.7) > 0.2;
-          ctx.fillStyle = i % 3 === 0 ? (blink ? '#ff3b30' : '#4a1414') : blink ? '#00e5ff' : '#0f3642';
+          ctx.fillStyle =
+            i % 3 === 0 ? (blink ? '#ff3b30' : '#4a1414') : blink ? '#00e5ff' : '#0f3642';
           ctx.fillRect(lx, p.y + 12, 8, 5);
         }
       }
@@ -117,7 +115,7 @@ export class RenderSystem {
   }
 
   /**
-   * Draw active Hold Music sonic floor pulse around Cledenir.
+   * Draw active Hold Music sonic pulse around Cledenir.
    */
   _drawHoldMusicAura(world, ctx) {
     for (const id of world.query('playerControl', 'combat', 'transform')) {
@@ -138,13 +136,10 @@ export class RenderSystem {
   }
 
   /**
-   * Draw all characters (Hero + Enemies) with drop shadows, fury glows,
-   * enemy attack telegraphs, hit flashes, and enemy mini HP bars.
+   * Draw all characters (Hero + Enemies) with shadows, glows, telegraphs, and HP bars.
    */
   _drawActors(world, ctx) {
-    const actors = world.query('sprite', 'transform', 'health');
-
-    for (const id of actors) {
+    for (const id of world.query('sprite', 'transform', 'health')) {
       const sprite = world.getComponent(id, 'sprite');
       const tr = world.getComponent(id, 'transform');
       const health = world.getComponent(id, 'health');
@@ -155,7 +150,6 @@ export class RenderSystem {
       const sheet = this.assets.get(sprite.sheetKey);
       if (!sheet) continue;
 
-      // Grounded comic drop shadow
       ctx.save();
       ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
       ctx.beginPath();
@@ -163,7 +157,6 @@ export class RenderSystem {
       ctx.fill();
       ctx.restore();
 
-      // Blink during invulnerability frames on player
       if (pc && health.invulnTimer > 0 && Math.floor(health.invulnTimer * 24) % 2 === 0) {
         continue;
       }
@@ -173,12 +166,10 @@ export class RenderSystem {
       ctx.rotate(tr.rotation);
       ctx.scale(tr.facing * tr.scaleX, tr.scaleY);
 
-      // SIP Trunk Fury fiery comic outline glow
       if (combat && combat.furyActiveTimer > 0) {
-        ctx.shadowColor = '#ff3b30';
-        ctx.shadowBlur = 22;
+        ctx.shadowColor = pc?.heroId === 'thiago' ? '#ffd400' : '#ff3b30';
+        ctx.shadowBlur = 24;
       } else if (ai && ai.state === 'telegraph') {
-        // Bright red warning aura before enemy strikes
         ctx.shadowColor = '#ff3b30';
         ctx.shadowBlur = 16;
       }
@@ -201,7 +192,6 @@ export class RenderSystem {
         sprite.drawHeight
       );
 
-      // White comic hit-flash overlay when damaged
       if (health.hitFlashTimer > 0) {
         ctx.globalCompositeOperation = 'source-atop';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
@@ -209,7 +199,6 @@ export class RenderSystem {
       }
       ctx.restore();
 
-      // Enemy telegraph "!" badge and mini HP bar
       if (ai) {
         if (ai.state === 'telegraph') {
           ctx.save();
@@ -238,7 +227,67 @@ export class RenderSystem {
   }
 
   /**
-   * Draw dynamic Bezier coiled telephone cords and yellow badiscos during swings & grapple.
+   * Draw Thiago's floating Navi-Zabbix alert fairy companion and active SLA Shield barrier.
+   */
+  _drawHeroExtras(world, ctx) {
+    for (const id of world.query('playerControl', 'transform', 'combat', 'health')) {
+      const pc = world.getComponent(id, 'playerControl');
+      const tr = world.getComponent(id, 'transform');
+      const combat = world.getComponent(id, 'combat');
+      const health = world.getComponent(id, 'health');
+      if (health.dead) continue;
+
+      const cfg = HEROES[pc.heroId];
+      if (cfg?.hasNavi) {
+        // Bobbing winged Navi-Zabbix alert orb over Thiago's back shoulder
+        const nx = tr.x - tr.facing * 44;
+        const ny = tr.y - 118 + Math.sin(this.elapsed * 5.2) * 8;
+        ctx.save();
+        // Tiny comic wings
+        ctx.fillStyle = 'rgba(224, 247, 255, 0.85)';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 2;
+        const flap = Math.sin(this.elapsed * 22) * 4;
+        ctx.beginPath();
+        ctx.ellipse(nx - 10, ny - 3 + flap, 9, 4, -0.4, 0, Math.PI * 2);
+        ctx.ellipse(nx + 10, ny - 3 + flap, 9, 4, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Glowing cyan Zabbix alert core
+        ctx.shadowColor = '#00e5ff';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#00e5ff';
+        ctx.beginPath();
+        ctx.arc(nx, ny, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#06080f';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('!', nx, ny + 3.5);
+        ctx.restore();
+      }
+
+      // Active SLA Shield Barrier
+      if (combat.parryTimer > 0) {
+        ctx.save();
+        ctx.strokeStyle = '#ffd400';
+        ctx.fillStyle = 'rgba(0, 229, 255, 0.22)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(tr.x + tr.facing * 12, tr.y - 54, 62, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  /**
+   * Draw dynamic Bezier coiled telephone cords and yellow badiscos for Cledenir.
    */
   _drawBadiscoCables(world, ctx) {
     for (const id of world.query('cableChain', 'transform')) {
@@ -252,7 +301,16 @@ export class RenderSystem {
       if (chain.swingTimer > 0) {
         const tipX = tr.x + tr.facing * chain.swingReach;
         const tipY = handY + Math.sin(this.elapsed * 32) * 18;
-        this._drawCoiledCable(ctx, handX, handY, tipX, tipY, '#1b1f30', '#ffd400', combat?.furyActiveTimer > 0);
+        this._drawCoiledCable(
+          ctx,
+          handX,
+          handY,
+          tipX,
+          tipY,
+          '#1b1f30',
+          '#ffd400',
+          combat?.furyActiveTimer > 0
+        );
       }
 
       if (chain.grappleActive) {
@@ -278,7 +336,6 @@ export class RenderSystem {
     const midX = (x1 + x2) * 0.5;
     const midY = (y1 + y2) * 0.5 + 16;
 
-    // Ink outline
     ctx.lineWidth = 7;
     ctx.strokeStyle = '#06080f';
     ctx.beginPath();
@@ -286,7 +343,6 @@ export class RenderSystem {
     ctx.quadraticCurveTo(midX, midY, x2, y2);
     ctx.stroke();
 
-    // Inner cable color
     ctx.lineWidth = 3.5;
     ctx.strokeStyle = energized ? '#ff4d4d' : cordColor;
     ctx.beginPath();
@@ -294,7 +350,6 @@ export class RenderSystem {
     ctx.quadraticCurveTo(midX, midY, x2, y2);
     ctx.stroke();
 
-    // Badisco handset / alligator clip tip
     ctx.fillStyle = tipColor;
     ctx.strokeStyle = '#06080f';
     ctx.lineWidth = 3;
@@ -306,13 +361,68 @@ export class RenderSystem {
   }
 
   /**
+   * Draw active hero projectiles (Fiber Laser Beam, Boomerang Badge, Ping Bomb).
+   */
+  _drawProjectiles(world, ctx) {
+    for (const pid of world.query('projectile', 'transform')) {
+      const proj = world.getComponent(pid, 'projectile');
+      const tr = world.getComponent(pid, 'transform');
+
+      ctx.save();
+      ctx.translate(tr.x, tr.y);
+
+      if (proj.kind === 'fiber_beam') {
+        ctx.scale(tr.facing, 1);
+        ctx.shadowColor = '#00e5ff';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#00e5ff';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-26, -12);
+        ctx.lineTo(24, 0);
+        ctx.lineTo(-26, 12);
+        ctx.quadraticCurveTo(-8, 0, -26, -12);
+        ctx.fill();
+        ctx.stroke();
+      } else if (proj.kind === 'boomerang') {
+        ctx.rotate(proj.spinAngle);
+        ctx.fillStyle = '#00e5ff';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 3;
+        // Comic RL NET priority badge / boomerang shape
+        ctx.beginPath();
+        ctx.roundRect(-20, -13, 40, 26, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffd400';
+        ctx.fillRect(-12, -5, 24, 10);
+      } else if (proj.kind === 'ping_bomb') {
+        ctx.shadowColor = '#00e5ff';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = Math.floor(this.elapsed * 16) % 2 === 0 ? '#00e5ff' : '#1d4ed8';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffd400';
+        ctx.beginPath();
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  /**
    * Draw VFX bursts, sparks, sonic rings, and bold comic-book text popups.
    */
   _drawParticles(world, ctx) {
     const vfxSheet = this.assets.get('vfx_sheet');
-    const particles = world.query('particle', 'transform');
-
-    for (const id of particles) {
+    for (const id of world.query('particle', 'transform')) {
       const p = world.getComponent(id, 'particle');
       const tr = world.getComponent(id, 'transform');
       const ratio = Math.max(0, p.life / p.maxLife);

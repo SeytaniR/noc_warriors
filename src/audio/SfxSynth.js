@@ -1,9 +1,9 @@
 /**
  * @file SfxSynth.js
  * @description 100% procedural Web Audio API sound effects synthesizer.
- * Subscribes to EventBus gameplay events to generate crisp comic-book impacts,
- * badisco whip swooshes, 90V AC telephone ring-voltage shocks, alligator-clip
- * grapples, DTMF hold-music chimes, and NOC outage wave alarms.
+ * Generates comic-book impacts, Cledenir's badisco/90V/DTMF telecom SFX,
+ * and Thiago's Zelda-parody sword slashes, laser beams, boomerang, ping bombs,
+ * Hylian shield parries, and Ocarina fanfare!
  */
 
 /**
@@ -17,13 +17,21 @@ export class SfxSynth {
   constructor(engine, eventBus) {
     this.engine = engine;
     this.eventBus = eventBus;
-    /** @type {AudioBuffer | null} Cached white noise buffer for swooshes & cracks */
+    /** @type {AudioBuffer | null} Cached white noise buffer */
     this.noiseBuffer = null;
 
     this._unsubs = [
       this.eventBus.on('sfx:jump', () => this.playJump()),
       this.eventBus.on('sfx:dash', () => this.playDash()),
       this.eventBus.on('sfx:attack', (p) => this.playBadiscoWhip(p?.step ?? 0)),
+      this.eventBus.on('sfx:swordSlash', (p) => this.playSwordSlash(p?.step ?? 0)),
+      this.eventBus.on('sfx:fiberBeam', () => this.playFiberBeam()),
+      this.eventBus.on('sfx:boomerang', () => this.playBoomerang()),
+      this.eventBus.on('sfx:bombThrow', () => this.playJump()),
+      this.eventBus.on('sfx:bombExplode', () => this.playBombExplode()),
+      this.eventBus.on('sfx:shieldRaise', () => this.playShieldRaise()),
+      this.eventBus.on('sfx:shieldParry', () => this.playShieldParry()),
+      this.eventBus.on('sfx:ocarina', () => this.playOcarinaFanfare()),
       this.eventBus.on('combat:hit', (p) => this.playHitImpact(p?.heavy ?? false)),
       this.eventBus.on('sfx:grappleCast', () => this.playGrappleCast()),
       this.eventBus.on('sfx:grappleHook', () => this.playGrappleHook()),
@@ -37,10 +45,7 @@ export class SfxSynth {
     ];
   }
 
-  /**
-   * Ensure AudioContext and noise buffer are ready.
-   * @returns {{ ctx: AudioContext, out: GainNode } | null} Ready audio handles.
-   */
+  /** Ensure AudioContext and white noise buffer are ready. */
   _ready() {
     const ctx = this.engine.unlock();
     if (!ctx || !this.engine.sfxGain) return null;
@@ -56,85 +61,66 @@ export class SfxSynth {
     return { ctx, out: this.engine.sfxGain };
   }
 
-  /**
-   * Crisp upward pitch chirp for jump and double-jump.
-   */
+  /** Crisp upward pitch chirp for jump. */
   playJump() {
     const h = this._ready();
     if (!h) return;
     const { ctx, out } = h;
     const t = ctx.currentTime;
-
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(190, t);
     osc.frequency.exponentialRampToValueAtTime(520, t + 0.13);
-
     gain.gain.setValueAtTime(0.22, t);
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-
     osc.connect(gain).connect(out);
     osc.start(t);
     osc.stop(t + 0.16);
   }
 
-  /**
-   * Fast coiled-cable air dash whoosh.
-   */
+  /** Fast dash whoosh. */
   playDash() {
     const h = this._ready();
     if (!h) return;
     const { ctx, out } = h;
     const t = ctx.currentTime;
-
     const noise = ctx.createBufferSource();
     noise.buffer = this.noiseBuffer;
-
     const filter = ctx.createBiquadFilter();
     filter.type = 'bandpass';
     filter.frequency.setValueAtTime(2200, t);
     filter.frequency.exponentialRampToValueAtTime(420, t + 0.18);
     filter.Q.value = 1.8;
-
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.32, t);
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
-
     noise.connect(filter).connect(gain).connect(out);
     noise.start(t);
     noise.stop(t + 0.2);
   }
 
-  /**
-   * Badisco cable whip swoosh + plastic handset clack, rising slightly per combo step.
-   * @param {number} step - Combo index (0, 1, or 2).
-   */
+  /** Badisco cable whip swoosh + plastic handset clack. */
   playBadiscoWhip(step = 0) {
     const h = this._ready();
     if (!h) return;
     const { ctx, out } = h;
     const t = ctx.currentTime;
     const pitchBoost = 1 + step * 0.16;
-
     const noise = ctx.createBufferSource();
     noise.buffer = this.noiseBuffer;
-
     const filter = ctx.createBiquadFilter();
     filter.type = 'bandpass';
     filter.frequency.setValueAtTime(600 * pitchBoost, t);
     filter.frequency.exponentialRampToValueAtTime(2400 * pitchBoost, t + 0.08);
     filter.Q.value = 2.4;
-
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.26, t);
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-
     noise.connect(filter).connect(gain).connect(out);
     noise.start(t);
     noise.stop(t + 0.15);
 
-    // Subtle handset click accent
     const osc = ctx.createOscillator();
     const clickGain = ctx.createGain();
     osc.type = 'square';
@@ -147,16 +133,154 @@ export class SfxSynth {
     osc.stop(t + 0.08);
   }
 
-  /**
-   * Punchy comic impact thud + crack.
-   * @param {boolean} heavy - Amplified bass punch for combo finishers / skills.
-   */
+  /** Crisp Master-Fiber blade swoosh (and 360 spin shimmer on step 2). */
+  playSwordSlash(step = 0) {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    const noise = ctx.createBufferSource();
+    noise.buffer = this.noiseBuffer;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'bandpass';
+    hp.frequency.setValueAtTime(1400 + step * 350, t);
+    hp.frequency.exponentialRampToValueAtTime(3600, t + 0.11);
+    hp.Q.value = 3.2;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(step === 2 ? 0.34 : 0.24, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + (step === 2 ? 0.24 : 0.13));
+    noise.connect(hp).connect(gain).connect(out);
+    noise.start(t);
+    noise.stop(t + 0.25);
+  }
+
+  /** Classic Zelda-style optic sword beam pew! */
+  playFiberBeam() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1480, t);
+    osc.frequency.exponentialRampToValueAtTime(460, t + 0.15);
+    gain.gain.setValueAtTime(0.2, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    osc.connect(gain).connect(out);
+    osc.start(t);
+    osc.stop(t + 0.17);
+  }
+
+  /** Spinning boomerang flutter. */
+  playBoomerang() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 520;
+    lfo.frequency.value = 18;
+    lfoGain.gain.value = 180;
+    gain.gain.setValueAtTime(0.18, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+    lfo.connect(lfoGain).connect(osc.frequency);
+    osc.connect(gain).connect(out);
+    lfo.start(t);
+    osc.start(t);
+    lfo.stop(t + 0.35);
+    osc.stop(t + 0.35);
+  }
+
+  /** Heavy Remote Ping Bomb detonation! */
+  playBombExplode() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    const noise = ctx.createBufferSource();
+    noise.buffer = this.noiseBuffer;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(950, t);
+    lp.frequency.exponentialRampToValueAtTime(120, t + 0.38);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.42, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+    noise.connect(lp).connect(gain).connect(out);
+    noise.start(t);
+    noise.stop(t + 0.42);
+  }
+
+  /** Subtle energy hum when Thiago raises the SLA Shield. */
+  playShieldRaise() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(380, t);
+    osc.frequency.exponentialRampToValueAtTime(640, t + 0.1);
+    gain.gain.setValueAtTime(0.18, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    osc.connect(gain).connect(out);
+    osc.start(t);
+    osc.stop(t + 0.13);
+  }
+
+  /** Metallic Hylian clang + chime on Perfect SLA Shield Parry! */
+  playShieldParry() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    [880, 1318.5, 1760].forEach((freq) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.18, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+      osc.connect(gain).connect(out);
+      osc.start(t);
+      osc.stop(t + 0.34);
+    });
+  }
+
+  /** Nostalgic 4-note Zelda-inspired Ocarina flute arpeggio! */
+  playOcarinaFanfare() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    const notes = [587.33, 698.46, 880, 1174.66];
+    notes.forEach((freq, idx) => {
+      const start = t + idx * 0.11;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.24, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.26);
+      osc.connect(gain).connect(out);
+      osc.start(start);
+      osc.stop(start + 0.28);
+    });
+  }
+
+  /** Punchy comic impact thud + crack. */
   playHitImpact(heavy = false) {
     const h = this._ready();
     if (!h) return;
     const { ctx, out } = h;
     const t = ctx.currentTime;
-
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
@@ -168,7 +292,6 @@ export class SfxSynth {
     osc.start(t);
     osc.stop(t + 0.21);
 
-    // Crisp transient crack
     const noise = ctx.createBufferSource();
     noise.buffer = this.noiseBuffer;
     const hp = ctx.createBiquadFilter();
@@ -182,15 +305,12 @@ export class SfxSynth {
     noise.stop(t + 0.07);
   }
 
-  /**
-   * Coiled phone-cord throw zip for Alligator Grapple.
-   */
+  /** Coiled phone-cord throw zip for Alligator Grapple. */
   playGrappleCast() {
     const h = this._ready();
     if (!h) return;
     const { ctx, out } = h;
     const t = ctx.currentTime;
-
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sawtooth';
@@ -203,15 +323,12 @@ export class SfxSynth {
     osc.stop(t + 0.17);
   }
 
-  /**
-   * Sharp metallic alligator-clip clamp snap when grapple latches onto an enemy.
-   */
+  /** Sharp metallic alligator-clip clamp snap. */
   playGrappleHook() {
     const h = this._ready();
     if (!h) return;
     const { ctx, out } = h;
     const t = ctx.currentTime;
-
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'square';
@@ -224,39 +341,30 @@ export class SfxSynth {
     osc.stop(t + 0.12);
   }
 
-  /**
-   * Iconic 90V AC telecom ring-voltage shock: 440Hz+480Hz modulated ring + electric zap.
-   */
+  /** Iconic 90V AC telecom ring-voltage shock. */
   playShock90v() {
     const h = this._ready();
     if (!h) return;
     const { ctx, out } = h;
     const t = ctx.currentTime;
-
-    // Telecom ring dual-tone (440 + 480 Hz) modulated by 20Hz LFO
     const ringA = ctx.createOscillator();
     const ringB = ctx.createOscillator();
     const lfo = ctx.createOscillator();
     const lfoGain = ctx.createGain();
     const ringGain = ctx.createGain();
-
     ringA.type = 'sine';
     ringB.type = 'sine';
     ringA.frequency.value = 440;
     ringB.frequency.value = 480;
-
     lfo.type = 'sine';
     lfo.frequency.value = 22;
     lfoGain.gain.value = 0.14;
-
     ringGain.gain.setValueAtTime(0.26, t);
     ringGain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
-
     lfo.connect(lfoGain).connect(ringGain.gain);
     ringA.connect(ringGain);
     ringB.connect(ringGain);
     ringGain.connect(out);
-
     lfo.start(t);
     ringA.start(t);
     ringB.start(t);
@@ -264,7 +372,6 @@ export class SfxSynth {
     ringA.stop(t + 0.44);
     ringB.stop(t + 0.44);
 
-    // High-voltage sawtooth arc burst
     const zap = ctx.createOscillator();
     const zapGain = ctx.createGain();
     zap.type = 'sawtooth';
@@ -277,16 +384,12 @@ export class SfxSynth {
     zap.stop(t + 0.28);
   }
 
-  /**
-   * Classic DTMF keypad tone + dreamy hold-music chime when activating Música de Espera.
-   */
+  /** DTMF tone + dreamy hold-music chime. */
   playHoldMusicChime() {
     const h = this._ready();
     if (!h) return;
     const { ctx, out } = h;
     const t = ctx.currentTime;
-
-    // DTMF '1' (697Hz + 1209Hz) followed by major chord bell arpeggio
     const freqs = [697, 1209, 523.25, 659.25, 783.99];
     freqs.forEach((f, idx) => {
       const start = t + (idx < 2 ? 0 : (idx - 1) * 0.08);
@@ -302,15 +405,12 @@ export class SfxSynth {
     });
   }
 
-  /**
-   * Dramatic rising overdrive chord for Fúria do SIP Trunk!
-   */
+  /** Dramatic rising overdrive chord for Fúria do SIP Trunk. */
   playSipFury() {
     const h = this._ready();
     if (!h) return;
     const { ctx, out } = h;
     const t = ctx.currentTime;
-
     [110, 220, 329.63, 440].forEach((freq) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -325,15 +425,12 @@ export class SfxSynth {
     });
   }
 
-  /**
-   * Low crunch when Cledenir takes damage.
-   */
+  /** Low crunch when hero takes damage. */
   playPlayerHurt() {
     const h = this._ready();
     if (!h) return;
     const { ctx, out } = h;
     const t = ctx.currentTime;
-
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sawtooth';
@@ -346,15 +443,12 @@ export class SfxSynth {
     osc.stop(t + 0.25);
   }
 
-  /**
-   * Satisfying digital pop-down when a packet/switch enemy explodes.
-   */
+  /** Digital pop-down when enemy explodes. */
   playEnemyDefeat() {
     const h = this._ready();
     if (!h) return;
     const { ctx, out } = h;
     const t = ctx.currentTime;
-
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'square';
@@ -367,15 +461,12 @@ export class SfxSynth {
     osc.stop(t + 0.25);
   }
 
-  /**
-   * Classic NOC critical alert double-beep when a new outage wave begins.
-   */
+  /** NOC outage double-beep when a wave starts. */
   playWaveAlarm() {
     const h = this._ready();
     if (!h) return;
     const { ctx, out } = h;
     const t = ctx.currentTime;
-
     [0, 0.16].forEach((offset) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -390,15 +481,12 @@ export class SfxSynth {
     });
   }
 
-  /**
-   * Subtle crisp click for UI modal buttons.
-   */
+  /** Crisp click for UI modal buttons. */
   playUiClick() {
     const h = this._ready();
     if (!h) return;
     const { ctx, out } = h;
     const t = ctx.currentTime;
-
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
@@ -411,9 +499,7 @@ export class SfxSynth {
     osc.stop(t + 0.06);
   }
 
-  /**
-   * Unsubscribe all EventBus listeners.
-   */
+  /** Unsubscribe all EventBus listeners. */
   destroy() {
     for (const unsub of this._unsubs) unsub();
     this._unsubs = [];

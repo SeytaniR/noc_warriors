@@ -9,6 +9,50 @@
     "epithet": "The Ghost of PBX",
     "bio": "Armed with twin telecom lineman butt-sets tethered by coiled phone cords, he resolves every critical outage ticket with 90V AC fury!"
   },
+  "heroes": {
+    "cledenir": {
+      "name": "CLEDENIR",
+      "epithet": "The Ghost of PBX",
+      "bio": "Armed with twin telecom lineman butt-sets tethered by coiled phone cords, he resolves every critical outage ticket with 90V AC fury!",
+      "skills": {
+        "attack": "Butt-Sets",
+        "dash": "Cable Dash",
+        "skill1": "Alligator Hook",
+        "skill2": "90V Shock",
+        "skill3": "Hold Music",
+        "ultimate": "SIP Fury"
+      },
+      "touch": {
+        "attack": "ATK",
+        "dash": "DASH",
+        "skill1": "HOOK",
+        "skill2": "90V",
+        "skill3": "HOLD",
+        "ultimate": "FURY"
+      }
+    },
+    "thiago": {
+      "name": "THIAGO",
+      "epithet": "The Hero of Link (Up)",
+      "bio": "NOC Supervisor! Wielding his Master-Fiber Sword and 5-Star SLA Shield, he crushes outages with optic laser beams, Ping Bombs, and the Shift Ocarina!",
+      "skills": {
+        "attack": "Master-Fiber",
+        "dash": "Hero Roll",
+        "skill1": "Boomerang",
+        "skill2": "Ping Bomb",
+        "skill3": "SLA Shield",
+        "ultimate": "Ocarina"
+      },
+      "touch": {
+        "attack": "ATK",
+        "dash": "ROLL",
+        "skill1": "BADGE",
+        "skill2": "PING",
+        "skill3": "SHIELD",
+        "ultimate": "OCARINA"
+      }
+    }
+  },
   "hud": {
     "hp": "SIGNAL",
     "fury": "SIP FURY",
@@ -74,7 +118,14 @@
     "waveClear": "TICKET CLOSED!",
     "loopSmash": "SWITCH LOOP!",
     "ddosHit": "PACKET DROP!",
-    "parry": "LINE BUSY!"
+    "parry": "TICKET REJECTED!",
+    "fiberBeam": "OPTIC BEAM!",
+    "boomerang": "PRIORITY TICKET!",
+    "pingBomb": "REQUEST TIMED OUT!",
+    "shieldParry": "SLA SHIELD!",
+    "ocarina": "TRIFORCE OF SLA!",
+    "spin360": "360° ESCALATION!",
+    "naviAlert": "HEY! SLA!"
   },
   "enemies": {
     "botnet_ddos": "Botnet DDoS",

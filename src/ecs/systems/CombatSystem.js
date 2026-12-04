@@ -1,17 +1,15 @@
 /**
  * @file CombatSystem.js
  * @description Resolves active melee hitboxes against opposing team hurtboxes,
- * handles direct skill hits (90V Shock, Alligator Grapple), manages hitstop,
- * Fury accumulation, combo counters, and enemy/player death transitions.
+ * handles direct skill hits, Thiago's SLA Shield Perfect Parry counter-strikes,
+ * hitstop, Fury accumulation, combo counters, and death transitions.
  */
 
-import { spawnComicPopup, spawnSparks } from '../../factories/VfxFactory.js';
+import { HEROES } from '../../data/heroes.js';
+import { spawnComicPopup, spawnShockRing, spawnSparks } from '../../factories/VfxFactory.js';
 
 /**
  * Checks axis-aligned overlap between an attack hitbox and a target collider box.
- * @param {object} boxA - Hitbox { x, y, width, height }.
- * @param {object} boxB - Target hurtbox { x, y, width, height }.
- * @returns {boolean} True when rectangles overlap.
  */
 function aabbOverlap(boxA, boxB) {
   return (
@@ -21,7 +19,7 @@ function aabbOverlap(boxA, boxB) {
 }
 
 /**
- * Resolves melee & skill damage, knockback, hitstop, and death events.
+ * Resolves melee & skill damage, parries, knockback, hitstop, and death events.
  */
 export class CombatSystem {
   /**
@@ -33,7 +31,7 @@ export class CombatSystem {
     this.eventBus = eventBus;
     this.i18n = i18n;
     this.gameLoop = gameLoop;
-    /** @type {Array<object>} Queued direct skill hits from EventBus */
+    /** @type {Array<object>} Queued direct skill/projectile hits */
     this.directHitQueue = [];
 
     this._unsubDirect = this.eventBus.on('combat:applyDirectHit', (payload) => {
@@ -42,19 +40,17 @@ export class CombatSystem {
   }
 
   /**
-   * Evaluate active hitboxes, direct skill damage, and invulnerability timers.
+   * Evaluate active hitboxes, direct hits, and invulnerability timers.
    * @param {import('../World.js').World} world - Active ECS World.
    * @param {number} dt - Fixed timestep in seconds.
    */
   update(world, dt) {
-    // Tick health timers (invulnerability & comic hit-flash)
     for (const id of world.query('health')) {
       const h = world.getComponent(id, 'health');
       if (h.invulnTimer > 0) h.invulnTimer = Math.max(0, h.invulnTimer - dt);
       if (h.hitFlashTimer > 0) h.hitFlashTimer = Math.max(0, h.hitFlashTimer - dt);
     }
 
-    // 1. Apply queued direct skill hits (90V Shock, Alligator Grapple)
     while (this.directHitQueue.length > 0) {
       const hit = this.directHitQueue.shift();
       this._applyDamage(
@@ -68,7 +64,6 @@ export class CombatSystem {
       );
     }
 
-    // 2. Check all active melee hitboxes against opposing hurtboxes
     const attackers = world.query('combat', 'transform', 'health');
     const targets = world.query('transform', 'collider', 'health', 'combat');
 
@@ -123,7 +118,7 @@ export class CombatSystem {
   }
 
   /**
-   * Apply damage, knockback, hitstop, Fury gain, combo tracking, and death checks.
+   * Apply damage, handle Thiago's SLA Shield Perfect Parry, knockback, hitstop, and death.
    */
   _applyDamage(world, attackerId, targetId, damage, kbX, kbY, heavy) {
     const tHealth = world.getComponent(targetId, 'health');
@@ -135,6 +130,12 @@ export class CombatSystem {
 
     if (!tHealth || tHealth.dead || tHealth.invulnTimer > 0) return;
 
+    // Handle Perfect SLA Shield Parry when player has active shield window
+    if (tPc && tCombat && tCombat.parryTimer > 0) {
+      this._triggerShieldParry(world, targetId, attackerId, tTr, tCombat, tPc);
+      return;
+    }
+
     tHealth.current = Math.max(0, tHealth.current - damage);
     tHealth.hitFlashTimer = 0.12;
 
@@ -144,7 +145,6 @@ export class CombatSystem {
       tPh.grounded = false;
     }
 
-    // Visual impact burst + damage number popup
     spawnSparks(world, tTr.x, tTr.y - 52, heavy ? '#ff4d4d' : '#ffd400', heavy ? 10 : 6);
     spawnComicPopup(
       world,
@@ -159,7 +159,6 @@ export class CombatSystem {
     const aPc = world.getComponent(attackerId, 'playerControl');
 
     if (tAi && aCombat) {
-      // Enemy took damage from Cledenir
       tAi.state = 'hurt';
       tAi.stateTimer = 0.24;
       tCombat.activeHitbox = null;
@@ -171,10 +170,7 @@ export class CombatSystem {
       }
 
       if (aCombat.furyActiveTimer <= 0) {
-        aCombat.fury = Math.min(
-          aCombat.maxFury,
-          aCombat.fury + (heavy ? 18 : 11)
-        );
+        aCombat.fury = Math.min(aCombat.maxFury, aCombat.fury + (heavy ? 18 : 11));
       }
 
       this.eventBus.emit('combat:hit', { heavy, damage, targetId });
@@ -198,7 +194,6 @@ export class CombatSystem {
         world.destroyEntity(targetId);
       }
     } else if (tPc) {
-      // Player took damage
       tHealth.invulnTimer = 0.72;
       this.eventBus.emit('combat:playerHurt', { damage });
       this.eventBus.emit('camera:shake', { amount: 0.42 });
@@ -211,6 +206,39 @@ export class CombatSystem {
           bestCombo: tCombat.bestCombo
         });
       }
+    }
+  }
+
+  /**
+   * Block incoming attack with Thiago's SLA Shield, stun & reflect damage to attacker.
+   */
+  _triggerShieldParry(world, heroId, attackerId, tTr, tCombat, tPc) {
+    const cfg = HEROES[tPc.heroId]?.skills?.skill3 ?? HEROES.thiago.skills.skill3;
+    tCombat.parryTimer = 0;
+    tCombat.fury = Math.min(tCombat.maxFury, tCombat.fury + 28);
+
+    this.eventBus.emit('sfx:shieldParry');
+    this.eventBus.emit('camera:shake', { amount: 0.38 });
+    this.gameLoop?.triggerHitstop(0.06);
+
+    spawnShockRing(world, tTr.x, tTr.y - 54, 140, '#ffd400', 0.32);
+    spawnSparks(world, tTr.x, tTr.y - 54, '#ffd400', 12);
+    spawnComicPopup(world, tTr.x, tTr.y - 125, this.i18n.t('callouts.parry'), '#ffd400', 26);
+
+    const aCombat = world.getComponent(attackerId, 'combat');
+    const aTr = world.getComponent(attackerId, 'transform');
+    if (aCombat && aTr) {
+      aCombat.stunTimer = Math.max(aCombat.stunTimer, cfg.stunSeconds ?? 1.4);
+      const pushDir = aTr.x >= tTr.x ? 1 : -1;
+      this._applyDamage(
+        world,
+        heroId,
+        attackerId,
+        cfg.reflectDamage ?? 36,
+        pushDir * 350,
+        -200,
+        true
+      );
     }
   }
 

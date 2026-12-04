@@ -56,11 +56,15 @@ export function spawnHero(world, heroId = 'cledenir', x = 840, y = 660) {
     id,
     'playerControl',
     createPlayerControl({
+      heroId: cfg.id,
       moveSpeed: cfg.moveSpeed,
       jumpVelocity: cfg.jumpVelocity
     })
   );
-  world.addComponent(id, 'cableChain', createCableChain());
+
+  if (cfg.hasCables) {
+    world.addComponent(id, 'cableChain', createCableChain());
+  }
 
   return id;
 }

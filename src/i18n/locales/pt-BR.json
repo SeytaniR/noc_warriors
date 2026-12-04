@@ -9,6 +9,50 @@
     "epithet": "O Fantasma do PABX",
     "bio": "Armado com dois badiscos de telefonia amarrados por cabos espiralados, ele atende cada chamado crítico na base da pancada 90V AC!"
   },
+  "heroes": {
+    "cledenir": {
+      "name": "CLEDENIR",
+      "epithet": "O Fantasma do PABX",
+      "bio": "Armado com dois badiscos de telefonia amarrados por cabos espiralados, ele atende cada chamado crítico na base da pancada 90V AC!",
+      "skills": {
+        "attack": "Badiscos",
+        "dash": "Esquiva",
+        "skill1": "Garra Jacaré",
+        "skill2": "Choque 90V",
+        "skill3": "Espera",
+        "ultimate": "Fúria SIP"
+      },
+      "touch": {
+        "attack": "ATQ",
+        "dash": "DASH",
+        "skill1": "GARRA",
+        "skill2": "90V",
+        "skill3": "ESPERA",
+        "ultimate": "FÚRIA"
+      }
+    },
+    "thiago": {
+      "name": "THIAGO",
+      "epithet": "O Herói do Link (Up)",
+      "bio": "Supervisor do NOC! Com sua Master-Fiber Sword e Escudo SLA de 5 estrelas, resolve incidentes com laser óptico, Bomba de Ping e Ocarina do Plantão!",
+      "skills": {
+        "attack": "Master-Fiber",
+        "dash": "Rolamento",
+        "skill1": "Bumerangue",
+        "skill2": "Bomba Ping",
+        "skill3": "Escudo SLA",
+        "ultimate": "Ocarina"
+      },
+      "touch": {
+        "attack": "ATQ",
+        "dash": "ROLA",
+        "skill1": "CRACHÁ",
+        "skill2": "PING",
+        "skill3": "ESCUDO",
+        "ultimate": "OCARINA"
+      }
+    }
+  },
   "hud": {
     "hp": "SINAL",
     "fury": "FÚRIA SIP",
@@ -74,7 +118,14 @@
     "waveClear": "CHAMADO FECHADO!",
     "loopSmash": "LOOP DETECTADO!",
     "ddosHit": "PACOTE PERDIDO!",
-    "parry": "RAMAL BLOQUEADO!"
+    "parry": "CHAMADO RECUSADO!",
+    "fiberBeam": "FEIXE ÓPTICO!",
+    "boomerang": "TICKET PRIORITÁRIO!",
+    "pingBomb": "REQUEST TIMED OUT!",
+    "shieldParry": "ESCUDO SLA!",
+    "ocarina": "TRIFORCE DO SLA!",
+    "spin360": "ESCALONAMENTO 360°!",
+    "naviAlert": "HEY! SLA!"
   },
   "enemies": {
     "botnet_ddos": "Botnet DDoS",

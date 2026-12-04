@@ -26,9 +26,9 @@ export class HudController {
 
     this.cdEls = {
       dash: document.getElementById('cd-dash'),
-      grapple: document.getElementById('cd-grapple'),
-      shock90v: document.getElementById('cd-shock90v'),
-      holdMusic: document.getElementById('cd-holdMusic')
+      skill1: document.getElementById('cd-skill1'),
+      skill2: document.getElementById('cd-skill2'),
+      skill3: document.getElementById('cd-skill3')
     };
     this.furyChip = document.querySelector('.skill-fury-chip');
     this.touchFuryBtn = document.getElementById('btn-touch-fury');
