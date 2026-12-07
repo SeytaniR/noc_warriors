@@ -86,6 +86,7 @@
     "sipFury": "FURIA"
   },
   "modals": {
+    "chooseHero": "ELIGE TU GUERRERO",
     "play": "ATENDER TICKET",
     "resume": "CONTINUAR TURNO",
     "restart": "REINICIAR ENLACE",

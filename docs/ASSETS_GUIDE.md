@@ -33,3 +33,8 @@ python scripts/process_sprites.py
 ```
 
 O script realiza flood-fill a partir das bordas dos quadrantes, remove halo de cor residual (descontaminação de borda 1px), recorta a caixa delimitadora de cada quadro, redimensiona proporcionalmente e alinha na grade perfeita `512x512`.
+
+---
+
+## 4. Tarefas Pendentes de Assets
+- [ ] **Thiago — Sprite sheet `2x2` HQ (`public/assets/thiago_sheet.png`) + liberação na tela de seleção de herói** *(aguardando capacidade do servidor `gemini-3.1-flash-image` / retorno de disponibilidade após `HTTP 503 UNAVAILABLE`; retrato `public/assets/thiago_portrait.png` e backend ECS já prontos).*

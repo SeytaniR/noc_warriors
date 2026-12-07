@@ -86,6 +86,7 @@
     "sipFury": "FURY"
   },
   "modals": {
+    "chooseHero": "CHOOSE YOUR WARRIOR",
     "play": "ANSWER TICKET",
     "resume": "RESUME SHIFT",
     "restart": "REBOOT LINK",

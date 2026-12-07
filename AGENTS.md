@@ -47,6 +47,7 @@ Este documento define as regras obrigatórias para qualquer agente de IA ou dese
 - Estilo visual oficial: **HQ / Quadrinhos 2D estilizado** (traço preto marcado, cel shading, alto contraste).
 - Sprite sheets padronizados em grade uniforme `2x2` (`512x512`px, células `256x256`px, personagem voltado para a direita, âncora `bottom-center`), processados pelo script `scripts/process_sprites.py` para transparência RGBA limpa em `public/assets/`.
 - Consulte `docs/ASSETS_GUIDE.md` antes de adicionar novos sprites.
+- **Política de Cota / Capacidade de Geração de Imagens:** Se o gerador de imagens retornar limite de cota (`HTTP 429 / RESOURCE_EXHAUSTED`) ou indisponibilidade de capacidade no servidor (`HTTP 503 / UNAVAILABLE`), **nunca** substitua sprites HQ oficiais por placeholders improvisados em SVG ou formas geométricas simples. Avise o usuário imediatamente e deixe o asset registrado como **tarefa pendente** em `docs/ASSETS_GUIDE.md` até o retorno da cota/capacidade.
 
 ## 8. Verificação & Sincronização Contínua com GitHub (OBRIGATÓRIO)
 - O repositório oficial pertence à conta **`seytanir`** em `https://github.com/seytanir/noc_warriors.git`.

@@ -86,6 +86,7 @@
     "sipFury": "FÚRIA"
   },
   "modals": {
+    "chooseHero": "ESCOLHA SEU GUERREIRO",
     "play": "ATENDER CHAMADO",
     "resume": "CONTINUAR TURNO",
     "restart": "REINICIAR LINK",
