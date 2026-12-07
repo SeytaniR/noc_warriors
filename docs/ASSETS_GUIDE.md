@@ -5,7 +5,7 @@
 - **Características:** Contornos pretos marcantes, cel shading com 2–3 tons, luz de recorte dramática (ciano/vermelho do NOC) e fundos escuros para máximo contraste dos personagens.
 
 ## 2. Padrão Oficial de Sprite Sheets
-Todos os sprite sheets de personagens e VFX em `public/assets/` seguem estritamente:
+Todos os sprite sheets de personagens e VFX em `assets/` seguem estritamente:
 - **Dimensão final:** `512x512` pixels (RGBA PNG transparente).
 - **Grade:** `2x2` células uniformes de `256x256` pixels.
 - **Direção padrão:** Personagens sempre voltados para a **DIREITA** (o `RenderSystem` espelha horizontalmente quando `facing === -1`).
@@ -26,7 +26,7 @@ Arquivos gerados em bruto ficam em `assets_raw/` (ignorados pelo Git):
 - Personagens gerados sobre fundo sólido `#FF00FF` (magenta puro).
 - VFX gerados sobre fundo sólido `#000000` (preto puro).
 
-Execute o script de normalização para gerar os arquivos finais em `public/assets/`:
+Execute o script de normalização para gerar os arquivos finais em `assets/`:
 
 ```bash
 python scripts/process_sprites.py
@@ -37,4 +37,4 @@ O script realiza flood-fill a partir das bordas dos quadrantes, remove halo de c
 ---
 
 ## 4. Tarefas Pendentes de Assets
-- [x] **Thiago — Sprite sheet `2x2` HQ (`public/assets/thiago_sheet.png`) + liberação na tela de seleção de herói** *(concluído com sprite sheet 2D HQ gerado em `512x512` RGBA).*
+- [x] **Thiago — Sprite sheet `2x2` HQ (`assets/thiago_sheet.png`) + liberação na tela de seleção de herói** *(concluído com sprite sheet 2D HQ gerado em `512x512` RGBA).*

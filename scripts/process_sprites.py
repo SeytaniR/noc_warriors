@@ -22,7 +22,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "assets_raw"
-OUT_DIR = ROOT / "public" / "assets"
+OUT_DIR = ROOT / "assets"
 ARTIFACT_DIR = Path(
     r"C:\Users\Dell\.gemini\antigravity\brain\60b20437-c882-40ce-be29-659159aeec79"
 )
