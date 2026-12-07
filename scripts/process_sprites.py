@@ -32,6 +32,8 @@ RAW_SOURCES = {
     "cledenir_sheet_raw.jpg": ARTIFACT_DIR / "cledenir_sheet_raw_final_1796419318970.jpg",
     "thiago_portrait_raw.jpg": ARTIFACT_DIR / "thiago_portrait_raw_1796421057697.jpg",
     "thiago_sheet_raw.jpg": ARTIFACT_DIR / "thiago_sheet_raw_1796670933264.jpg",
+    "filipe_portrait_raw.jpg": ARTIFACT_DIR / "filipe_portrait_raw_1796675478001.jpg",
+    "filipe_sheet_raw.jpg": ARTIFACT_DIR / "filipe_sheet_raw_1796675848530.jpg",
     "enemy_drone_sheet_raw.jpg": ARTIFACT_DIR / "enemy_drone_sheet_raw_v2_1796419275898.jpg",
     "enemy_switch_sheet_raw.jpg": ARTIFACT_DIR / "enemy_switch_sheet_raw_1796419258024.jpg",
     "vfx_sheet_raw.jpg": ARTIFACT_DIR / "vfx_sheet_raw_1796419253565.jpg",
@@ -332,12 +334,16 @@ def main() -> None:
     pack_magenta_sheet(RAW_DIR / "cledenir_sheet_raw.jpg", OUT_DIR / "cledenir_sheet.png")
     if (RAW_DIR / "thiago_sheet_raw.jpg").exists():
         pack_magenta_sheet(RAW_DIR / "thiago_sheet_raw.jpg", OUT_DIR / "thiago_sheet.png")
+    if (RAW_DIR / "filipe_sheet_raw.jpg").exists():
+        pack_magenta_sheet(RAW_DIR / "filipe_sheet_raw.jpg", OUT_DIR / "filipe_sheet.png")
     pack_magenta_sheet(RAW_DIR / "enemy_drone_sheet_raw.jpg", OUT_DIR / "enemy_drone_sheet.png")
     pack_magenta_sheet(RAW_DIR / "enemy_switch_sheet_raw.jpg", OUT_DIR / "enemy_switch_sheet.png")
     pack_vfx_sheet(RAW_DIR / "vfx_sheet_raw.jpg", OUT_DIR / "vfx_sheet.png")
     process_simple_image(RAW_DIR / "cledenir_portrait_raw.jpg", OUT_DIR / "cledenir_portrait.png", (256, 256))
     if (RAW_DIR / "thiago_portrait_raw.jpg").exists():
         process_simple_image(RAW_DIR / "thiago_portrait_raw.jpg", OUT_DIR / "thiago_portrait.png", (256, 256))
+    if (RAW_DIR / "filipe_portrait_raw.jpg").exists():
+        process_simple_image(RAW_DIR / "filipe_portrait_raw.jpg", OUT_DIR / "filipe_portrait.png", (256, 256))
     process_simple_image(RAW_DIR / "noc_arena_bg_raw.jpg", OUT_DIR / "noc_arena_bg.png", (1280, 720))
 
 

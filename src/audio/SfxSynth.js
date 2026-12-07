@@ -32,6 +32,12 @@ export class SfxSynth {
       this.eventBus.on('sfx:shieldRaise', () => this.playShieldRaise()),
       this.eventBus.on('sfx:shieldParry', () => this.playShieldParry()),
       this.eventBus.on('sfx:ocarina', () => this.playOcarinaFanfare()),
+      this.eventBus.on('sfx:vibeStrike', (p) => this.playBadiscoWhip(p?.step ?? 0)),
+      this.eventBus.on('sfx:batarang', () => this.playBatarang()),
+      this.eventBus.on('sfx:spawnAgent', () => this.playSpawnAgent()),
+      this.eventBus.on('sfx:agentLaser', () => this.playFiberBeam()),
+      this.eventBus.on('sfx:smokeBomb', () => this.playSmokeBomb()),
+      this.eventBus.on('sfx:batSwarm', () => this.playSipFury()),
       this.eventBus.on('combat:hit', (p) => this.playHitImpact(p?.heavy ?? false)),
       this.eventBus.on('sfx:grappleCast', () => this.playGrappleCast()),
       this.eventBus.on('sfx:grappleHook', () => this.playGrappleHook()),
@@ -273,6 +279,64 @@ export class SfxSynth {
       osc.start(start);
       osc.stop(start + 0.28);
     });
+  }
+
+  /** Fast metallic Bat-Batarang slice flutter. */
+  playBatarang() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(760, t);
+    osc.frequency.exponentialRampToValueAtTime(1620, t + 0.11);
+    gain.gain.setValueAtTime(0.16, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+    osc.connect(gain).connect(out);
+    osc.start(t);
+    osc.stop(t + 0.14);
+  }
+
+  /** Digital AI Subagent boot-up triad chime. */
+  playSpawnAgent() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    [523.25, 659.25, 1046.5].forEach((freq, i) => {
+      const s = t + i * 0.055;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.18, s);
+      gain.gain.exponentialRampToValueAtTime(0.001, s + 0.16);
+      osc.connect(gain).connect(out);
+      osc.start(s);
+      osc.stop(s + 0.17);
+    });
+  }
+
+  /** Stealth Smoke Bomb poof + tactical blink whoosh. */
+  playSmokeBomb() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    const noise = ctx.createBufferSource();
+    noise.buffer = this.noiseBuffer;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(1600, t);
+    lp.frequency.exponentialRampToValueAtTime(220, t + 0.24);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.32, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+    noise.connect(lp).connect(gain).connect(out);
+    noise.start(t);
+    noise.stop(t + 0.26);
   }
 
   /** Punchy comic impact thud + crack. */

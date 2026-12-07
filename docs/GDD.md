@@ -28,6 +28,16 @@
   4. **Escudo SLA / Firewall (Cooldown 4.5s):** Bloqueia golpes e, no timing certo (Perfect Parry), reflete o dano, atordoa o atacante e gera Fúria.
   5. **Ocarina do Plantão (Ultimate — 100% Fúria):** Invoca a Triforce do SLA, recupera HP, atordoa e causa dano em área com fanfarra procedural.
 
+### Herói 3: Filipe Cruz — O Cavaleiro do Prompt
+- **Inspiração:** Paródia do Batman combinada com Vibe Code e Automação por IA no NOC.
+- **Visual:** Cabelo fade curto e óculos retangulares fiéis à foto (sem máscara cobrindo o rosto), armadura tática grafite/preta com linhas de circuito azul-ciano, capa escura recortada, alça dourada com 5 estrelas, emblema `{ }` em formato de morcego no peito e Batarangue cibernético ciano.
+- **Habilidades:**
+  1. **Combo Vibe Strike:** Golpes rápidos de artes marciais com faíscas digitais.
+  2. **Bot-arangue (Cooldown 2.8s):** Dispara 3 Batarangues de código ciano em leque.
+  3. **Subagente IA (Cooldown 7.5s):** Invoca um drone-agente autônomo que orbita Filipe e dispara lasers automaticamente nos inimigos.
+  4. **Bomba de Fumaça / `git revert` (Cooldown 5.0s):** Atordoa inimigos em área, concede invulnerabilidade breve e teleporta para trás do inimigo mais próximo com ataque surpresa.
+  5. **Bat-Sinal `/swarm` (Ultimate — 100% Fúria):** Onda de choque massiva que invoca 3 Subagentes de IA simultâneos para varrer a arena.
+
 ---
 
 ## 3. Inimigos Atuais (Onda de Incidentes NOC)

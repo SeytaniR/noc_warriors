@@ -8,11 +8,13 @@
 import { HEROES } from '../../data/heroes.js';
 import { cledenirSkills } from '../skills/cledenirSkills.js';
 import { thiagoSkills } from '../skills/thiagoSkills.js';
+import { filipeSkills } from '../skills/filipeSkills.js';
 import { spawnSparks } from '../../factories/VfxFactory.js';
 
 const HERO_SKILLS = {
   cledenir: cledenirSkills,
-  thiago: thiagoSkills
+  thiago: thiagoSkills,
+  filipe: filipeSkills
 };
 
 /**

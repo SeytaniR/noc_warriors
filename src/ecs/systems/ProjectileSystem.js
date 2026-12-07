@@ -72,6 +72,12 @@ export class ProjectileSystem {
             knockbackY: -90,
             heavy: false
           });
+
+          // Single-target bolts (agent_laser) consume on impact; batarangs/beams pierce
+          if (proj.kind === 'agent_laser') {
+            proj.life = 0;
+            break;
+          }
         }
       }
 

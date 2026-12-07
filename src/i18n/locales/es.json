@@ -51,6 +51,27 @@
         "skill3": "ESCUDO",
         "ultimate": "OCARINA"
       }
+    },
+    "filipe": {
+      "name": "FILIPE CRUZ",
+      "epithet": "El Caballero del Prompt",
+      "bio": "¡Fanático del Vibe Code y la automatización en el NOC! Con su armadura cibernética de murciélago, lanza Bot-arangs, despliega Subagentes IA y enciende la Batiseñal /swarm!",
+      "skills": {
+        "attack": "Vibe Strike",
+        "dash": "Batigancho",
+        "skill1": "Bot-arang",
+        "skill2": "Subagente IA",
+        "skill3": "git revert",
+        "ultimate": "Batiseñal"
+      },
+      "touch": {
+        "attack": "ATQ",
+        "dash": "GANCHO",
+        "skill1": "BATAR",
+        "skill2": "BOT IA",
+        "skill3": "REVERT",
+        "ultimate": "SWARM"
+      }
     }
   },
   "hud": {
@@ -126,7 +147,12 @@
     "shieldParry": "¡ESCUDO SLA!",
     "ocarina": "¡TRIFORCE DEL SLA!",
     "spin360": "¡ESCALAMIENTO 360°!",
-    "naviAlert": "¡HEY! ¡SLA!"
+    "naviAlert": "¡HEY! ¡SLA!",
+    "batarang": "¡BOT-ARANG!",
+    "subagent": "¡SUBAGENTE EN LÍNEA!",
+    "smokeBomb": "¡GIT REVERT!",
+    "batSwarm": "¡VIBE CODE /SWARM!",
+    "vibeStrike": "¡VIBE STRIKE!"
   },
   "enemies": {
     "botnet_ddos": "Botnet DDoS",

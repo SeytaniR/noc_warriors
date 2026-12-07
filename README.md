@@ -2,15 +2,16 @@
 
 **NOC Warriors** é um jogo de ação e plataforma 2D *hack-and-slash* em estilo **HQ / Quadrinhos estilizado**, criado como paródia bem-humorada do setor de **NOC (Network Operations Center) da RL NET**.
 
-Estrelando **Cledenir — O Fantasma do PABX** (paródia de *God of War* com dois badiscos de telefonia) e **Thiago — O Herói do Link (Up)** (supervisor do NOC parodiando *Zelda* com Master-Fiber Sword, Escudo SLA e Ocarina do Plantão), enfrentando surtos de **Botnet DDoS** e **Loops de Switch** dentro da sala de servidores.
+Estrelando **Cledenir — O Fantasma do PABX** (paródia de *God of War* com dois badiscos de telefonia), **Thiago — O Herói do Link (Up)** (supervisor do NOC parodiando *Zelda* com Master-Fiber Sword, Escudo SLA e Ocarina do Plantão) e **Filipe Cruz — O Cavaleiro do Prompt** (paródia do *Batman* com Vibe Code, Bot-arangues e Subagentes autônomos de IA), enfrentando surtos de **Botnet DDoS** e **Loops de Switch** dentro da sala de servidores.
 
 ---
 
 ## Principais Recursos
 - **Estilo 2D HQ Estilizado:** Sprites customizados com traço de nanquim, cel shading, onomatopeias de quadrinhos nos impactos e cabos telefônicos dinâmicos.
-- **2 Heróis Jogáveis (Tela de Seleção na Capa):**
+- **3 Heróis Jogáveis (Tela de Seleção na Capa):**
   - **Cledenir:** Combo de Badiscos (`J`/`Z`), **Garra Jacaré** (`K`/`X`), **Choque 90V AC** (`L`/`C`), **Música de Espera** (`U`/`V`) e **Fúria do SIP Trunk** (`I`/`Shift`).
   - **Thiago:** Combo Master-Fiber + Escalonamento 360° + Feixe Óptico com HP >= 80% (`J`/`Z`), **Bumerangue de Crachá** (`K`/`X`), **Bomba de Ping** (`L`/`C`), **Escudo SLA Parry** (`U`/`V`) e **Ocarina do Plantão** (`I`/`Shift`).
+  - **Filipe Cruz:** Combo Vibe Strike (`J`/`Z`), **Bot-arangue 3-vias** (`K`/`X`), **Subagente IA** (`L`/`C`), **Bomba de Fumaça / `git revert`** (`U`/`V`) e **Bat-Sinal `/swarm`** (`I`/`Shift`).
 - **Arquitetura ECS Pura em ES6:** Modular, sem God Objects, orientada a eventos (`EventBus`).
 - **Áudio 100% Procedural:** Todos os efeitos sonoros e trilha interativa gerados em tempo real via Web Audio API.
 - **i18n Nativo:** Português (`pt-BR`), Inglês (`en`) e Espanhol (`es`).

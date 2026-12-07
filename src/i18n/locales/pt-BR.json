@@ -51,6 +51,27 @@
         "skill3": "ESCUDO",
         "ultimate": "OCARINA"
       }
+    },
+    "filipe": {
+      "name": "FILIPE CRUZ",
+      "epithet": "O Cavaleiro do Prompt",
+      "bio": "Fissurado em Vibe Code e automação no NOC! Sob o manto do morcego cibernético, dispara Bot-arangues, invoca Subagentes de IA e ativa o Bat-Sinal /swarm!",
+      "skills": {
+        "attack": "Vibe Strike",
+        "dash": "Bat-Gancho",
+        "skill1": "Bot-arangue",
+        "skill2": "Subagente IA",
+        "skill3": "git revert",
+        "ultimate": "Bat-Sinal"
+      },
+      "touch": {
+        "attack": "ATQ",
+        "dash": "GANCHO",
+        "skill1": "BATAR",
+        "skill2": "BOT IA",
+        "skill3": "REVERT",
+        "ultimate": "SWARM"
+      }
     }
   },
   "hud": {
@@ -126,7 +147,12 @@
     "shieldParry": "ESCUDO SLA!",
     "ocarina": "TRIFORCE DO SLA!",
     "spin360": "ESCALONAMENTO 360°!",
-    "naviAlert": "HEY! SLA!"
+    "naviAlert": "HEY! SLA!",
+    "batarang": "BOT-ARANGUE!",
+    "subagent": "SUBAGENTE ONLINE!",
+    "smokeBomb": "GIT REVERT!",
+    "batSwarm": "VIBE CODE /SWARM!",
+    "vibeStrike": "VIBE STRIKE!"
   },
   "enemies": {
     "botnet_ddos": "Botnet DDoS",

@@ -91,5 +91,47 @@ export const HEROES = {
       skill3: 'heroes.thiago.touch.skill3',
       ultimate: 'heroes.thiago.touch.ultimate'
     }
+  },
+  filipe: {
+    id: 'filipe',
+    sheetKey: 'filipe_sheet',
+    portraitKey: 'filipe_portrait',
+    hasCables: false,
+    hasNavi: false,
+    hasBatAgent: true,
+    maxHp: 135,
+    moveSpeed: 445,
+    jumpVelocity: 775,
+    baseDamage: 20,
+    collider: { width: 58, height: 108 },
+    sprite: { drawWidth: 142, drawHeight: 142 },
+    combo: [
+      { duration: 0.17, reach: 92, height: 82, damageMult: 1.0, knockbackX: 170, knockbackY: -95, heavy: false },
+      { duration: 0.17, reach: 102, height: 84, damageMult: 1.15, knockbackX: 210, knockbackY: -120, heavy: false },
+      { duration: 0.25, reach: 122, height: 96, damageMult: 1.65, knockbackX: 390, knockbackY: -240, heavy: true }
+    ],
+    skills: {
+      dash: { cooldown: 0.72, duration: 0.18, speed: 920 },
+      skill1: { cooldown: 2.8, damage: 18, speed: 780, spreadVy: [-140, 0, 140] },
+      skill2: { cooldown: 7.5, duration: 8.5, fireInterval: 0.65, damage: 16, range: 440 },
+      skill3: { cooldown: 5.0, stunRadius: 150, stunSeconds: 1.5, teleportRange: 380, bonusDamage: 30, invulnSeconds: 0.75 },
+      ultimate: { duration: 7.5, droneCount: 3, droneDuration: 6.0, radius: 420, damage: 60, stunSeconds: 1.4, speedMult: 1.4, damageMult: 1.65 }
+    },
+    skillKeys: {
+      attack: 'heroes.filipe.skills.attack',
+      dash: 'heroes.filipe.skills.dash',
+      skill1: 'heroes.filipe.skills.skill1',
+      skill2: 'heroes.filipe.skills.skill2',
+      skill3: 'heroes.filipe.skills.skill3',
+      ultimate: 'heroes.filipe.skills.ultimate'
+    },
+    touchKeys: {
+      attack: 'heroes.filipe.touch.attack',
+      dash: 'heroes.filipe.touch.dash',
+      skill1: 'heroes.filipe.touch.skill1',
+      skill2: 'heroes.filipe.touch.skill2',
+      skill3: 'heroes.filipe.touch.skill3',
+      ultimate: 'heroes.filipe.touch.ultimate'
+    }
   }
 };

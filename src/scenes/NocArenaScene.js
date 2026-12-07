@@ -12,6 +12,7 @@ import { spawnHero } from '../factories/HeroFactory.js';
 import { PlayerInputSystem } from '../ecs/systems/PlayerInputSystem.js';
 import { AiSystem } from '../ecs/systems/AiSystem.js';
 import { WaveSpawnerSystem } from '../ecs/systems/WaveSpawnerSystem.js';
+import { AgentDroneSystem } from '../ecs/systems/AgentDroneSystem.js';
 import { ProjectileSystem } from '../ecs/systems/ProjectileSystem.js';
 import { PhysicsSystem } from '../ecs/systems/PhysicsSystem.js';
 import { CollisionSystem } from '../ecs/systems/CollisionSystem.js';
@@ -49,6 +50,7 @@ export class NocArenaScene {
       .addSystem(new PlayerInputSystem(input, i18n))
       .addSystem(new AiSystem(i18n))
       .addSystem(this.waveSystem)
+      .addSystem(new AgentDroneSystem())
       .addSystem(new ProjectileSystem(NOC_ARENA, i18n))
       .addSystem(new PhysicsSystem(NOC_ARENA))
       .addSystem(new CollisionSystem())

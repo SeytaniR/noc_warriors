@@ -25,6 +25,10 @@ export class RenderSystem {
     this.viewport = viewport;
     this.arena = arenaConfig;
     this.elapsed = 0;
+    /** @type {HTMLCanvasElement | null} Offscreen scratch surface for clean hit-flash silhouettes */
+    this.flashCanvas = null;
+    /** @type {CanvasRenderingContext2D | null} */
+    this.flashCtx = null;
   }
 
   /**
@@ -50,6 +54,7 @@ export class RenderSystem {
     this._drawHoldMusicAura(world, ctx);
     this._drawActors(world, ctx);
     this._drawHeroExtras(world, ctx);
+    this._drawAgentDrones(world, ctx);
     this._drawBadiscoCables(world, ctx);
     this._drawProjectiles(world, ctx);
     this._drawParticles(world, ctx);
@@ -167,7 +172,12 @@ export class RenderSystem {
       ctx.scale(tr.facing * tr.scaleX, tr.scaleY);
 
       if (combat && combat.furyActiveTimer > 0) {
-        ctx.shadowColor = pc?.heroId === 'thiago' ? '#ffd400' : '#ff3b30';
+        ctx.shadowColor =
+          pc?.heroId === 'thiago'
+            ? '#ffd400'
+            : pc?.heroId === 'filipe'
+              ? '#00e5ff'
+              : '#ff3b30';
         ctx.shadowBlur = 24;
       } else if (ai && ai.state === 'telegraph') {
         ctx.shadowColor = '#ff3b30';
@@ -193,9 +203,10 @@ export class RenderSystem {
       );
 
       if (health.hitFlashTimer > 0) {
-        ctx.globalCompositeOperation = 'source-atop';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-        ctx.fillRect(dx, dy, sprite.drawWidth, sprite.drawHeight);
+        const flashed = this._buildHitFlashFrame(sheet, sx, sy);
+        if (flashed) {
+          ctx.drawImage(flashed, dx, dy, sprite.drawWidth, sprite.drawHeight);
+        }
       }
       ctx.restore();
 
@@ -397,6 +408,35 @@ export class RenderSystem {
         ctx.stroke();
         ctx.fillStyle = '#ffd400';
         ctx.fillRect(-12, -5, 24, 10);
+      } else if (proj.kind === 'batarang') {
+        ctx.rotate(proj.spinAngle);
+        ctx.shadowColor = '#00e5ff';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#00e5ff';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-20, -4);
+        ctx.lineTo(-6, -10);
+        ctx.lineTo(0, -4);
+        ctx.lineTo(6, -10);
+        ctx.lineTo(20, -4);
+        ctx.lineTo(8, 8);
+        ctx.lineTo(0, 3);
+        ctx.lineTo(-8, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (proj.kind === 'agent_laser') {
+        ctx.shadowColor = '#00e5ff';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = '#00e5ff';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
       } else if (proj.kind === 'ping_bomb') {
         ctx.shadowColor = '#00e5ff';
         ctx.shadowBlur = 12;
@@ -413,6 +453,67 @@ export class RenderSystem {
         ctx.fill();
       }
 
+      ctx.restore();
+    }
+  }
+
+  /**
+   * Build a clean white-tinted silhouette of the current 256x256 sprite frame on
+   * an isolated offscreen canvas so hit-flashes never tint the arena background.
+   */
+  _buildHitFlashFrame(sheet, sx, sy) {
+    if (typeof document === 'undefined') return null;
+    if (!this.flashCanvas) {
+      this.flashCanvas = document.createElement('canvas');
+      this.flashCanvas.width = CELL_SIZE;
+      this.flashCanvas.height = CELL_SIZE;
+      this.flashCtx = this.flashCanvas.getContext('2d');
+    }
+    const fctx = this.flashCtx;
+    if (!fctx) return null;
+
+    fctx.globalCompositeOperation = 'source-over';
+    fctx.clearRect(0, 0, CELL_SIZE, CELL_SIZE);
+    fctx.drawImage(sheet, sx, sy, CELL_SIZE, CELL_SIZE, 0, 0, CELL_SIZE, CELL_SIZE);
+    fctx.globalCompositeOperation = 'source-atop';
+    fctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    fctx.fillRect(0, 0, CELL_SIZE, CELL_SIZE);
+    return this.flashCanvas;
+  }
+
+  /**
+   * Draw Filipe's orbiting autonomous AI Subagent bat-drones.
+   */
+  _drawAgentDrones(world, ctx) {
+    for (const did of world.query('agentDrone', 'transform')) {
+      const tr = world.getComponent(did, 'transform');
+      ctx.save();
+      ctx.translate(tr.x, tr.y);
+      ctx.scale(tr.facing, 1);
+
+      // Cyber bat wings
+      const flap = Math.sin(this.elapsed * 20) * 5;
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#06080f';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-22, -10 + flap);
+      ctx.lineTo(-14, 6);
+      ctx.lineTo(22, -10 + flap);
+      ctx.lineTo(14, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing cyan AI corevisor
+      ctx.shadowColor = '#00e5ff';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#00e5ff';
+      ctx.beginPath();
+      ctx.arc(0, 0, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
       ctx.restore();
     }
   }

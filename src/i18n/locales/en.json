@@ -51,6 +51,27 @@
         "skill3": "SHIELD",
         "ultimate": "OCARINA"
       }
+    },
+    "filipe": {
+      "name": "FILIPE CRUZ",
+      "epithet": "The Prompt Knight",
+      "bio": "Obsessed with Vibe Code and NOC automation! Cloaked in cyber bat-armor, he fires 3-way Bot-arangs, deploys autonomous AI Subagents, and lights the /swarm Bat-Signal!",
+      "skills": {
+        "attack": "Vibe Strike",
+        "dash": "Bat-Grapple",
+        "skill1": "Bot-arang",
+        "skill2": "AI Subagent",
+        "skill3": "git revert",
+        "ultimate": "Bat-Signal"
+      },
+      "touch": {
+        "attack": "ATK",
+        "dash": "HOOK",
+        "skill1": "BATAR",
+        "skill2": "AI BOT",
+        "skill3": "REVERT",
+        "ultimate": "SWARM"
+      }
     }
   },
   "hud": {
@@ -126,7 +147,12 @@
     "shieldParry": "SLA SHIELD!",
     "ocarina": "TRIFORCE OF SLA!",
     "spin360": "360° ESCALATION!",
-    "naviAlert": "HEY! SLA!"
+    "naviAlert": "HEY! SLA!",
+    "batarang": "BOT-ARANG!",
+    "subagent": "AI SUBAGENT LIVE!",
+    "smokeBomb": "GIT REVERT!",
+    "batSwarm": "VIBE CODE /SWARM!",
+    "vibeStrike": "VIBE STRIKE!"
   },
   "enemies": {
     "botnet_ddos": "Botnet DDoS",
