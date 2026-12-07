@@ -38,6 +38,10 @@ export class SfxSynth {
       this.eventBus.on('sfx:agentLaser', () => this.playFiberBeam()),
       this.eventBus.on('sfx:smokeBomb', () => this.playSmokeBomb()),
       this.eventBus.on('sfx:batSwarm', () => this.playSipFury()),
+      this.eventBus.on('sfx:curseCast', (p) => this.playCurseCast(p?.step ?? 0)),
+      this.eventBus.on('sfx:versatileBuff', () => this.playHoldMusicChime()),
+      this.eventBus.on('sfx:gankSlash', () => this.playBatarang()),
+      this.eventBus.on('sfx:oxStampede', () => this.playOxStampede()),
       this.eventBus.on('combat:hit', (p) => this.playHitImpact(p?.heavy ?? false)),
       this.eventBus.on('sfx:grappleCast', () => this.playGrappleCast()),
       this.eventBus.on('sfx:grappleHook', () => this.playGrappleHook()),
@@ -337,6 +341,44 @@ export class SfxSynth {
     noise.connect(lp).connect(gain).connect(out);
     noise.start(t);
     noise.stop(t + 0.26);
+  }
+
+  /** Dark arcane Cursed Staff swoosh + eerie warlock pulse. */
+  playCurseCast(step = 0) {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(240 + step * 55, t);
+    osc.frequency.exponentialRampToValueAtTime(110, t + 0.16);
+    gain.gain.setValueAtTime(0.18, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    osc.connect(gain).connect(out);
+    osc.start(t);
+    osc.stop(t + 0.19);
+  }
+
+  /** Thundering Albion T8 Transport Ox war-horn + stampede rumble! */
+  playOxStampede() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    [98, 146.83].forEach((freq) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.linearRampToValueAtTime(freq * 1.15, t + 0.35);
+      gain.gain.setValueAtTime(0.2, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+      osc.connect(gain).connect(out);
+      osc.start(t);
+      osc.stop(t + 0.68);
+    });
   }
 
   /** Punchy comic impact thud + crack. */

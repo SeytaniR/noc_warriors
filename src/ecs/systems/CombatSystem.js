@@ -51,6 +51,28 @@ export class CombatSystem {
       if (h.hitFlashTimer > 0) h.hitFlashTimer = Math.max(0, h.hitFlashTimer - dt);
     }
 
+    // Tick Bruno's Albion Cursed Staff DoT on afflicted enemies
+    for (const eid of world.query('ai', 'combat', 'health', 'transform')) {
+      const ec = world.getComponent(eid, 'combat');
+      const eh = world.getComponent(eid, 'health');
+      if (eh.dead || ec.curseTimer <= 0) continue;
+
+      ec.curseTimer = Math.max(0, ec.curseTimer - dt);
+      ec.curseTickTimer -= dt;
+      if (ec.curseTickTimer <= 0) {
+        ec.curseTickTimer = 0.75;
+        this._applyDamage(
+          world,
+          ec.curseOwnerId ?? eid,
+          eid,
+          8,
+          0,
+          0,
+          false
+        );
+      }
+    }
+
     while (this.directHitQueue.length > 0) {
       const hit = this.directHitQueue.shift();
       this._applyDamage(
@@ -169,6 +191,13 @@ export class CombatSystem {
         aCombat.bestCombo = aCombat.comboCount;
       }
 
+      // Apply Cursed Staff DoT whenever Bruno strikes an enemy
+      if (aPc && aPc.heroId === 'bruno') {
+        tCombat.curseTimer = Math.max(tCombat.curseTimer, 3.5);
+        tCombat.curseOwnerId = attackerId;
+        if (tCombat.curseTickTimer <= 0) tCombat.curseTickTimer = 0.75;
+      }
+
       if (aCombat.furyActiveTimer <= 0) {
         aCombat.fury = Math.min(aCombat.maxFury, aCombat.fury + (heavy ? 18 : 11));
       }
@@ -184,8 +213,26 @@ export class CombatSystem {
 
       if (tHealth.current <= 0) {
         tHealth.dead = true;
-        const points = tAi.scoreValue + aCombat.comboCount * 15;
-        if (aPc) aPc.score += points;
+        let points = tAi.scoreValue + aCombat.comboCount * 15;
+        if (aPc) {
+          // Bruno's Albion Full-Loot Passive: +80 SLA & +8 HP on every defeated enemy
+          if (HEROES[aPc.heroId]?.fullLootPassive) {
+            points += 80;
+            const aHealth = world.getComponent(attackerId, 'health');
+            if (aHealth && !aHealth.dead) {
+              aHealth.current = Math.min(aHealth.max, aHealth.current + 8);
+            }
+            spawnComicPopup(
+              world,
+              tTr.x,
+              tTr.y - 125,
+              this.i18n.t('callouts.fullLoot'),
+              '#ffd400',
+              20
+            );
+          }
+          aPc.score += points;
+        }
         spawnSparks(world, tTr.x, tTr.y - 55, '#ff6b4a', 14);
         this.eventBus.emit('combat:enemyDefeated', {
           archetype: tAi.archetype,

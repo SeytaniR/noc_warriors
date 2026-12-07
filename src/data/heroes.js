@@ -133,5 +133,48 @@ export const HEROES = {
       skill3: 'heroes.filipe.touch.skill3',
       ultimate: 'heroes.filipe.touch.ultimate'
     }
+  },
+  bruno: {
+    id: 'bruno',
+    sheetKey: 'bruno_sheet',
+    portraitKey: 'bruno_portrait',
+    hasCables: false,
+    hasNavi: false,
+    hasBatAgent: false,
+    fullLootPassive: true,
+    maxHp: 145,
+    moveSpeed: 415,
+    jumpVelocity: 750,
+    baseDamage: 21,
+    collider: { width: 58, height: 108 },
+    sprite: { drawWidth: 142, drawHeight: 142 },
+    combo: [
+      { duration: 0.20, reach: 96, height: 84, damageMult: 1.0, knockbackX: 185, knockbackY: -105, heavy: false },
+      { duration: 0.20, reach: 106, height: 88, damageMult: 1.15, knockbackX: 220, knockbackY: -130, heavy: false },
+      { duration: 0.28, reach: 124, height: 100, damageMult: 1.6, knockbackX: 400, knockbackY: -250, heavy: true }
+    ],
+    skills: {
+      dash: { cooldown: 0.80, duration: 0.18, speed: 870 },
+      skill1: { cooldown: 3.0, damage: 24, speed: 690, curseDuration: 4.0, explosionRadius: 115 },
+      skill2: { cooldown: 6.5, heal: 22, buffDuration: 5.0, speedMult: 1.25, radius: 145, damage: 26 },
+      skill3: { cooldown: 4.8, dashDist: 260, damage: 34, furySteal: 16, invulnSeconds: 0.35 },
+      ultimate: { duration: 6.5, oxDamage: 78, oxSpeed: 760, oxRadius: 95, speedMult: 1.35, damageMult: 1.65 }
+    },
+    skillKeys: {
+      attack: 'heroes.bruno.skills.attack',
+      dash: 'heroes.bruno.skills.dash',
+      skill1: 'heroes.bruno.skills.skill1',
+      skill2: 'heroes.bruno.skills.skill2',
+      skill3: 'heroes.bruno.skills.skill3',
+      ultimate: 'heroes.bruno.skills.ultimate'
+    },
+    touchKeys: {
+      attack: 'heroes.bruno.touch.attack',
+      dash: 'heroes.bruno.touch.dash',
+      skill1: 'heroes.bruno.touch.skill1',
+      skill2: 'heroes.bruno.touch.skill2',
+      skill3: 'heroes.bruno.touch.skill3',
+      ultimate: 'heroes.bruno.touch.ultimate'
+    }
   }
 };

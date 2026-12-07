@@ -9,12 +9,14 @@ import { HEROES } from '../../data/heroes.js';
 import { cledenirSkills } from '../skills/cledenirSkills.js';
 import { thiagoSkills } from '../skills/thiagoSkills.js';
 import { filipeSkills } from '../skills/filipeSkills.js';
+import { brunoSkills } from '../skills/brunoSkills.js';
 import { spawnSparks } from '../../factories/VfxFactory.js';
 
 const HERO_SKILLS = {
   cledenir: cledenirSkills,
   thiago: thiagoSkills,
-  filipe: filipeSkills
+  filipe: filipeSkills,
+  bruno: brunoSkills
 };
 
 /**
@@ -67,6 +69,8 @@ export class PlayerInputSystem {
 
       const furySpeedMult =
         combat.furyActiveTimer > 0 ? cfg.skills.ultimate.speedMult : 1;
+      const versatileMult =
+        combat.versatileBuffTimer > 0 ? (cfg.skills.skill2?.speedMult ?? 1.25) : 1;
 
       if (pc.dashTimer > 0) {
         ph.vx = pc.dashDir * cfg.skills.dash.speed;
@@ -74,7 +78,7 @@ export class PlayerInputSystem {
       } else if (moveDir !== 0) {
         tr.facing = moveDir > 0 ? 1 : -1;
         const swingFactor = combat.attackTimer > 0 ? 0.55 : 1;
-        ph.vx = moveDir * pc.moveSpeed * furySpeedMult * swingFactor;
+        ph.vx = moveDir * pc.moveSpeed * furySpeedMult * versatileMult * swingFactor;
       } else if (!ph.grounded) {
         ph.vx *= Math.pow(0.92, dt * 60);
       }
@@ -165,6 +169,9 @@ export class PlayerInputSystem {
     if (pc.jumpBufferTimer > 0) pc.jumpBufferTimer = Math.max(0, pc.jumpBufferTimer - dt);
     if (pc.dashTimer > 0) pc.dashTimer = Math.max(0, pc.dashTimer - dt);
     if (combat.parryTimer > 0) combat.parryTimer = Math.max(0, combat.parryTimer - dt);
+    if (combat.versatileBuffTimer > 0) {
+      combat.versatileBuffTimer = Math.max(0, combat.versatileBuffTimer - dt);
+    }
 
     for (const key of Object.keys(combat.cooldowns)) {
       if (combat.cooldowns[key] > 0) {

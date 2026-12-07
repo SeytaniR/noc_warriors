@@ -72,6 +72,27 @@
         "skill3": "REVERT",
         "ultimate": "SWARM"
       }
+    },
+    "bruno": {
+      "name": "BRUNO",
+      "epithet": "Tier 8.4 Reaper",
+      "bio": "Top ticket-closer at the NOC and Albion Black Zone veteran! Wielding a Cursed Staff, he stacks DoT curses, steals Fury on ganks, and stamps out outages with a T8 Ox!",
+      "skills": {
+        "attack": "Staff 8.4",
+        "dash": "Shadow Cloak",
+        "skill1": "Dark Joke",
+        "skill2": "T8.4 Flex",
+        "skill3": "Gank Dash",
+        "ultimate": "T8 Ox"
+      },
+      "touch": {
+        "attack": "ATK",
+        "dash": "CLOAK",
+        "skill1": "404",
+        "skill2": "T8.4",
+        "skill3": "GANK",
+        "ultimate": "T8 OX"
+      }
     }
   },
   "hud": {
@@ -152,7 +173,12 @@
     "subagent": "AI SUBAGENT LIVE!",
     "smokeBomb": "GIT REVERT!",
     "batSwarm": "VIBE CODE /SWARM!",
-    "vibeStrike": "VIBE STRIKE!"
+    "vibeStrike": "VIBE STRIKE!",
+    "curseSkull": "F IN CHAT!",
+    "versatile": "TIER 8.4 FLEX!",
+    "gank": "FULL LOOT!",
+    "oxStampede": "50 TICKETS CLEARED!",
+    "fullLoot": "+LOOT!"
   },
   "enemies": {
     "botnet_ddos": "Botnet DDoS",

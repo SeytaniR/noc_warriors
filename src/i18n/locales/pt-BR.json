@@ -72,6 +72,27 @@
         "skill3": "REVERT",
         "ultimate": "SWARM"
       }
+    },
+    "bruno": {
+      "name": "BRUNO",
+      "epithet": "O Ceifador Tier 8.4",
+      "bio": "Recordista de atendimentos no NOC e veterano da Zona Preta do Albion! Com seu Cajado Amaldiçoado, aplica DoT em massa, rouba Fúria no Gank e convoca o Boi T8!",
+      "skills": {
+        "attack": "Cajado 8.4",
+        "dash": "Capa Sombria",
+        "skill1": "Piada Ácida",
+        "skill2": "Build T8.4",
+        "skill3": "Gank PvP",
+        "ultimate": "Boi T8"
+      },
+      "touch": {
+        "attack": "ATQ",
+        "dash": "CAPA",
+        "skill1": "404",
+        "skill2": "T8.4",
+        "skill3": "GANK",
+        "ultimate": "BOI T8"
+      }
     }
   },
   "hud": {
@@ -152,7 +173,12 @@
     "subagent": "SUBAGENTE ONLINE!",
     "smokeBomb": "GIT REVERT!",
     "batSwarm": "VIBE CODE /SWARM!",
-    "vibeStrike": "VIBE STRIKE!"
+    "vibeStrike": "VIBE STRIKE!",
+    "curseSkull": "F NO CHAT!",
+    "versatile": "BUILD T8.4!",
+    "gank": "PERDEU O LOOT!",
+    "oxStampede": "50 CHAMADOS FECHADOS!",
+    "fullLoot": "+LOOT!"
   },
   "enemies": {
     "botnet_ddos": "Botnet DDoS",

@@ -72,6 +72,27 @@
         "skill3": "REVERT",
         "ultimate": "SWARM"
       }
+    },
+    "bruno": {
+      "name": "BRUNO",
+      "epithet": "El Segador Tier 8.4",
+      "bio": "¡Récord en atención al cliente del NOC y veterano de Zona Negra en Albion! Con su Báculo Maldito aplica DoT, roba Furia en Ganks y arrasa con el Buey T8!",
+      "skills": {
+        "attack": "Báculo 8.4",
+        "dash": "Capa Sombría",
+        "skill1": "Broma Ácida",
+        "skill2": "Build T8.4",
+        "skill3": "Gank PvP",
+        "ultimate": "Buey T8"
+      },
+      "touch": {
+        "attack": "ATQ",
+        "dash": "CAPA",
+        "skill1": "404",
+        "skill2": "T8.4",
+        "skill3": "GANK",
+        "ultimate": "BUEY T8"
+      }
     }
   },
   "hud": {
@@ -152,7 +173,12 @@
     "subagent": "¡SUBAGENTE EN LÍNEA!",
     "smokeBomb": "¡GIT REVERT!",
     "batSwarm": "¡VIBE CODE /SWARM!",
-    "vibeStrike": "¡VIBE STRIKE!"
+    "vibeStrike": "¡VIBE STRIKE!",
+    "curseSkull": "¡F EN EL CHAT!",
+    "versatile": "¡BUILD T8.4!",
+    "gank": "¡PERDISTE EL LOOT!",
+    "oxStampede": "¡50 TICKETS CERRADOS!",
+    "fullLoot": "+LOOT!"
   },
   "enemies": {
     "botnet_ddos": "Botnet DDoS",

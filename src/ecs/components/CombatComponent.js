@@ -44,6 +44,10 @@ export function createCombat({
     slowTimer: 0,
     stunTimer: 0,
     grapplePullTimer: 0,
+    curseTimer: 0,
+    curseTickTimer: 0,
+    curseOwnerId: null,
+    versatileBuffTimer: 0,
     comboCount: 0,
     comboDecayTimer: 0,
     bestCombo: 0

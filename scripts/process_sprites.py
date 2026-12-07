@@ -34,6 +34,8 @@ RAW_SOURCES = {
     "thiago_sheet_raw.jpg": ARTIFACT_DIR / "thiago_sheet_raw_1796670933264.jpg",
     "filipe_portrait_raw.jpg": ARTIFACT_DIR / "filipe_portrait_raw_1796675478001.jpg",
     "filipe_sheet_raw.jpg": ARTIFACT_DIR / "filipe_sheet_raw_1796675848530.jpg",
+    "bruno_portrait_raw.jpg": ARTIFACT_DIR / "bruno_portrait_raw_1796677771014.jpg",
+    "bruno_sheet_raw.jpg": ARTIFACT_DIR / "bruno_sheet_raw_1796678077115.jpg",
     "enemy_drone_sheet_raw.jpg": ARTIFACT_DIR / "enemy_drone_sheet_raw_v2_1796419275898.jpg",
     "enemy_switch_sheet_raw.jpg": ARTIFACT_DIR / "enemy_switch_sheet_raw_1796419258024.jpg",
     "vfx_sheet_raw.jpg": ARTIFACT_DIR / "vfx_sheet_raw_1796419253565.jpg",
@@ -54,10 +56,12 @@ def sync_raw_assets() -> None:
 
 
 def is_magenta_bg(r: int, g: int, b: int) -> bool:
-    """Return True if pixel closely matches chroma-key magenta background."""
+    """Return True if pixel closely matches balanced chroma-key magenta (#FF00FF), preserving blue-shifted purples."""
     magenta_dominance = ((r + b) * 0.5) - g
-    return (r > 135 and b > 135 and g < 130 and magenta_dominance > 45) or (
-        r > 170 and b > 170 and magenta_dominance > 30
+    rb_balance = abs(r - b)
+    return rb_balance < 45 and (
+        (r > 145 and b > 145 and g < 120 and magenta_dominance > 50)
+        or (r > 180 and b > 180 and magenta_dominance > 35)
     )
 
 
@@ -94,11 +98,18 @@ def remove_magenta_whole_sheet(img: Image.Image) -> Image.Image:
                     visited[ny][nx] = True
                     queue.append((nx, ny))
 
-    # Remove enclosed bright magenta pockets (e.g., loops inside coiled cords)
+    # Remove enclosed bright balanced magenta pockets (e.g., loops inside coiled cords)
     for y in range(h):
         for x in range(w):
             r, g, b, a = px[x, y]
-            if a > 0 and r > 170 and b > 170 and g < 105 and (((r + b) * 0.5) - g) > 75:
+            if (
+                a > 0
+                and abs(r - b) < 35
+                and r > 185
+                and b > 185
+                and g < 95
+                and (((r + b) * 0.5) - g) > 85
+            ):
                 px[x, y] = (0, 0, 0, 0)
 
     # 1px anti-halo edge decontamination
@@ -336,6 +347,8 @@ def main() -> None:
         pack_magenta_sheet(RAW_DIR / "thiago_sheet_raw.jpg", OUT_DIR / "thiago_sheet.png")
     if (RAW_DIR / "filipe_sheet_raw.jpg").exists():
         pack_magenta_sheet(RAW_DIR / "filipe_sheet_raw.jpg", OUT_DIR / "filipe_sheet.png")
+    if (RAW_DIR / "bruno_sheet_raw.jpg").exists():
+        pack_magenta_sheet(RAW_DIR / "bruno_sheet_raw.jpg", OUT_DIR / "bruno_sheet.png")
     pack_magenta_sheet(RAW_DIR / "enemy_drone_sheet_raw.jpg", OUT_DIR / "enemy_drone_sheet.png")
     pack_magenta_sheet(RAW_DIR / "enemy_switch_sheet_raw.jpg", OUT_DIR / "enemy_switch_sheet.png")
     pack_vfx_sheet(RAW_DIR / "vfx_sheet_raw.jpg", OUT_DIR / "vfx_sheet.png")
@@ -344,6 +357,8 @@ def main() -> None:
         process_simple_image(RAW_DIR / "thiago_portrait_raw.jpg", OUT_DIR / "thiago_portrait.png", (256, 256))
     if (RAW_DIR / "filipe_portrait_raw.jpg").exists():
         process_simple_image(RAW_DIR / "filipe_portrait_raw.jpg", OUT_DIR / "filipe_portrait.png", (256, 256))
+    if (RAW_DIR / "bruno_portrait_raw.jpg").exists():
+        process_simple_image(RAW_DIR / "bruno_portrait_raw.jpg", OUT_DIR / "bruno_portrait.png", (256, 256))
     process_simple_image(RAW_DIR / "noc_arena_bg_raw.jpg", OUT_DIR / "noc_arena_bg.png", (1280, 720))
 
 

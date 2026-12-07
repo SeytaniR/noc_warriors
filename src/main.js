@@ -25,6 +25,8 @@ const ASSET_MANIFEST = {
   thiago_portrait: './assets/thiago_portrait.png',
   filipe_sheet: './assets/filipe_sheet.png',
   filipe_portrait: './assets/filipe_portrait.png',
+  bruno_sheet: './assets/bruno_sheet.png',
+  bruno_portrait: './assets/bruno_portrait.png',
   enemy_drone_sheet: './assets/enemy_drone_sheet.png',
   enemy_switch_sheet: './assets/enemy_switch_sheet.png',
   vfx_sheet: './assets/vfx_sheet.png',

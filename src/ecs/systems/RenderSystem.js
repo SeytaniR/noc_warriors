@@ -177,8 +177,13 @@ export class RenderSystem {
             ? '#ffd400'
             : pc?.heroId === 'filipe'
               ? '#00e5ff'
-              : '#ff3b30';
+              : pc?.heroId === 'bruno'
+                ? '#c084fc'
+                : '#ff3b30';
         ctx.shadowBlur = 24;
+      } else if (combat && combat.versatileBuffTimer > 0) {
+        ctx.shadowColor = '#ffd400';
+        ctx.shadowBlur = 16;
       } else if (ai && ai.state === 'telegraph') {
         ctx.shadowColor = '#ff3b30';
         ctx.shadowBlur = 16;
@@ -437,6 +442,63 @@ export class RenderSystem {
         ctx.arc(0, 0, 7, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+      } else if (proj.kind === 'cursed_skull') {
+        ctx.shadowColor = '#c084fc';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#a855f7';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, -2, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#06080f';
+        ctx.beginPath();
+        ctx.arc(-5, -4, 3, 0, Math.PI * 2);
+        ctx.arc(5, -4, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffd400';
+        ctx.fillRect(-6, 5, 12, 5);
+      } else if (proj.kind === 'ox_t8') {
+        // Stylized Spectral Tier 8 Transport Ox carrying stacked golden NOC tickets!
+        ctx.scale(tr.facing, 1);
+        ctx.shadowColor = '#c084fc';
+        ctx.shadowBlur = 18;
+        // Spectral Ox body
+        ctx.fillStyle = '#3b0764';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(-58, -34, 108, 62, 16);
+        ctx.fill();
+        ctx.stroke();
+        // Golden ticket crates strapped to Ox saddle
+        ctx.fillStyle = '#ffd400';
+        ctx.fillRect(-38, -54, 48, 24);
+        ctx.strokeRect(-38, -54, 48, 24);
+        // Ox head & glowing golden horns
+        ctx.fillStyle = '#581c87';
+        ctx.beginPath();
+        ctx.roundRect(36, -30, 34, 38, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffd400';
+        ctx.beginPath();
+        ctx.moveTo(54, -26);
+        ctx.lineTo(78, -50);
+        ctx.lineTo(66, -18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Glowing purple eye + galloping legs
+        ctx.fillStyle = '#00e5ff';
+        ctx.beginPath();
+        ctx.arc(58, -14, 4, 0, Math.PI * 2);
+        ctx.fill();
+        const stride = Math.sin(this.elapsed * 26) * 10;
+        ctx.fillStyle = '#1e1b4b';
+        ctx.fillRect(-44 + stride, 24, 16, 20);
+        ctx.fillRect(22 - stride, 24, 16, 20);
       } else if (proj.kind === 'ping_bomb') {
         ctx.shadowColor = '#00e5ff';
         ctx.shadowBlur = 12;

@@ -38,6 +38,16 @@
   4. **Bomba de Fumaça / `git revert` (Cooldown 5.0s):** Atordoa inimigos em área, concede invulnerabilidade breve e teleporta para trás do inimigo mais próximo com ataque surpresa.
   5. **Bat-Sinal `/swarm` (Ultimate — 100% Fúria):** Onda de choque massiva que invoca 3 Subagentes de IA simultâneos para varrer a arena.
 
+### Herói 4: Bruno — O Ceifador Tier 8.4
+- **Inspiração:** Paródia de *Albion Online* (Set Tier 8.4 da Zona Preta + Cursed Staff + Boi de Transporte T8) aplicada ao recordista de atendimentos do NOC.
+- **Visual:** Cabelo escuro com franja e óculos retangulares fiéis à foto, manto/armadura T8.4 preta, roxa arcana e dourada com cordão RL NET, broche 5 estrelas, mochila de loot e Cajado Amaldiçoado com caveira neon.
+- **Habilidades:**
+  1. **Passiva Full-Loot + Toque Amaldiçoado (`J`/`Z`):** Aplica maldição contínua (DoT) nos golpes e ganha bônus extra de SLA + cura HP ao derrotar inimigos.
+  2. **Piada Ácida (`K`/`X`):** Dispara uma Caveira 404 teleguiada que explode e amaldiçoa em área.
+  3. **Build Versátil T8.4 (`L`/`C`):** Recupera HP, ganha bônus de velocidade e repele inimigos ao redor.
+  4. **Gank na Zona Preta (`U`/`V`):** Avanço sombrio com invulnerabilidade que corta inimigos no caminho e rouba Fúria.
+  5. **Atropelo do Boi T8 (`I`/`Shift` — Ultimate):** Invoca um Boi de Transporte Tier 8 espectral carregado de tickets que atravessa a arena atropelando todos os inimigos.
+
 ---
 
 ## 3. Inimigos Atuais (Onda de Incidentes NOC)

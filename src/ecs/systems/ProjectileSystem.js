@@ -38,6 +38,8 @@ export class ProjectileSystem {
 
       if (proj.kind === 'boomerang') {
         this._updateBoomerang(world, proj, tr, ph);
+      } else if (proj.kind === 'cursed_skull') {
+        this._steerTowardNearestEnemy(world, tr, ph, targets);
       } else if (proj.kind === 'ping_bomb') {
         // Bounce smoothly on main floor
         if (tr.y >= this.arena.floorY - 12 && ph.vy > 0) {
@@ -62,18 +64,28 @@ export class ProjectileSystem {
             this._detonatePingBomb(world, pid, proj, tr, targets);
             break;
           }
+          if (proj.kind === 'cursed_skull') {
+            this._detonateCursedSkull(world, pid, proj, tr, targets);
+            break;
+          }
 
           proj.hitIds.push(eid);
+          const isOx = proj.kind === 'ox_t8';
           world.eventBus.emit('combat:applyDirectHit', {
             attackerId: proj.ownerId,
             targetId: eid,
             damage: proj.damage,
-            knockbackX: Math.sign(ph.vx || tr.facing) * 190,
-            knockbackY: -90,
-            heavy: false
+            knockbackX: Math.sign(ph.vx || tr.facing) * (isOx ? 460 : 190),
+            knockbackY: isOx ? -340 : -90,
+            heavy: isOx
           });
 
-          // Single-target bolts (agent_laser) consume on impact; batarangs/beams pierce
+          if (isOx) {
+            spawnSparks(world, et.x, et.y - 54, '#ffd400', 10);
+            world.eventBus.emit('camera:shake', { amount: 0.3 });
+          }
+
+          // Single-target bolts (agent_laser) consume on impact; batarangs/beams/ox_t8 pierce
           if (proj.kind === 'agent_laser') {
             proj.life = 0;
             break;
@@ -149,6 +161,67 @@ export class ProjectileSystem {
           knockbackX: (dx >= 0 ? 1 : -1) * 400,
           knockbackY: -270,
           heavy: true
+        });
+      }
+    }
+
+    world.destroyEntity(pid);
+  }
+
+  /**
+   * Mild vertical homing so Bruno's Cursed Skull tracks enemies on catwalks.
+   */
+  _steerTowardNearestEnemy(world, tr, ph, targets) {
+    let bestDy = 0;
+    let bestDist = 420;
+    for (const eid of targets) {
+      const eh = world.getComponent(eid, 'health');
+      if (!eh || eh.dead) continue;
+      const et = world.getComponent(eid, 'transform');
+      const dx = et.x - tr.x;
+      if (dx * Math.sign(ph.vx || 1) < -20) continue;
+      const dist = Math.hypot(dx, et.y - 52 - tr.y);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestDy = et.y - 52 - tr.y;
+      }
+    }
+    if (bestDist < 420) {
+      ph.vy += Math.max(-220, Math.min(220, bestDy * 3)) * 0.08;
+    }
+  }
+
+  /**
+   * Explode Cursed Skull in purple AoE applying Albion Curse DoT to enemies in radius.
+   */
+  _detonateCursedSkull(world, pid, proj, tr, targets) {
+    if (proj.exploded) return;
+    proj.exploded = true;
+
+    world.eventBus.emit('camera:shake', { amount: 0.3 });
+    spawnShockRing(world, tr.x, tr.y, proj.explosionRadius, '#c084fc', 0.34);
+    spawnSparks(world, tr.x, tr.y, '#c084fc', 10);
+
+    for (const eid of targets) {
+      const eh = world.getComponent(eid, 'health');
+      if (eh.dead) continue;
+      const et = world.getComponent(eid, 'transform');
+      const dx = et.x - tr.x;
+      const dy = et.y - 45 - tr.y;
+      if (Math.hypot(dx, dy) <= proj.explosionRadius) {
+        const ec = world.getComponent(eid, 'combat');
+        if (ec) {
+          ec.curseTimer = Math.max(ec.curseTimer, 4.0);
+          ec.curseOwnerId = proj.ownerId;
+          if (ec.curseTickTimer <= 0) ec.curseTickTimer = 0.75;
+        }
+        world.eventBus.emit('combat:applyDirectHit', {
+          attackerId: proj.ownerId,
+          targetId: eid,
+          damage: proj.damage,
+          knockbackX: (dx >= 0 ? 1 : -1) * 260,
+          knockbackY: -170,
+          heavy: false
         });
       }
     }
