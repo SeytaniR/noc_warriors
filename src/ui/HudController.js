@@ -1,20 +1,28 @@
 /**
  * @file HudController.js
- * @description Subscribes to `hud:update` EventBus snapshots and updates DOM
- * health/fury bars, wave/score/combo counters, and skill cooldown indicators.
+ * @description Subscribes to `hud:update` and `i18n:changed` EventBus messages
+ * to update HP/Fury bars, wave/score/combo counters, cooldowns, active hero
+ * portrait/name, and dynamic desktop & touch skill labels.
  */
 
+import { HEROES } from '../data/heroes.js';
+
 /**
- * Keeps the HTML HUD synchronized with live ECS player state.
+ * Keeps the HTML HUD synchronized with live ECS player state and active hero.
  */
 export class HudController {
   /**
    * @param {import('../core/EventBus.js').EventBus} eventBus - Shared event bus.
+   * @param {import('../i18n/I18nManager.js').I18nManager} i18n - Localization manager.
    */
-  constructor(eventBus) {
+  constructor(eventBus, i18n) {
     this.eventBus = eventBus;
+    this.i18n = i18n;
+    this.currentHeroId = null;
 
     this.root = document.getElementById('hud-overlay');
+    this.portrait = document.getElementById('hud-portrait');
+    this.heroName = document.querySelector('.hud-hero-name');
     this.hpFill = document.getElementById('hud-hp-fill');
     this.hpText = document.getElementById('hud-hp-text');
     this.furyFill = document.getElementById('hud-fury-fill');
@@ -33,7 +41,12 @@ export class HudController {
     this.furyChip = document.querySelector('.skill-fury-chip');
     this.touchFuryBtn = document.getElementById('btn-touch-fury');
 
-    this._unsub = this.eventBus.on('hud:update', (s) => this.render(s));
+    this._unsubHud = this.eventBus.on('hud:update', (s) => this.render(s));
+    this._unsubI18n = this.eventBus.on('i18n:changed', () => {
+      if (this.currentHeroId) {
+        this._applyHeroLabels(this.currentHeroId);
+      }
+    });
   }
 
   /**
@@ -50,6 +63,11 @@ export class HudController {
    */
   render(s) {
     if (!s) return;
+
+    if (s.heroId && s.heroId !== this.currentHeroId) {
+      this.currentHeroId = s.heroId;
+      this._applyHeroLabels(s.heroId);
+    }
 
     const hpPct = Math.max(0, Math.min(100, (s.hp / Math.max(1, s.maxHp)) * 100));
     if (this.hpFill) this.hpFill.style.width = `${hpPct}%`;
@@ -93,9 +111,40 @@ export class HudController {
   }
 
   /**
-   * Unsubscribe EventBus listener.
+   * Update HUD portrait, hero name, desktop skill strip, and touch deck labels
+   * for the currently selected hero and language.
+   * @param {string} heroId - Active hero identifier.
+   */
+  _applyHeroLabels(heroId) {
+    const cfg = HEROES[heroId] ?? HEROES.cledenir;
+    const heroName = this.i18n.t(`heroes.${cfg.id}.name`);
+
+    if (this.portrait) {
+      this.portrait.src = `./assets/${cfg.portraitKey}.png`;
+      this.portrait.alt = heroName;
+    }
+    if (this.heroName) {
+      this.heroName.textContent = heroName;
+    }
+
+    for (const span of document.querySelectorAll('#hud-skill-strip [data-skill-slot]')) {
+      const slot = span.getAttribute('data-skill-slot');
+      const key = cfg.skillKeys?.[slot];
+      if (key) span.textContent = this.i18n.t(key);
+    }
+
+    for (const btn of document.querySelectorAll('#touch-deck [data-skill-slot]')) {
+      const slot = btn.getAttribute('data-skill-slot');
+      const key = cfg.touchKeys?.[slot];
+      if (key) btn.textContent = this.i18n.t(key);
+    }
+  }
+
+  /**
+   * Unsubscribe EventBus listeners.
    */
   destroy() {
-    this._unsub();
+    this._unsubHud();
+    this._unsubI18n();
   }
 }

@@ -1,11 +1,14 @@
 /**
  * @file ModalController.js
- * @description Manages Title, Pause, Settings, and Game Over modal transitions,
- * language selection, audio volume sliders, and touch-control override toggles.
+ * @description Manages Title, Pause, Settings, Game Over modal transitions,
+ * Hero Selection showcase switching, language selection, audio sliders,
+ * and touch-control override toggles.
  */
 
+import { HEROES } from '../data/heroes.js';
+
 /**
- * Coordinates modal screen navigation without embedding gameplay logic.
+ * Coordinates modal screen navigation and hero selection without gameplay logic.
  */
 export class ModalController {
   /**
@@ -28,9 +31,15 @@ export class ModalController {
       gameover: document.getElementById('modal-gameover')
     };
 
+    this.selectedHeroId = 'cledenir';
     this.returnModal = 'title';
+
     this._bindButtons();
+    this._bindHeroPicker();
     this._bindSettingsInputs();
+    this._refreshHeroShowcase();
+
+    this.eventBus.on('i18n:changed', () => this._refreshHeroShowcase());
   }
 
   /**
@@ -55,6 +64,50 @@ export class ModalController {
     if (sEl) sEl.textContent = String(score);
     if (cEl) cEl.textContent = `${bestCombo}x`;
     this.show('gameover');
+  }
+
+  /**
+   * Bind Hero Selection cards on the Title Screen.
+   */
+  _bindHeroPicker() {
+    const cards = document.querySelectorAll('[data-select-hero]');
+    for (const card of cards) {
+      card.addEventListener('click', () => {
+        const heroId = card.getAttribute('data-select-hero');
+        if (!heroId || !HEROES[heroId]) return;
+        this.selectedHeroId = heroId;
+        this.eventBus.emit('input:gesture');
+        this.eventBus.emit('sfx:uiClick');
+        this._refreshHeroShowcase();
+        this.eventBus.emit('ui:selectHero', { heroId });
+      });
+    }
+  }
+
+  /**
+   * Sync Title Screen hero portrait, name, epithet, bio, and active card border.
+   */
+  _refreshHeroShowcase() {
+    const cfg = HEROES[this.selectedHeroId] ?? HEROES.cledenir;
+    const imgEl = document.getElementById('title-hero-img');
+    const nameEl = document.getElementById('title-hero-name');
+    const epEl = document.getElementById('title-hero-epithet');
+    const bioEl = document.getElementById('title-hero-bio');
+
+    if (imgEl) {
+      imgEl.src = `./assets/${cfg.portraitKey}.png`;
+      imgEl.alt = this.i18n.t(`heroes.${cfg.id}.name`);
+    }
+    if (nameEl) nameEl.textContent = this.i18n.t(`heroes.${cfg.id}.name`);
+    if (epEl) epEl.textContent = this.i18n.t(`heroes.${cfg.id}.epithet`);
+    if (bioEl) bioEl.textContent = this.i18n.t(`heroes.${cfg.id}.bio`);
+
+    for (const card of document.querySelectorAll('[data-select-hero]')) {
+      card.classList.toggle(
+        'is-selected',
+        card.getAttribute('data-select-hero') === cfg.id
+      );
+    }
   }
 
   /**

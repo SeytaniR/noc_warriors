@@ -21,6 +21,8 @@ import { TouchControlsController } from './ui/TouchControlsController.js';
 const ASSET_MANIFEST = {
   cledenir_sheet: './assets/cledenir_sheet.png',
   cledenir_portrait: './assets/cledenir_portrait.png',
+  thiago_sheet: './assets/thiago_sheet.png',
+  thiago_portrait: './assets/thiago_portrait.png',
   enemy_drone_sheet: './assets/enemy_drone_sheet.png',
   enemy_switch_sheet: './assets/enemy_switch_sheet.png',
   vfx_sheet: './assets/vfx_sheet.png',
@@ -78,7 +80,7 @@ async function bootstrap() {
     gameLoop
   });
 
-  const hud = new HudController(eventBus);
+  const hud = new HudController(eventBus, i18n);
   const modals = new ModalController({ eventBus, i18n, audioEngine, viewport });
   new TouchControlsController(input);
 
@@ -119,6 +121,10 @@ async function bootstrap() {
     modals.show('title');
   }
 
+  eventBus.on('ui:selectHero', ({ heroId }) => {
+    scene.setHero(heroId);
+    scene.reset();
+  });
   eventBus.on('ui:startGame', startNewGame);
   eventBus.on('ui:restartGame', startNewGame);
   eventBus.on('ui:pauseGame', pauseGame);

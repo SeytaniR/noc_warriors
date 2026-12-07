@@ -93,31 +93,31 @@
           <div id="hud-skill-strip">
             <div class="skill-chip" data-skill="attack">
               <kbd>J</kbd>
-              <span data-i18n="skills.attack"></span>
+              <span data-skill-slot="attack" data-i18n="skills.attack"></span>
             </div>
             <div class="skill-chip" data-skill="dash">
               <kbd>Q</kbd>
-              <span data-i18n="skills.dash"></span>
+              <span data-skill-slot="dash" data-i18n="skills.dash"></span>
               <span class="cd-badge" id="cd-dash"></span>
             </div>
             <div class="skill-chip" data-skill="grapple">
               <kbd>K</kbd>
-              <span data-i18n="skills.grapple"></span>
+              <span data-skill-slot="skill1" data-i18n="skills.grapple"></span>
               <span class="cd-badge" id="cd-skill1"></span>
             </div>
             <div class="skill-chip" data-skill="shock90v">
               <kbd>L</kbd>
-              <span data-i18n="skills.shock90v"></span>
+              <span data-skill-slot="skill2" data-i18n="skills.shock90v"></span>
               <span class="cd-badge" id="cd-skill2"></span>
             </div>
             <div class="skill-chip" data-skill="holdMusic">
               <kbd>U</kbd>
-              <span data-i18n="skills.holdMusic"></span>
+              <span data-skill-slot="skill3" data-i18n="skills.holdMusic"></span>
               <span class="cd-badge" id="cd-skill3"></span>
             </div>
             <div class="skill-chip skill-fury-chip" data-skill="sipFury">
               <kbd>I</kbd>
-              <span data-i18n="skills.sipFury"></span>
+              <span data-skill-slot="ultimate" data-i18n="skills.sipFury"></span>
             </div>
           </div>
         </header>
@@ -126,16 +126,31 @@
         <section id="modal-title" class="comic-modal">
           <div class="modal-card title-card">
             <div class="title-hero-art">
-              <img src="./assets/cledenir_portrait.png" alt="Cledenir" />
+              <img id="title-hero-img" src="./assets/cledenir_portrait.png" alt="Cledenir" />
             </div>
             <div class="title-copy">
               <p class="eyebrow" data-i18n="app.subtitle"></p>
               <h1 class="game-logo" data-i18n="app.title"></h1>
-              <div class="hero-tag">
-                <strong data-i18n="hero.name"></strong> —
-                <span data-i18n="hero.epithet"></span>
+
+              <div class="hero-picker">
+                <span class="picker-label" data-i18n="modals.chooseHero"></span>
+                <div class="hero-picker-row">
+                  <button class="hero-card is-selected" data-select-hero="cledenir" type="button">
+                    <img src="./assets/cledenir_portrait.png" alt="Cledenir" />
+                    <span data-i18n="heroes.cledenir.name"></span>
+                  </button>
+                  <button class="hero-card" data-select-hero="thiago" type="button">
+                    <img src="./assets/thiago_portrait.png" alt="Thiago" />
+                    <span data-i18n="heroes.thiago.name"></span>
+                  </button>
+                </div>
               </div>
-              <p class="hero-bio" data-i18n="hero.bio"></p>
+
+              <div class="hero-tag">
+                <strong id="title-hero-name" data-i18n="heroes.cledenir.name"></strong> —
+                <span id="title-hero-epithet" data-i18n="heroes.cledenir.epithet"></span>
+              </div>
+              <p id="title-hero-bio" class="hero-bio" data-i18n="heroes.cledenir.bio"></p>
 
               <div class="controls-preview">
                 <strong data-i18n="modals.controlsHintTitle"></strong>
@@ -246,14 +261,14 @@
 
         <div class="touch-actions">
           <div class="touch-skill-row">
-            <button class="touch-btn touch-skill" data-action="grapple" type="button" data-i18n="touch.grapple"></button>
-            <button class="touch-btn touch-skill" data-action="shock90v" type="button" data-i18n="touch.shock90v"></button>
-            <button class="touch-btn touch-skill" data-action="holdMusic" type="button" data-i18n="touch.holdMusic"></button>
-            <button class="touch-btn touch-fury" id="btn-touch-fury" data-action="sipFury" type="button" data-i18n="touch.sipFury"></button>
+            <button class="touch-btn touch-skill" data-action="grapple" data-skill-slot="skill1" type="button" data-i18n="touch.grapple"></button>
+            <button class="touch-btn touch-skill" data-action="shock90v" data-skill-slot="skill2" type="button" data-i18n="touch.shock90v"></button>
+            <button class="touch-btn touch-skill" data-action="holdMusic" data-skill-slot="skill3" type="button" data-i18n="touch.holdMusic"></button>
+            <button class="touch-btn touch-fury" id="btn-touch-fury" data-action="sipFury" data-skill-slot="ultimate" type="button" data-i18n="touch.sipFury"></button>
           </div>
           <div class="touch-primary-row">
-            <button class="touch-btn touch-dash" data-action="dash" type="button" data-i18n="touch.dash"></button>
-            <button class="touch-btn touch-attack" data-action="attack" type="button" data-i18n="touch.attack"></button>
+            <button class="touch-btn touch-dash" data-action="dash" data-skill-slot="dash" type="button" data-i18n="touch.dash"></button>
+            <button class="touch-btn touch-attack" data-action="attack" data-skill-slot="attack" type="button" data-i18n="touch.attack"></button>
           </div>
         </div>
       </nav>

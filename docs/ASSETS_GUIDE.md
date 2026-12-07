@@ -37,4 +37,4 @@ O script realiza flood-fill a partir das bordas dos quadrantes, remove halo de c
 ---
 
 ## 4. Tarefas Pendentes de Assets
-- [ ] **Thiago — Sprite sheet `2x2` HQ (`public/assets/thiago_sheet.png`) + liberação na tela de seleção de herói** *(aguardando capacidade do servidor `gemini-3.1-flash-image` / retorno de disponibilidade após `HTTP 503 UNAVAILABLE`; retrato `public/assets/thiago_portrait.png` e backend ECS já prontos).*
+- [x] **Thiago — Sprite sheet `2x2` HQ (`public/assets/thiago_sheet.png`) + liberação na tela de seleção de herói** *(concluído com sprite sheet 2D HQ gerado em `512x512` RGBA).*

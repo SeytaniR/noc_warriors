@@ -18,6 +18,16 @@
   4. **Música de Espera (Cooldown 8.0s):** Emite uma aura sônica de URA/elevador que desacelera e atordoa inimigos próximos enquanto altera a música da arena para acordes cômicos de espera telefônica.
   5. **Fúria do SIP Trunk (Ultimate — 100% Fúria):** Transformação temporária (7s) com aura flamejante: +50% de velocidade, +80% de dano e golpes imparáveis.
 
+### Herói 2: Thiago — O Herói do Link (Up)
+- **Inspiração:** Paródia do Link (*The Legend of Zelda: Breath of the Wild*) aplicada ao Supervisor do NOC, Thiago.
+- **Visual:** Cabelo escuro penteado de lado, óculos retangulares pretos, barba ruiva/castanha, túnica Azul-Campeão com cordão azul-ciano da RL NET, alça de couro com as **5 estrelas douradas**, espada **Master-Fiber** brilhante, **Escudo SLA** estilo Hylian e a companheira **Navi-Zabbix** flutuando ao seu lado.
+- **Habilidades:**
+  1. **Combo Master-Fiber + Feixe Óptico:** Sequência de 3 golpes cujo 3º ataque é um giro de **Escalonamento 360°**; com HP >= 80% ("Link 100%"), os cortes disparam feixes de laser óptico à distância.
+  2. **Bumerangue de Crachá (Cooldown 3.2s):** Lança o ticket prioritário que atravessa inimigos na ida e na volta.
+  3. **Runa Bomba de Ping (Cooldown 5.0s):** Arremessa uma esfera ciano que explode em área com *"REQUEST TIMED OUT!"*.
+  4. **Escudo SLA / Firewall (Cooldown 4.5s):** Bloqueia golpes e, no timing certo (Perfect Parry), reflete o dano, atordoa o atacante e gera Fúria.
+  5. **Ocarina do Plantão (Ultimate — 100% Fúria):** Invoca a Triforce do SLA, recupera HP, atordoa e causa dano em área com fanfarra procedural.
+
 ---
 
 ## 3. Inimigos Atuais (Onda de Incidentes NOC)

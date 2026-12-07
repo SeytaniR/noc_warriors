@@ -31,6 +31,7 @@ RAW_SOURCES = {
     "cledenir_portrait_raw.jpg": ARTIFACT_DIR / "cledenir_portrait_raw_v2_1796419280759.jpg",
     "cledenir_sheet_raw.jpg": ARTIFACT_DIR / "cledenir_sheet_raw_final_1796419318970.jpg",
     "thiago_portrait_raw.jpg": ARTIFACT_DIR / "thiago_portrait_raw_1796421057697.jpg",
+    "thiago_sheet_raw.jpg": ARTIFACT_DIR / "thiago_sheet_raw_1796670933264.jpg",
     "enemy_drone_sheet_raw.jpg": ARTIFACT_DIR / "enemy_drone_sheet_raw_v2_1796419275898.jpg",
     "enemy_switch_sheet_raw.jpg": ARTIFACT_DIR / "enemy_switch_sheet_raw_1796419258024.jpg",
     "vfx_sheet_raw.jpg": ARTIFACT_DIR / "vfx_sheet_raw_1796419253565.jpg",
@@ -329,6 +330,8 @@ def process_simple_image(src_path: Path, dst_path: Path, size: tuple[int, int]) 
 def main() -> None:
     sync_raw_assets()
     pack_magenta_sheet(RAW_DIR / "cledenir_sheet_raw.jpg", OUT_DIR / "cledenir_sheet.png")
+    if (RAW_DIR / "thiago_sheet_raw.jpg").exists():
+        pack_magenta_sheet(RAW_DIR / "thiago_sheet_raw.jpg", OUT_DIR / "thiago_sheet.png")
     pack_magenta_sheet(RAW_DIR / "enemy_drone_sheet_raw.jpg", OUT_DIR / "enemy_drone_sheet.png")
     pack_magenta_sheet(RAW_DIR / "enemy_switch_sheet_raw.jpg", OUT_DIR / "enemy_switch_sheet.png")
     pack_vfx_sheet(RAW_DIR / "vfx_sheet_raw.jpg", OUT_DIR / "vfx_sheet.png")

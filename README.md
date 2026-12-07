@@ -2,18 +2,15 @@
 
 **NOC Warriors** é um jogo de ação e plataforma 2D *hack-and-slash* em estilo **HQ / Quadrinhos estilizado**, criado como paródia bem-humorada do setor de **NOC (Network Operations Center) da RL NET**.
 
-Estrelando **Cledenir — O Fantasma do PABX**, empunhando dois **badiscos de telefonia** presos aos antebraços por cabos espiralados no melhor estilo *God of War*, enfrentando surtos de **Botnet DDoS** e **Loops de Switch** dentro da sala de servidores.
+Estrelando **Cledenir — O Fantasma do PABX** (paródia de *God of War* com dois badiscos de telefonia) e **Thiago — O Herói do Link (Up)** (supervisor do NOC parodiando *Zelda* com Master-Fiber Sword, Escudo SLA e Ocarina do Plantão), enfrentando surtos de **Botnet DDoS** e **Loops de Switch** dentro da sala de servidores.
 
 ---
 
 ## Principais Recursos
 - **Estilo 2D HQ Estilizado:** Sprites customizados com traço de nanquim, cel shading, onomatopeias de quadrinhos nos impactos e cabos telefônicos dinâmicos.
-- **Combate Telefônico Hack & Slash:**
-  - Combo de 3 golpes com os badiscos (`J` / `Z`)
-  - **Garra Jacaré** (`K` / `X`): arremessa o cabo e puxa o inimigo para perto
-  - **Choque 90V AC** (`L` / `C`): descarga elétrica em área com empurrão
-  - **Música de Espera** (`U` / `V`): aura sonora que desacelera/atordoa inimigos e transforma a trilha em música de elevador
-  - **Fúria do SIP Trunk** (`I` / `Shift`): modo supremo ao atingir 100% de fúria
+- **2 Heróis Jogáveis (Tela de Seleção na Capa):**
+  - **Cledenir:** Combo de Badiscos (`J`/`Z`), **Garra Jacaré** (`K`/`X`), **Choque 90V AC** (`L`/`C`), **Música de Espera** (`U`/`V`) e **Fúria do SIP Trunk** (`I`/`Shift`).
+  - **Thiago:** Combo Master-Fiber + Escalonamento 360° + Feixe Óptico com HP >= 80% (`J`/`Z`), **Bumerangue de Crachá** (`K`/`X`), **Bomba de Ping** (`L`/`C`), **Escudo SLA Parry** (`U`/`V`) e **Ocarina do Plantão** (`I`/`Shift`).
 - **Arquitetura ECS Pura em ES6:** Modular, sem God Objects, orientada a eventos (`EventBus`).
 - **Áudio 100% Procedural:** Todos os efeitos sonoros e trilha interativa gerados em tempo real via Web Audio API.
 - **i18n Nativo:** Português (`pt-BR`), Inglês (`en`) e Espanhol (`es`).
