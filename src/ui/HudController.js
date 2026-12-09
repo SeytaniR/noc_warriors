@@ -31,6 +31,9 @@ export class HudController {
     this.scoreVal = document.getElementById('hud-score-val');
     this.comboPill = document.getElementById('hud-combo-pill');
     this.comboNum = document.getElementById('hud-combo-num');
+    this.mentorPill = document.getElementById('hud-mentor-pill');
+    this.mentorVal = document.getElementById('hud-mentor-val');
+    this.interactBtn = document.getElementById('btn-interact-npc');
 
     this.cdEls = {
       dash: document.getElementById('cd-dash'),
@@ -41,7 +44,15 @@ export class HudController {
     this.furyChip = document.querySelector('.skill-fury-chip');
     this.touchFuryBtn = document.getElementById('btn-touch-fury');
 
+    this.interactBtn?.addEventListener('click', () => {
+      this.eventBus.emit('input:gesture');
+      this.eventBus.emit('ui:interactNpc');
+    });
+
     this._unsubHud = this.eventBus.on('hud:update', (s) => this.render(s));
+    this._unsubProximity = this.eventBus.on('npc:proximity', (payload) => {
+      this.interactBtn?.classList.toggle('hidden', !payload?.inRange);
+    });
     this._unsubI18n = this.eventBus.on('i18n:changed', () => {
       if (this.currentHeroId) {
         this._applyHeroLabels(this.currentHeroId);
@@ -55,6 +66,9 @@ export class HudController {
    */
   setVisible(visible) {
     this.root?.classList.toggle('hud-hidden', !visible);
+    if (!visible) {
+      this.interactBtn?.classList.add('hidden');
+    }
   }
 
   /**
@@ -91,6 +105,14 @@ export class HudController {
     if (this.comboPill && this.comboNum) {
       this.comboPill.classList.toggle('hidden', s.combo < 2);
       this.comboNum.textContent = `${s.combo}x`;
+    }
+
+    if (this.mentorPill && this.mentorVal) {
+      const lvl = s.knowledgeLevel ?? 0;
+      const shields = s.shieldCharges ?? 0;
+      this.mentorPill.classList.toggle('hidden', lvl <= 0 && shields <= 0);
+      this.mentorVal.textContent =
+        shields > 0 ? `Nv.${lvl} 🛡${shields}` : `Nv.${lvl}`;
     }
 
     for (const [key, badge] of Object.entries(this.cdEls)) {
@@ -145,6 +167,7 @@ export class HudController {
    */
   destroy() {
     this._unsubHud();
+    this._unsubProximity();
     this._unsubI18n();
   }
 }

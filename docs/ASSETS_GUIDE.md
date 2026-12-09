@@ -38,3 +38,5 @@ O script realiza flood-fill a partir das bordas dos quadrantes, remove halo de c
 
 ## 4. Tarefas Pendentes de Assets
 - [x] **Thiago — Sprite sheet `2x2` HQ (`assets/thiago_sheet.png`) + liberação na tela de seleção de herói** *(concluído com sprite sheet 2D HQ gerado em `512x512` RGBA).*
+- [x] **Mestre Fernando — Retrato HQ (`assets/fernando_portrait.png`)** *(concluído em `256x256` RGBA).*
+- [x] **Mestre Fernando — Sprite sheet `2x2` HQ (`assets/fernando_sheet.png`)** *(concluído em `512x512` RGBA).*

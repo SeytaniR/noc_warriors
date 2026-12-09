@@ -27,6 +27,8 @@ const ASSET_MANIFEST = {
   filipe_portrait: './assets/filipe_portrait.png',
   bruno_sheet: './assets/bruno_sheet.png',
   bruno_portrait: './assets/bruno_portrait.png',
+  fernando_sheet: './assets/fernando_sheet.png',
+  fernando_portrait: './assets/fernando_portrait.png',
   enemy_drone_sheet: './assets/enemy_drone_sheet.png',
   enemy_switch_sheet: './assets/enemy_switch_sheet.png',
   vfx_sheet: './assets/vfx_sheet.png',
@@ -91,6 +93,7 @@ async function bootstrap() {
   /** Transition into active gameplay. */
   function startNewGame() {
     scene.reset();
+    eventBus.emit('npc:proximity', { inRange: false, npcId: null });
     gameState = 'playing';
     gameLoop.setPaused(false);
     hud.setVisible(true);
@@ -118,6 +121,7 @@ async function bootstrap() {
   /** Return cleanly to Title Screen. */
   function backToMenu() {
     scene.reset();
+    eventBus.emit('npc:proximity', { inRange: false, npcId: null });
     gameState = 'menu';
     gameLoop.setPaused(true);
     hud.setVisible(false);
@@ -134,6 +138,22 @@ async function bootstrap() {
   eventBus.on('ui:pauseGame', pauseGame);
   eventBus.on('ui:resumeGame', resumeGame);
   eventBus.on('ui:mainMenu', backToMenu);
+
+  eventBus.on('npc:openDialogue', (payload) => {
+    if (gameState !== 'playing') return;
+    gameState = 'mentor';
+    gameLoop.setPaused(true);
+    input.clearAll();
+    modals.showMentorDialogue(payload);
+  });
+
+  eventBus.on('ui:pickUpgrade', ({ upgradeId }) => {
+    if (gameState !== 'mentor') return;
+    modals.show('none');
+    gameState = 'playing';
+    gameLoop.setPaused(false);
+    eventBus.emit('mentor:selectUpgrade', { upgradeId });
+  });
 
   eventBus.on('game:over', ({ score, bestCombo }) => {
     gameState = 'gameover';

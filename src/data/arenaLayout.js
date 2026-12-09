@@ -13,6 +13,7 @@ export const NOC_ARENA = {
   floorY: 660,
   gravity: 1950,
   playerSpawn: { x: 840, y: 660 },
+  mentorSpawn: { x: 840, y: 660 },
   spawnPoints: [
     { x: 140, y: 660 },
     { x: 1540, y: 660 },

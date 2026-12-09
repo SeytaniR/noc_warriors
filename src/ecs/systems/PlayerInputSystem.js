@@ -55,6 +55,7 @@ export class PlayerInputSystem {
       const combat = world.getComponent(id, 'combat');
       const health = world.getComponent(id, 'health');
       const chain = world.getComponent(id, 'cableChain');
+      const upg = world.getComponent(id, 'upgradeStats');
 
       if (health.dead) continue;
 
@@ -71,6 +72,8 @@ export class PlayerInputSystem {
         combat.furyActiveTimer > 0 ? cfg.skills.ultimate.speedMult : 1;
       const versatileMult =
         combat.versatileBuffTimer > 0 ? (cfg.skills.skill2?.speedMult ?? 1.25) : 1;
+      const upgradeSpeedMult = upg?.speedMult ?? 1;
+      const cdMult = upg?.cooldownMult ?? 1;
 
       if (pc.dashTimer > 0) {
         ph.vx = pc.dashDir * cfg.skills.dash.speed;
@@ -78,7 +81,8 @@ export class PlayerInputSystem {
       } else if (moveDir !== 0) {
         tr.facing = moveDir > 0 ? 1 : -1;
         const swingFactor = combat.attackTimer > 0 ? 0.55 : 1;
-        ph.vx = moveDir * pc.moveSpeed * furySpeedMult * versatileMult * swingFactor;
+        ph.vx =
+          moveDir * pc.moveSpeed * furySpeedMult * versatileMult * upgradeSpeedMult * swingFactor;
       } else if (!ph.grounded) {
         ph.vx *= Math.pow(0.92, dt * 60);
       }
@@ -122,7 +126,7 @@ export class PlayerInputSystem {
         pc.dashTimer = cfg.skills.dash.duration;
         pc.dashDir = moveDir !== 0 ? moveDir : tr.facing;
         tr.facing = pc.dashDir;
-        combat.cooldowns.dash = cfg.skills.dash.cooldown;
+        combat.cooldowns.dash = cfg.skills.dash.cooldown * cdMult;
         health.invulnTimer = Math.max(health.invulnTimer, 0.22);
         spawnSparks(world, tr.x, tr.y - 50, '#ffd400', 8);
         world.eventBus.emit('sfx:dash');
@@ -138,16 +142,25 @@ export class PlayerInputSystem {
       // Skill 1 (Garra Jacaré / Bumerangue de Crachá)
       if (this.input.justPressed('grapple') && combat.cooldowns.skill1 <= 0) {
         skillSet.castSkill1(ctx);
+        if (combat.cooldowns.skill1 > 0 && cdMult !== 1) {
+          combat.cooldowns.skill1 *= cdMult;
+        }
       }
 
       // Skill 2 (Choque 90V / Bomba de Ping)
       if (this.input.justPressed('shock90v') && combat.cooldowns.skill2 <= 0) {
         skillSet.castSkill2(ctx);
+        if (combat.cooldowns.skill2 > 0 && cdMult !== 1) {
+          combat.cooldowns.skill2 *= cdMult;
+        }
       }
 
       // Skill 3 (Música de Espera / Escudo SLA)
       if (this.input.justPressed('holdMusic') && combat.cooldowns.skill3 <= 0) {
         skillSet.castSkill3(ctx);
+        if (combat.cooldowns.skill3 > 0 && cdMult !== 1) {
+          combat.cooldowns.skill3 *= cdMult;
+        }
       }
 
       // Ultimate (Fúria SIP / Ocarina do Plantão)

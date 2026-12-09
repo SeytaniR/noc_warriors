@@ -292,3 +292,259 @@
     justify-content: center;
   }
 }
+
+/* Mestre Fernando Mentor Dialogue & Roguelite Upgrade Cards */
+.mentor-card {
+  width: min(94vw, 760px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.8vmin, 16px);
+}
+
+.mentor-header {
+  display: grid;
+  grid-template-columns: clamp(86px, 16vmin, 136px) 1fr;
+  gap: clamp(12px, 2.2vmin, 20px);
+  align-items: center;
+}
+
+.mentor-portrait {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-comic);
+  border: 3.5px solid var(--accent-yellow);
+  box-shadow: 0 0 16px rgba(255, 212, 0, 0.35), var(--comic-shadow);
+  background: var(--bg-deep);
+}
+
+.mentor-bubble {
+  position: relative;
+  background: #f8fafc;
+  color: #090c16;
+  border: 3.5px solid var(--ink-black);
+  border-radius: 14px;
+  padding: clamp(10px, 1.8vmin, 16px);
+  box-shadow: var(--comic-shadow);
+}
+
+.mentor-bubble::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-right: 14px solid var(--ink-black);
+}
+
+.mentor-bubble::after {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-right: 11px solid #f8fafc;
+}
+
+.mentor-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 6px;
+}
+
+.mentor-meta strong {
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  color: #b91c1c;
+  letter-spacing: 0.04em;
+}
+
+.mentor-epithet {
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.mentor-wave-tag {
+  margin-left: auto;
+  background: var(--accent-yellow);
+  color: var(--ink-black);
+  border: 2px solid var(--ink-black);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+}
+
+.mentor-quote {
+  margin: 0;
+  font-size: clamp(0.92rem, 2.2vmin, 1.15rem);
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1.35;
+  color: #0f172a;
+}
+
+.mentor-choose-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  letter-spacing: 0.05em;
+  color: var(--accent-cyan);
+  text-shadow: 2px 2px 0 var(--ink-black);
+  text-align: center;
+}
+
+.mentor-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(8px, 1.6vmin, 14px);
+}
+
+.upgrade-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: clamp(10px, 1.8vmin, 16px) clamp(8px, 1.4vmin, 12px);
+  background: linear-gradient(160deg, #172038 0%, #0d1221 100%);
+  color: var(--text-light);
+  border: 3px solid var(--ink-black);
+  border-radius: 12px;
+  box-shadow: var(--comic-shadow-sm);
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+
+.upgrade-card:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.12);
+}
+
+.upgrade-card:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink-black);
+}
+
+.upgrade-card.rarity-common {
+  border-color: #22c55e;
+}
+
+.upgrade-card.rarity-rare {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.28), var(--comic-shadow-sm);
+}
+
+.upgrade-card.rarity-epic {
+  border-color: var(--accent-yellow);
+  box-shadow: 0 0 14px rgba(255, 212, 0, 0.35), var(--comic-shadow-sm);
+}
+
+.upgrade-key-hint {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: var(--accent-yellow);
+  color: var(--ink-black);
+  border: 1.5px solid var(--ink-black);
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  padding: 0 5px;
+}
+
+.upgrade-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.upgrade-rarity {
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink-black);
+  background: #090c16;
+}
+
+.rarity-common .upgrade-rarity {
+  color: #4ade80;
+}
+
+.rarity-rare .upgrade-rarity {
+  color: var(--accent-cyan);
+}
+
+.rarity-epic .upgrade-rarity {
+  color: var(--accent-yellow);
+}
+
+.upgrade-icon {
+  font-size: clamp(1.5rem, 3.6vmin, 2.2rem);
+  line-height: 1.1;
+}
+
+.upgrade-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  color: var(--accent-yellow);
+  text-shadow: 2px 2px 0 var(--ink-black);
+}
+
+.upgrade-desc {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+@media (max-width: 600px) {
+  .mentor-card {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .mentor-header {
+    grid-template-columns: 64px 1fr;
+    gap: 8px;
+  }
+  .mentor-bubble {
+    padding: 8px 10px;
+  }
+  .mentor-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .upgrade-card {
+    flex-direction: row;
+    text-align: left;
+    padding: 6px 10px;
+    gap: 10px;
+  }
+  .upgrade-key-hint {
+    display: none;
+  }
+  .upgrade-icon {
+    font-size: 1.35rem;
+    flex-shrink: 0;
+  }
+  .upgrade-card-body {
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+  }
+  .upgrade-rarity {
+    align-self: flex-start;
+  }
+}

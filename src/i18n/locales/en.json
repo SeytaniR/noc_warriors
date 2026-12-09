@@ -101,6 +101,7 @@
     "wave": "TICKET",
     "score": "SLA",
     "combo": "COMBO",
+    "knowledge": "WISDOM",
     "furyReady": "FURY READY!",
     "furyActive": "SIP TRUNK OVERDRIVE!",
     "holdMusicActive": "ON HOLD...",
@@ -149,7 +150,67 @@
     "finalScore": "SLA Score",
     "bestCombo": "Max Combo",
     "controlsHintTitle": "QUICK CONTROLS",
-    "controlsHintBody": "Move: A/D or Arrows • Jump: W/Space • Attack: J/Z • Dash: Q/E • Hook: K/X • 90V: L/C • Hold: U/V • Fury: I/Shift"
+    "controlsHintBody": "Move: A/D or Arrows • Jump: W/Space • Attack: J/Z • Dash: Q/E • Skill 1: K/X • Skill 2: L/C • Skill 3: U/V • Fury: I/Shift • Talk: F/Enter"
+  },
+  "mentor": {
+    "name": "MASTER FERNANDO",
+    "epithet": "The NOC Archmage",
+    "interactPrompt": "[F] TALK",
+    "beaconLabel": "★ MASTER",
+    "interactBtn": "★ TALK TO FERNANDO [F]",
+    "chooseTitle": "CHOOSE YOUR KNOWLEDGE UPGRADE",
+    "waveTag": "TICKET #{wave} CLEARED",
+    "rarity": {
+      "common": "COMMON",
+      "rare": "RARE",
+      "epic": "EPIC"
+    },
+    "quotes": {
+      "q0": "You're failing at the basics",
+      "q1": "Did you open the work order yet?",
+      "q2": "Cut it in half, makes it easier",
+      "q3": "Open a ticket with Capacit",
+      "q4": "Let's see you pull that off without AI",
+      "q5": "In São Paulo things will be different",
+      "q6": "Ziiiiiiip",
+      "q7": "I baked a cuca cake for us here",
+      "q8": "The secret of BGP is staying calm... and continuous ping -t!",
+      "q9": "Before escalating the ticket, check the physical layer!"
+    },
+    "upgrades": {
+      "backbone_overclock": {
+        "title": "Backbone Overclock",
+        "desc": "+20% damage on all attacks and skills for this run."
+      },
+      "redundant_link": {
+        "title": "Redundant BGP Link",
+        "desc": "+30 max Signal and restores 50 Signal immediately."
+      },
+      "low_latency": {
+        "title": "Low-Latency Route",
+        "desc": "-15% cooldown time across all active skills."
+      },
+      "fiber_turbo": {
+        "title": "100G Turbo Fiber",
+        "desc": "+14% movement speed to outmaneuver botnets."
+      },
+      "senior_cert": {
+        "title": "Senior Certification",
+        "desc": "+18% Critical Strike chance (2x damage!) on hits."
+      },
+      "shift_fury": {
+        "title": "Night-Shift Espresso",
+        "desc": "+35% Fury generation and +35 instant SIP Fury."
+      },
+      "auto_failover": {
+        "title": "Auto-Failover Shield",
+        "desc": "Gain +1 shield charge blocking 100% of the next hit."
+      },
+      "cuca_do_fernando": {
+        "title": "Fernando's Homemade Cake",
+        "desc": "Restores 100% max Signal and grants +12% bonus damage."
+      }
+    }
   },
   "callouts": {
     "shock90v": "90V RING!",
@@ -178,7 +239,11 @@
     "versatile": "TIER 8.4 FLEX!",
     "gank": "FULL LOOT!",
     "oxStampede": "50 TICKETS CLEARED!",
-    "fullLoot": "+LOOT!"
+    "fullLoot": "+LOOT!",
+    "fernandoAppear": "MASTER FERNANDO!",
+    "fernandoVanish": "ZIIIIIIIP!",
+    "critHit": "CERTIFIED!",
+    "failoverShield": "FAILOVER!"
   },
   "enemies": {
     "botnet_ddos": "Botnet DDoS",

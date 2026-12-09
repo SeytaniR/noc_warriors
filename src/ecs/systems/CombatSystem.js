@@ -149,6 +149,8 @@ export class CombatSystem {
     const tCombat = world.getComponent(targetId, 'combat');
     const tAi = world.getComponent(targetId, 'ai');
     const tPc = world.getComponent(targetId, 'playerControl');
+    const tUpg = world.getComponent(targetId, 'upgradeStats');
+    const aUpg = world.getComponent(attackerId, 'upgradeStats');
 
     if (!tHealth || tHealth.dead || tHealth.invulnTimer > 0) return;
 
@@ -158,7 +160,36 @@ export class CombatSystem {
       return;
     }
 
-    tHealth.current = Math.max(0, tHealth.current - damage);
+    // Handle Auto-Failover Shield charge granted by Mestre Fernando
+    if (tPc && tUpg && tUpg.shieldCharges > 0) {
+      tUpg.shieldCharges -= 1;
+      tHealth.invulnTimer = 0.65;
+      this.eventBus.emit('sfx:shieldBlock');
+      this.eventBus.emit('camera:shake', { amount: 0.25 });
+      spawnShockRing(world, tTr.x, tTr.y - 54, 130, '#00e5ff', 0.3);
+      spawnSparks(world, tTr.x, tTr.y - 54, '#00e5ff', 10);
+      spawnComicPopup(
+        world,
+        tTr.x,
+        tTr.y - 125,
+        this.i18n.t('callouts.failoverShield'),
+        '#00e5ff',
+        24
+      );
+      return;
+    }
+
+    let finalDamage = damage;
+    let isCrit = false;
+    if (tAi && aUpg) {
+      finalDamage = Math.max(1, Math.round(damage * aUpg.damageMult));
+      if (aUpg.critChance > 0 && Math.random() < aUpg.critChance) {
+        finalDamage = Math.round(finalDamage * 2);
+        isCrit = true;
+      }
+    }
+
+    tHealth.current = Math.max(0, tHealth.current - finalDamage);
     tHealth.hitFlashTimer = 0.12;
 
     if (tPh) {
@@ -167,15 +198,33 @@ export class CombatSystem {
       tPh.grounded = false;
     }
 
-    spawnSparks(world, tTr.x, tTr.y - 52, heavy ? '#ff4d4d' : '#ffd400', heavy ? 10 : 6);
+    spawnSparks(
+      world,
+      tTr.x,
+      tTr.y - 52,
+      heavy || isCrit ? '#ff4d4d' : '#ffd400',
+      heavy || isCrit ? 10 : 6
+    );
     spawnComicPopup(
       world,
       tTr.x,
       tTr.y - 96,
-      `-${damage}`,
-      tPc ? '#ff3b30' : '#ffffff',
-      heavy ? 28 : 22
+      `-${finalDamage}`,
+      tPc ? '#ff3b30' : isCrit ? '#ffd400' : '#ffffff',
+      heavy || isCrit ? 28 : 22
     );
+
+    if (isCrit) {
+      this.eventBus.emit('sfx:critHit');
+      spawnComicPopup(
+        world,
+        tTr.x,
+        tTr.y - 124,
+        this.i18n.t('callouts.critHit'),
+        '#ffd400',
+        24
+      );
+    }
 
     const aCombat = world.getComponent(attackerId, 'combat');
     const aPc = world.getComponent(attackerId, 'playerControl');
@@ -199,10 +248,11 @@ export class CombatSystem {
       }
 
       if (aCombat.furyActiveTimer <= 0) {
-        aCombat.fury = Math.min(aCombat.maxFury, aCombat.fury + (heavy ? 18 : 11));
+        const furyGain = Math.round((heavy ? 18 : 11) * (aUpg?.furyGainMult ?? 1));
+        aCombat.fury = Math.min(aCombat.maxFury, aCombat.fury + furyGain);
       }
 
-      this.eventBus.emit('combat:hit', { heavy, damage, targetId });
+      this.eventBus.emit('combat:hit', { heavy: heavy || isCrit, damage: finalDamage, targetId });
       if (heavy) {
         this.eventBus.emit('camera:shake', { amount: 0.35 });
         this.gameLoop?.triggerHitstop(0.055);

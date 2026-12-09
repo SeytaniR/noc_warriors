@@ -60,12 +60,18 @@
 
 ---
 
-## 4. Arena Atual: Sala de Servidores do NOC (RL NET)
-- Espaço `1600x760` com piso principal e 3 plataformas de racks de servidores (plataformas *one-way* atravessáveis por baixo e com drop-through).
-- Sistema de ondas progressivas (`WaveSpawnerSystem`): cada onda representa um novo chamado crítico de incidente, aumentando contagem e variedade de inimigos.
+## 4. NPC Mentor & Progressão Roguelite: Mestre Fernando — O Arquimago do NOC
+- **Inspiração:** Paródia carismática do **Mestre dos Magos** (*Caverna do Dragão*) / **Dumbledore** aplicada ao consultor/supervisor do NOC, **Fernando**.
+- **Mecânica em Arena:** Ao fim de cada wave concluída, Mestre Fernando surge no mapa em animação **idle** com seu manto de arquimago e grimório flutuante. O jogador se aproxima e interage (`F` / `Enter` no teclado ou botão contextual touch/HUD) para abrir um balão de HQ com o retrato dele, uma de suas frases clássicas do NOC e **3 cartas aleatórias de Upgrades de Conhecimento** (*Overclock de Backbone*, *Link Redundante BGP*, *Rota de Baixa Latência*, *Fibra Turbo 100G*, *Certificação Sênior*, *Café Extra no Plantão*, *Escudo Failover Automático* e *Cuca do Fernando*). Após a escolha, ele desaparece em fumaça dourada (*"Ziiiiiiip!"*) e inicia o próximo chamado.
 
 ---
 
-## 5. Roadmap Futuro (Próximos Heróis & Chefes)
+## 5. Arena Atual: Sala de Servidores do NOC (RL NET)
+- Espaço `1680x760` com piso principal e 3 plataformas de racks de servidores (plataformas *one-way* atravessáveis por baixo e com drop-through).
+- Sistema de ondas progressivas (`WaveSpawnerSystem`): cada onda representa um novo chamado crítico de incidente, aumentando contagem e variedade de inimigos e invocando o Mestre Fernando entre as ondas.
+
+---
+
+## 6. Roadmap Futuro (Próximos Heróis & Chefes)
 - **Novos Heróis (Colegas do NOC):** Especialista em BGP/Roteamento, Guerreiro da Fusão Óptica (Clivador & Power Meter), Guardião do Zabbix/Grafana.
 - **Chefes:** Caminhão Baú Arrebentador de Fibra, Tempestade de Broadcast Nível 2, Cliente do "Já Reiniciei o Modem".

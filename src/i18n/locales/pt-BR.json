@@ -101,6 +101,7 @@
     "wave": "CHAMADO",
     "score": "SLA",
     "combo": "COMBO",
+    "knowledge": "SABER",
     "furyReady": "FÚRIA PRONTA!",
     "furyActive": "SIP TRUNK OVERDRIVE!",
     "holdMusicActive": "EM ESPERA...",
@@ -149,7 +150,67 @@
     "finalScore": "Pontuação SLA",
     "bestCombo": "Maior Combo",
     "controlsHintTitle": "CONTROLES RÁPIDOS",
-    "controlsHintBody": "Mover: A/D ou Setas • Pular: W/Espaço • Badiscos: J/Z • Dash: Q/E • Garra: K/X • 90V: L/C • Espera: U/V • Fúria: I/Shift"
+    "controlsHintBody": "Mover: A/D ou Setas • Pular: W/Espaço • Ataque: J/Z • Dash: Q/E • Skill 1: K/X • Skill 2: L/C • Skill 3: U/V • Fúria: I/Shift • Interagir: F/Enter"
+  },
+  "mentor": {
+    "name": "MESTRE FERNANDO",
+    "epithet": "O Arquimago do NOC",
+    "interactPrompt": "[F] CONVERSAR",
+    "beaconLabel": "★ MESTRE",
+    "interactBtn": "★ CONVERSAR COM FERNANDO [F]",
+    "chooseTitle": "ESCOLHA SEU UPGRADE DE CONHECIMENTO",
+    "waveTag": "CHAMADO #{wave} CONCLUÍDO",
+    "rarity": {
+      "common": "COMUM",
+      "rare": "RARO",
+      "epic": "ÉPICO"
+    },
+    "quotes": {
+      "q0": "Vocês estão errando no básico",
+      "q1": "Já abriu O.S?",
+      "q2": "Corta no meio que facilita",
+      "q3": "Abre chamado na Capacit",
+      "q4": "Quero ver fazer isso sem IA",
+      "q5": "Lá em São Paulo vai ser diferente",
+      "q6": "Ziiiiiiip",
+      "q7": "Fiz uma cuca aqui pra nós",
+      "q8": "O segredo do BGP está na calma... e no ping com -t!",
+      "q9": "Antes de escalar o chamado, olha a camada física!"
+    },
+    "upgrades": {
+      "backbone_overclock": {
+        "title": "Overclock de Backbone",
+        "desc": "+20% de dano em todos os golpes e habilidades nesta partida."
+      },
+      "redundant_link": {
+        "title": "Link Redundante BGP",
+        "desc": "+30 de Sinal máximo e restaura 50 de Sinal imediatamente."
+      },
+      "low_latency": {
+        "title": "Rota de Baixa Latência",
+        "desc": "-15% no tempo de recarga (cooldown) de todas as skills."
+      },
+      "fiber_turbo": {
+        "title": "Fibra Turbo 100G",
+        "desc": "+14% de velocidade de movimento para kitar botnets."
+      },
+      "senior_cert": {
+        "title": "Certificação Sênior",
+        "desc": "+18% de chance de Acerto Crítico (2x dano!) nos ataques."
+      },
+      "shift_fury": {
+        "title": "Café Extra no Plantão",
+        "desc": "+35% de ganho de Fúria e +35 de Fúria SIP imediata."
+      },
+      "auto_failover": {
+        "title": "Escudo Failover Automático",
+        "desc": "Ganha +1 carga de escudo que bloqueia 100% do próximo golpe."
+      },
+      "cuca_do_fernando": {
+        "title": "Cuca do Fernando",
+        "desc": "Restaura 100% do Sinal máximo e concede +12% de dano bônus."
+      }
+    }
   },
   "callouts": {
     "shock90v": "90V AC!",
@@ -178,7 +239,11 @@
     "versatile": "BUILD T8.4!",
     "gank": "PERDEU O LOOT!",
     "oxStampede": "50 CHAMADOS FECHADOS!",
-    "fullLoot": "+LOOT!"
+    "fullLoot": "+LOOT!",
+    "fernandoAppear": "MESTRE FERNANDO!",
+    "fernandoVanish": "ZIIIIIIIP!",
+    "critHit": "CERTIFICADO!",
+    "failoverShield": "FAILOVER!"
   },
   "enemies": {
     "botnet_ddos": "Botnet DDoS",

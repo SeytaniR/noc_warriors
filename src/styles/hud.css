@@ -262,6 +262,48 @@ html[data-show-touch='true'] #hud-skill-strip {
   to { transform: scale(1.06); }
 }
 
+/* Knowledge Level / Failover Shield pill */
+.stat-mentor {
+  background: linear-gradient(135deg, #1b2440 0%, #2a1f44 100%);
+  border-color: var(--accent-yellow);
+}
+
+/* Contextual Mentor Interaction Button (works in Desktop, Mobile Landscape & Portrait) */
+.comic-interact-btn {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(54px, 10vmin, 74px);
+  transform: translateX(-50%);
+  pointer-events: auto;
+  z-index: 25;
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  letter-spacing: 0.05em;
+  color: var(--ink-black);
+  background: var(--accent-yellow);
+  border: 3px solid var(--ink-black);
+  border-radius: 12px;
+  padding: clamp(8px, 1.4vmin, 11px) clamp(16px, 2.8vmin, 26px);
+  box-shadow: 0 0 18px rgba(255, 212, 0, 0.72), 4px 4px 0 var(--ink-black);
+  cursor: pointer;
+  white-space: nowrap;
+  animation: interactBounce 0.75s infinite alternate;
+}
+
+.comic-interact-btn:active {
+  transform: translateX(-50%) translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink-black);
+}
+
+html[data-show-touch='true'] .comic-interact-btn {
+  bottom: clamp(12px, 2.5vmin, 20px);
+}
+
+@keyframes interactBounce {
+  from { transform: translateX(-50%) translateY(0); }
+  to { transform: translateX(-50%) translateY(-4px); }
+}
+
 /* Compact HUD adjustments for small portrait screens */
 html[data-layout-mode='mobile-portrait'] #hud-portrait {
   display: none;

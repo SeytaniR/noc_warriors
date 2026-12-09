@@ -2,41 +2,58 @@
  * @file WaveSpawnerSystem.js
  * @description Manages escalating NOC incident waves (chamados críticos).
  * Spawns Botnet DDoS Gremlins and Switch Loop Brutes on floor and rack spawn points,
- * restores a small amount of HP between waves, and emits wave lifecycle events.
+ * summons Mestre Fernando between cleared waves so players can collect Knowledge
+ * Upgrades before advancing, and emits wave lifecycle events.
  */
 
 import { spawnEnemy } from '../../factories/EnemyFactory.js';
-import { spawnComicPopup } from '../../factories/VfxFactory.js';
+import { spawnMentorFernando } from '../../factories/NpcFactory.js';
+import { spawnComicPopup, spawnShockRing, spawnSparks } from '../../factories/VfxFactory.js';
 
 /**
- * Orchestrates incident wave progression and enemy spawning.
+ * Orchestrates incident wave progression, mentor interludes, and enemy spawning.
  */
 export class WaveSpawnerSystem {
   /**
    * @param {object} arenaConfig - Arena layout with spawn points.
    * @param {import('../../i18n/I18nManager.js').I18nManager} i18n - Localized wave banners.
+   * @param {import('../../core/EventBus.js').EventBus | null} [eventBus=null] - Shared event bus.
    */
-  constructor(arenaConfig, i18n) {
+  constructor(arenaConfig, i18n, eventBus = null) {
     this.arena = arenaConfig;
     this.i18n = i18n;
+    this.eventBus = eventBus;
     this.wave = 0;
     this.spawnQueue = [];
     this.spawnCooldown = 0;
     this.betweenWaveTimer = 0.6;
+    /** @type {boolean} True while Mestre Fernando is awaiting player interaction */
+    this.awaitingMentor = false;
+    /** @type {number} Last wave for which Mestre Fernando already spawned */
+    this.mentorSpawnedForWave = 0;
+
+    this._unsubDismissed = this.eventBus
+      ? this.eventBus.on('mentor:dismissed', () => {
+          this.awaitingMentor = false;
+          this.betweenWaveTimer = 0.7;
+        })
+      : null;
   }
 
   /**
-   * Reset wave state when restarting a run.
+   * Reset wave and mentor progression state when restarting a run.
    */
   reset() {
     this.wave = 0;
     this.spawnQueue = [];
     this.spawnCooldown = 0;
     this.betweenWaveTimer = 0.5;
+    this.awaitingMentor = false;
+    this.mentorSpawnedForWave = 0;
   }
 
   /**
-   * Check wave completion, enqueue new incident waves, and drip-spawn enemies.
+   * Check wave completion, summon Mestre Fernando between waves, and drip-spawn enemies.
    * @param {import('../World.js').World} world - Active ECS World.
    * @param {number} dt - Fixed timestep in seconds.
    */
@@ -64,6 +81,17 @@ export class WaveSpawnerSystem {
     }
 
     if (aliveEnemies.length === 0) {
+      // Summon Mestre Fernando at the end of every cleared wave until dismissed
+      if (this.wave > 0) {
+        if (this.awaitingMentor) {
+          return;
+        }
+        if (this.mentorSpawnedForWave < this.wave) {
+          this._summonMentorFernando(world, pHealth, pTr);
+          return;
+        }
+      }
+
       this.betweenWaveTimer -= dt;
       if (this.betweenWaveTimer <= 0) {
         this._startNextWave(world, pHealth, pTr);
@@ -72,22 +100,48 @@ export class WaveSpawnerSystem {
   }
 
   /**
-   * Build the next NOC incident wave composition and heal player slightly.
+   * Summon Mestre Fernando onto the arena floor after a wave is cleared.
+   */
+  _summonMentorFernando(world, pHealth, pTr) {
+    this.awaitingMentor = true;
+    this.mentorSpawnedForWave = this.wave;
+
+    // Small breather heal on ticket closure before choosing a Knowledge Upgrade
+    pHealth.current = Math.min(pHealth.max, pHealth.current + 15);
+    spawnComicPopup(
+      world,
+      pTr.x,
+      pTr.y - 140,
+      this.i18n.t('callouts.waveClear'),
+      '#22c55e',
+      26
+    );
+
+    let spawnX = this.arena.mentorSpawn?.x ?? 840;
+    if (Math.abs(pTr.x - spawnX) < 130) {
+      const offset = pTr.x <= this.arena.width * 0.5 ? 210 : -210;
+      spawnX = Math.max(180, Math.min(this.arena.width - 180, pTr.x + offset));
+    }
+    const spawnY = this.arena.floorY;
+
+    spawnMentorFernando(world, spawnX, spawnY, this.wave);
+    world.eventBus.emit('sfx:npcAppear');
+    spawnShockRing(world, spawnX, spawnY - 60, 150, '#ffd400', 0.45);
+    spawnSparks(world, spawnX, spawnY - 65, '#ffd400', 14);
+    spawnComicPopup(
+      world,
+      spawnX,
+      spawnY - 175,
+      this.i18n.t('callouts.fernandoAppear'),
+      '#ffd400',
+      28
+    );
+  }
+
+  /**
+   * Build the next NOC incident wave composition.
    */
   _startNextWave(world, pHealth, pTr) {
-    if (this.wave > 0) {
-      // Reward surviving a ticket with +22 HP recovery
-      pHealth.current = Math.min(pHealth.max, pHealth.current + 22);
-      spawnComicPopup(
-        world,
-        pTr.x,
-        pTr.y - 140,
-        this.i18n.t('callouts.waveClear'),
-        '#22c55e',
-        26
-      );
-    }
-
     this.wave += 1;
     const ddosCount = 2 + this.wave;
     const switchCount = this.wave >= 2 ? Math.floor(this.wave / 2) : 0;
@@ -123,5 +177,13 @@ export class WaveSpawnerSystem {
     );
     const pool = candidates.length > 0 ? candidates : this.arena.spawnPoints;
     return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  /**
+   * Release EventBus subscription.
+   */
+  destroy() {
+    this._unsubDismissed?.();
+    this._unsubDismissed = null;
   }
 }

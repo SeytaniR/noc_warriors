@@ -67,6 +67,10 @@
                 <span id="hud-combo-num" class="stat-num">0x</span>
                 <span class="stat-key" data-i18n="hud.combo"></span>
               </div>
+              <div id="hud-mentor-pill" class="stat-pill stat-mentor hidden">
+                <span class="stat-key" data-i18n="hud.knowledge"></span>
+                <span id="hud-mentor-val" class="stat-num">Nv.0</span>
+              </div>
             </div>
 
             <div class="hud-actions">
@@ -88,6 +92,14 @@
               </button>
             </div>
           </div>
+
+          <!-- Contextual Mentor Interaction Prompt (Desktop & Mobile Touch) -->
+          <button
+            id="btn-interact-npc"
+            class="comic-interact-btn hidden"
+            type="button"
+            data-i18n="mentor.interactBtn"
+          ></button>
 
           <!-- Desktop Skill Bar -->
           <div id="hud-skill-strip">
@@ -252,6 +264,31 @@
               <button id="btn-go-restart" class="comic-btn comic-btn-primary" type="button" data-i18n="modals.restart"></button>
               <button id="btn-go-menu" class="comic-btn" type="button" data-i18n="modals.backToMenu"></button>
             </div>
+          </div>
+        </section>
+
+        <!-- Mestre Fernando Mentor Dialogue & Upgrade Modal -->
+        <section id="modal-mentor" class="comic-modal hidden">
+          <div class="modal-card mentor-card">
+            <div class="mentor-header">
+              <img
+                id="mentor-portrait"
+                class="mentor-portrait"
+                src="./assets/fernando_portrait.png"
+                alt="Mestre Fernando"
+              />
+              <div class="mentor-bubble">
+                <div class="mentor-meta">
+                  <strong data-i18n="mentor.name"></strong>
+                  <span class="mentor-epithet" data-i18n="mentor.epithet"></span>
+                  <span id="mentor-wave-badge" class="mentor-wave-tag"></span>
+                </div>
+                <p id="mentor-quote" class="mentor-quote"></p>
+              </div>
+            </div>
+
+            <h3 class="mentor-choose-title" data-i18n="mentor.chooseTitle"></h3>
+            <div id="mentor-upgrade-list" class="mentor-cards-grid"></div>
           </div>
         </section>
       </main>

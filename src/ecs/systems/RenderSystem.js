@@ -18,12 +18,14 @@ export class RenderSystem {
    * @param {import('./CameraSystem.js').CameraSystem} camera - Active camera.
    * @param {import('../../core/ViewportManager.js').ViewportManager} viewport - Viewport size/DPR.
    * @param {object} arenaConfig - Arena bounds.
+   * @param {import('../../i18n/I18nManager.js').I18nManager | null} [i18n=null] - Localized prompts.
    */
-  constructor(assets, camera, viewport, arenaConfig) {
+  constructor(assets, camera, viewport, arenaConfig, i18n = null) {
     this.assets = assets;
     this.camera = camera;
     this.viewport = viewport;
     this.arena = arenaConfig;
+    this.i18n = i18n;
     this.elapsed = 0;
     /** @type {HTMLCanvasElement | null} Offscreen scratch surface for clean hit-flash silhouettes */
     this.flashCanvas = null;
@@ -52,6 +54,7 @@ export class RenderSystem {
     this._drawArenaBackground(ctx);
     this._drawPlatforms(world, ctx);
     this._drawHoldMusicAura(world, ctx);
+    this._drawNpcs(world, ctx);
     this._drawActors(world, ctx);
     this._drawHeroExtras(world, ctx);
     this._drawAgentDrones(world, ctx);
@@ -137,6 +140,116 @@ export class RenderSystem {
       ctx.arc(tr.x, tr.y - 52, pulse, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
+    }
+  }
+
+  /**
+   * Draw active in-map NPC mentors (Mestre Fernando) with mystical golden aura,
+   * 2x2 idle animation frames, and floating HQ proximity interaction prompts.
+   */
+  _drawNpcs(world, ctx) {
+    for (const id of world.query('npc', 'sprite', 'transform')) {
+      const npc = world.getComponent(id, 'npc');
+      const sprite = world.getComponent(id, 'sprite');
+      const tr = world.getComponent(id, 'transform');
+      const sheet = this.assets.get(sprite.sheetKey);
+      if (!sheet) continue;
+
+      ctx.save();
+      ctx.globalAlpha = sprite.opacity;
+
+      // Mystical Dumbledore-style golden floor sigil pulsing under Fernando
+      const pulse = 56 + Math.sin(this.elapsed * 4) * 5;
+      ctx.fillStyle = 'rgba(255, 212, 0, 0.20)';
+      ctx.beginPath();
+      ctx.ellipse(tr.x, tr.y + 2, pulse, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 212, 0, 0.78)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([10, 7]);
+      ctx.lineDashOffset = -this.elapsed * 24;
+      ctx.beginPath();
+      ctx.ellipse(tr.x, tr.y + 2, pulse + 8, 16, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Orbiting golden arcane sparkles
+      for (let i = 0; i < 3; i++) {
+        const ang = this.elapsed * 2.2 + i * ((Math.PI * 2) / 3);
+        const sx = tr.x + Math.cos(ang) * 48;
+        const sy = tr.y - 68 + Math.sin(this.elapsed * 3.5 + i) * 20;
+        ctx.fillStyle = i % 2 === 0 ? '#ffd400' : '#00e5ff';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // NPC sprite frame from 2x2 sheet
+      const sx = (sprite.frame % 2) * CELL_SIZE;
+      const sy = Math.floor(sprite.frame / 2) * CELL_SIZE;
+      const dx = -sprite.drawWidth * 0.5;
+      const dy = -sprite.drawHeight;
+
+      ctx.save();
+      ctx.translate(tr.x, tr.y);
+      ctx.scale(tr.facing * tr.scaleX, tr.scaleY);
+      ctx.globalAlpha = sprite.opacity;
+      ctx.shadowColor = npc.playerInRange ? '#00e5ff' : '#ffd400';
+      ctx.shadowBlur = npc.playerInRange ? 20 : 14;
+      ctx.drawImage(
+        sheet,
+        sx,
+        sy,
+        CELL_SIZE,
+        CELL_SIZE,
+        dx,
+        dy,
+        sprite.drawWidth,
+        sprite.drawHeight
+      );
+      ctx.restore();
+
+      // Floating comic-book interaction speech prompt above Fernando
+      if (npc.state === 'idle') {
+        const bob = Math.sin(this.elapsed * 4.5) * 4;
+        const label = npc.playerInRange
+          ? (this.i18n?.t('mentor.interactPrompt') ?? '[F] CONVERSAR')
+          : (this.i18n?.t('mentor.beaconLabel') ?? '★ MESTRE');
+        const promptY = tr.y - sprite.drawHeight - 26 + bob;
+
+        ctx.save();
+        ctx.font = '900 16px Impact, "Arial Black", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const metrics = ctx.measureText(label);
+        const boxW = Math.max(106, metrics.width + 26);
+        const boxH = 30;
+        const bx = tr.x - boxW * 0.5;
+        const by = promptY - boxH * 0.5;
+
+        ctx.fillStyle = npc.playerInRange ? '#ffd400' : '#141b2e';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, boxW, boxH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Speech tail pointing down toward Fernando
+        ctx.beginPath();
+        ctx.moveTo(tr.x - 6, by + boxH - 1);
+        ctx.lineTo(tr.x + 6, by + boxH - 1);
+        ctx.lineTo(tr.x, by + boxH + 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = npc.playerInRange ? '#06080f' : '#ffd400';
+        ctx.fillText(label, tr.x, promptY + 1);
+        ctx.restore();
+      }
     }
   }
 
@@ -296,6 +409,20 @@ export class RenderSystem {
         ctx.beginPath();
         ctx.arc(tr.x + tr.facing * 12, tr.y - 54, 62, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Passive Auto-Failover Shield ring granted by Mestre Fernando
+      const upg = world.getComponent(id, 'upgradeStats');
+      if (upg && upg.shieldCharges > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.72)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([8, 6]);
+        ctx.lineDashOffset = this.elapsed * 18;
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.y - 54, 54, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }

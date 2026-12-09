@@ -12,6 +12,7 @@ import { spawnHero } from '../factories/HeroFactory.js';
 import { PlayerInputSystem } from '../ecs/systems/PlayerInputSystem.js';
 import { AiSystem } from '../ecs/systems/AiSystem.js';
 import { WaveSpawnerSystem } from '../ecs/systems/WaveSpawnerSystem.js';
+import { NpcSystem } from '../ecs/systems/NpcSystem.js';
 import { AgentDroneSystem } from '../ecs/systems/AgentDroneSystem.js';
 import { ProjectileSystem } from '../ecs/systems/ProjectileSystem.js';
 import { PhysicsSystem } from '../ecs/systems/PhysicsSystem.js';
@@ -41,15 +42,17 @@ export class NocArenaScene {
     this.world = new World(eventBus, { arena: NOC_ARENA });
     this.heroId = null;
 
-    this.waveSystem = new WaveSpawnerSystem(NOC_ARENA, i18n);
+    this.waveSystem = new WaveSpawnerSystem(NOC_ARENA, i18n, eventBus);
+    this.npcSystem = new NpcSystem(input, eventBus, i18n);
     this.combatSystem = new CombatSystem(eventBus, i18n, gameLoop);
     this.cameraSystem = new CameraSystem(viewport, NOC_ARENA, eventBus);
-    this.renderSystem = new RenderSystem(assets, this.cameraSystem, viewport, NOC_ARENA);
+    this.renderSystem = new RenderSystem(assets, this.cameraSystem, viewport, NOC_ARENA, i18n);
 
     this.world
       .addSystem(new PlayerInputSystem(input, i18n))
       .addSystem(new AiSystem(i18n))
       .addSystem(this.waveSystem)
+      .addSystem(this.npcSystem)
       .addSystem(new AgentDroneSystem())
       .addSystem(new ProjectileSystem(NOC_ARENA, i18n))
       .addSystem(new PhysicsSystem(NOC_ARENA))
@@ -77,6 +80,7 @@ export class NocArenaScene {
   reset() {
     this.world.clearEntities();
     this.waveSystem.reset();
+    this.npcSystem.reset();
 
     for (const plat of NOC_ARENA.platforms) {
       const pid = this.world.createEntity();
@@ -125,6 +129,7 @@ export class NocArenaScene {
     const h = this.world.getComponent(this.heroId, 'health');
     const c = this.world.getComponent(this.heroId, 'combat');
     const pc = this.world.getComponent(this.heroId, 'playerControl');
+    const upg = this.world.getComponent(this.heroId, 'upgradeStats');
     if (!h || !c || !pc) return;
 
     this.eventBus.emit('hud:update', {
@@ -140,6 +145,8 @@ export class NocArenaScene {
       score: pc.score,
       combo: c.comboCount,
       bestCombo: c.bestCombo,
+      knowledgeLevel: upg?.level ?? 0,
+      shieldCharges: upg?.shieldCharges ?? 0,
       cooldowns: { ...c.cooldowns }
     });
   }
@@ -148,6 +155,8 @@ export class NocArenaScene {
    * Clean up scene system listeners.
    */
   destroy() {
+    this.npcSystem.destroy();
+    this.waveSystem.destroy();
     this.combatSystem.destroy();
     this.cameraSystem.destroy();
   }

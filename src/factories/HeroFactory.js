@@ -12,6 +12,7 @@ import { createCombat } from '../ecs/components/CombatComponent.js';
 import { createSprite } from '../ecs/components/SpriteComponent.js';
 import { createPlayerControl } from '../ecs/components/PlayerControlComponent.js';
 import { createCableChain } from '../ecs/components/CableChainComponent.js';
+import { createUpgradeStats } from '../ecs/components/UpgradeStatsComponent.js';
 
 /**
  * Spawn a playable hero entity into the given ECS World.
@@ -65,6 +66,8 @@ export function spawnHero(world, heroId = 'cledenir', x = 840, y = 660) {
   if (cfg.hasCables) {
     world.addComponent(id, 'cableChain', createCableChain());
   }
+
+  world.addComponent(id, 'upgradeStats', createUpgradeStats());
 
   return id;
 }

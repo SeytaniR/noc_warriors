@@ -30,6 +30,8 @@ const DEFAULT_KEY_BINDINGS = {
   ShiftRight: ['sipFury'],
   KeyQ: ['dash'],
   KeyE: ['dash'],
+  KeyF: ['interact'],
+  Enter: ['interact'],
   Escape: ['pause'],
   KeyP: ['pause']
 };
@@ -195,6 +197,7 @@ export class InputManager {
     if (pad.buttons?.[4]?.pressed) targetSet.add('shock90v');
     if (pad.buttons?.[5]?.pressed) targetSet.add('holdMusic');
     if (pad.buttons?.[6]?.pressed || pad.buttons?.[7]?.pressed) targetSet.add('sipFury');
+    if (pad.buttons?.[8]?.pressed) targetSet.add('interact');
     if (pad.buttons?.[9]?.pressed) targetSet.add('pause');
   }
 

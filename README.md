@@ -13,6 +13,7 @@ Estrelando **Cledenir — O Fantasma do PABX** (paródia de *God of War* com doi
   - **Thiago:** Combo Master-Fiber + Escalonamento 360° + Feixe Óptico com HP >= 80% (`J`/`Z`), **Bumerangue de Crachá** (`K`/`X`), **Bomba de Ping** (`L`/`C`), **Escudo SLA Parry** (`U`/`V`) e **Ocarina do Plantão** (`I`/`Shift`).
   - **Filipe Cruz:** Combo Vibe Strike (`J`/`Z`), **Bot-arangue 3-vias** (`K`/`X`), **Subagente IA** (`L`/`C`), **Bomba de Fumaça / `git revert`** (`U`/`V`) e **Bat-Sinal `/swarm`** (`I`/`Shift`).
   - **Bruno:** Combo Cajado 8.4 + DoT + Passiva Full-Loot (`J`/`Z`), **Piada Ácida / Caveira 404** (`K`/`X`), **Build Versátil T8.4** (`L`/`C`), **Gank na Zona Preta** (`U`/`V`) e **Atropelo do Boi T8** (`I`/`Shift`).
+- **Mestre Fernando (NPC Mentor Roguelite):** Aparece em animação idle no mapa ao final de cada wave concluída; aproxime-se e pressione `F`/`Enter` (ou toque no botão contextual) para receber frases clássicas do NOC e escolher 1 entre 3 **Upgrades de Conhecimento** permanentes na partida!
 - **Arquitetura ECS Pura em ES6:** Modular, sem God Objects, orientada a eventos (`EventBus`).
 - **Áudio 100% Procedural:** Todos os efeitos sonoros e trilha interativa gerados em tempo real via Web Audio API.
 - **i18n Nativo:** Português (`pt-BR`), Inglês (`en`) e Espanhol (`es`).
@@ -51,6 +52,7 @@ npm run build
 - **Choque 90V AC:** `L` ou `C`
 - **Música de Espera:** `U` ou `V`
 - **Fúria do SIP Trunk:** `I` ou `Shift`
+- **Interagir (Mestre Fernando):** `F` ou `Enter`
 - **Pausar:** `Esc` ou `P`
 
 ---

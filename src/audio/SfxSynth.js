@@ -42,6 +42,11 @@ export class SfxSynth {
       this.eventBus.on('sfx:versatileBuff', () => this.playHoldMusicChime()),
       this.eventBus.on('sfx:gankSlash', () => this.playBatarang()),
       this.eventBus.on('sfx:oxStampede', () => this.playOxStampede()),
+      this.eventBus.on('sfx:npcAppear', () => this.playNpcAppear()),
+      this.eventBus.on('sfx:upgradePick', () => this.playUpgradePick()),
+      this.eventBus.on('sfx:npcVanish', () => this.playNpcVanish()),
+      this.eventBus.on('sfx:critHit', () => this.playCritHit()),
+      this.eventBus.on('sfx:shieldBlock', () => this.playShieldParry()),
       this.eventBus.on('combat:hit', (p) => this.playHitImpact(p?.heavy ?? false)),
       this.eventBus.on('sfx:grappleCast', () => this.playGrappleCast()),
       this.eventBus.on('sfx:grappleHook', () => this.playGrappleHook()),
@@ -603,6 +608,83 @@ export class SfxSynth {
     osc.connect(gain).connect(out);
     osc.start(t);
     osc.stop(t + 0.06);
+  }
+
+  /** Mystical golden chime arpeggio when Mestre Fernando appears in the arena. */
+  playNpcAppear() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+      const s = t + idx * 0.07;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, s);
+      gain.gain.setValueAtTime(0.001, s);
+      gain.gain.linearRampToValueAtTime(0.18, s + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, s + 0.34);
+      osc.connect(gain).connect(out);
+      osc.start(s);
+      osc.stop(s + 0.36);
+    });
+  }
+
+  /** Triumphant chord when choosing a Knowledge Upgrade from Mestre Fernando. */
+  playUpgradePick() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    [587.33, 739.99, 880, 1174.66].forEach((freq, idx) => {
+      const s = t + idx * 0.045;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.17, s);
+      gain.gain.exponentialRampToValueAtTime(0.001, s + 0.36);
+      osc.connect(gain).connect(out);
+      osc.start(s);
+      osc.stop(s + 0.38);
+    });
+  }
+
+  /** Signature descending mystical vanish swoosh ("ziiiiiiip") for Mestre Fernando. */
+  playNpcVanish() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1400, t);
+    osc.frequency.exponentialRampToValueAtTime(220, t + 0.42);
+    gain.gain.setValueAtTime(0.22, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.44);
+    osc.connect(gain).connect(out);
+    osc.start(t);
+    osc.stop(t + 0.46);
+  }
+
+  /** High crystalline spark for critical certification hits. */
+  playCritHit() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1180, t);
+    osc.frequency.exponentialRampToValueAtTime(2100, t + 0.09);
+    gain.gain.setValueAtTime(0.2, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    osc.connect(gain).connect(out);
+    osc.start(t);
+    osc.stop(t + 0.13);
   }
 
   /** Unsubscribe all EventBus listeners. */

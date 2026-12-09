@@ -28,18 +28,27 @@ export class ModalController {
       title: document.getElementById('modal-title'),
       pause: document.getElementById('modal-pause'),
       settings: document.getElementById('modal-settings'),
-      gameover: document.getElementById('modal-gameover')
+      gameover: document.getElementById('modal-gameover'),
+      mentor: document.getElementById('modal-mentor')
     };
 
     this.selectedHeroId = 'cledenir';
     this.returnModal = 'title';
+    /** @type {object | null} Active mentor dialogue payload for locale refreshes & key shortcuts */
+    this._activeMentorData = null;
 
     this._bindButtons();
     this._bindHeroPicker();
     this._bindSettingsInputs();
+    this._bindMentorKeys();
     this._refreshHeroShowcase();
 
-    this.eventBus.on('i18n:changed', () => this._refreshHeroShowcase());
+    this.eventBus.on('i18n:changed', () => {
+      this._refreshHeroShowcase();
+      if (this._activeMentorData && !this.modals.mentor?.classList.contains('hidden')) {
+        this.showMentorDialogue(this._activeMentorData);
+      }
+    });
   }
 
   /**
@@ -64,6 +73,95 @@ export class ModalController {
     if (sEl) sEl.textContent = String(score);
     if (cEl) cEl.textContent = `${bestCombo}x`;
     this.show('gameover');
+  }
+
+  /**
+   * Populate and show Mestre Fernando's speech bubble with 3 Knowledge Upgrade cards.
+   * @param {{ waveCleared: number, quoteKey: string, upgrades: Array<object> }} payload
+   */
+  showMentorDialogue(payload) {
+    this._activeMentorData = payload;
+    const waveBadge = document.getElementById('mentor-wave-badge');
+    const quoteEl = document.getElementById('mentor-quote');
+    const grid = document.getElementById('mentor-upgrade-list');
+
+    if (waveBadge) {
+      waveBadge.textContent = this.i18n.t('mentor.waveTag', {
+        wave: payload.waveCleared ?? 1
+      });
+    }
+    if (quoteEl) {
+      quoteEl.textContent = `"${this.i18n.t(payload.quoteKey)}"`;
+    }
+
+    if (grid) {
+      grid.innerHTML = '';
+      (payload.upgrades ?? []).forEach((u, index) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `upgrade-card rarity-${u.rarity ?? 'common'}`;
+        card.setAttribute('data-upgrade-id', u.id);
+
+        const hint = document.createElement('span');
+        hint.className = 'upgrade-key-hint';
+        hint.textContent = String(index + 1);
+
+        const icon = document.createElement('span');
+        icon.className = 'upgrade-icon';
+        icon.textContent = u.icon ?? '★';
+
+        const body = document.createElement('div');
+        body.className = 'upgrade-card-body';
+
+        const rarity = document.createElement('span');
+        rarity.className = 'upgrade-rarity';
+        rarity.textContent = this.i18n.t(`mentor.rarity.${u.rarity ?? 'common'}`);
+
+        const title = document.createElement('span');
+        title.className = 'upgrade-title';
+        title.textContent = this.i18n.t(u.titleKey);
+
+        const desc = document.createElement('p');
+        desc.className = 'upgrade-desc';
+        desc.textContent = this.i18n.t(u.descKey);
+
+        body.append(rarity, title, desc);
+        card.append(hint, icon, body);
+
+        card.addEventListener('click', () => this._chooseMentorUpgrade(u.id));
+        grid.appendChild(card);
+      });
+    }
+
+    this.show('mentor');
+  }
+
+  /**
+   * Dispatch chosen upgrade and close mentor modal.
+   * @param {string} upgradeId - Selected upgrade identifier.
+   */
+  _chooseMentorUpgrade(upgradeId) {
+    this._activeMentorData = null;
+    this.eventBus.emit('input:gesture');
+    this.eventBus.emit('sfx:uiClick');
+    this.eventBus.emit('ui:pickUpgrade', { upgradeId });
+  }
+
+  /**
+   * Support desktop 1/2/3 number hotkeys while choosing a Knowledge Upgrade.
+   */
+  _bindMentorKeys() {
+    window.addEventListener('keydown', (e) => {
+      if (!this._activeMentorData || this.modals.mentor?.classList.contains('hidden')) {
+        return;
+      }
+      const idx = e.key === '1' ? 0 : e.key === '2' ? 1 : e.key === '3' ? 2 : -1;
+      const chosen = idx >= 0 ? this._activeMentorData.upgrades?.[idx] : null;
+      if (chosen) {
+        e.preventDefault();
+        this._chooseMentorUpgrade(chosen.id);
+      }
+    });
   }
 
   /**
