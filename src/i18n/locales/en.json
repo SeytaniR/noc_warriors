@@ -291,7 +291,11 @@
     "petBonkJoao": "FOR THE SLA!",
     "ladderBash": "LADDER SMASH!",
     "osThrow": "SIGN THIS O.S!",
-    "bossIncoming": "BOSS DETECTED!"
+    "bossIncoming": "BOSS DETECTED!",
+    "supervisorCharge": "LADDER CHARGE!",
+    "supervisorSlam": "LADDER SLAM!",
+    "supervisorCones": "SAFETY CONE BARRAGE!",
+    "supervisorEnrage": "MANDATORY OVERTIME!"
   },
   "pets": {
     "gilbert": {
@@ -309,6 +313,14 @@
   },
   "enemies": {
     "field_tech": "Field Technician",
-    "sales_rep": "Internet Sales Rep"
+    "sales_rep": "Internet Sales Rep",
+    "field_supervisor": "Field Supervisor"
+  },
+  "bossTaunts": {
+    "field_supervisor": {
+      "q0": "The customer didn't answer!",
+      "q1": "Wait, NOC already validated it!",
+      "q2": "Just reschedule with the customer!"
+    }
   }
 }

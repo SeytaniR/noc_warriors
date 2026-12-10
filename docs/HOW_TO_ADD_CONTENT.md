@@ -54,7 +54,7 @@ A arquitetura já sorteia e invoca um chefe ao final da fase sempre que `BOSSES`
 1. **Arte HQ (`512x512`):** Crie `assets/<boss>_sheet.png` (`2x2`: `0` idle, `1` move, `2` attack, `3` hurt) com proporções maiores (`drawWidth` / `drawHeight` tipicamente `190`–`240`) e registre em `ASSET_MANIFEST` (`src/main.js`).
 2. **Contrato `BossDefinition` em `BOSSES` (`src/data/enemies.js`):**
    - Campos obrigatórios: `id`, `sheetKey`, `isBoss: true`, `minStage` (ex.: `2` ou `3`), `spawnWeight`, `maxHp`, `moveSpeed`, `damage`, `attackRange`, `telegraphDuration`, `attackDuration`, `recoverDuration`, `scoreValue`, `collider`, `sprite`.
-   - Campos opcionais: `ranged`, `projectileSpeed`, `projectileLife`, `phases`, `calloutKey`, `titleKey`.
+   - Campos opcionais: `ranged`, `projectileSpeed`, `projectileLife`, `phases`, `calloutKey`, `titleKey`, `tauntKeys` (array de chaves i18n renderizadas automaticamente em **balões de diálogo HQ** periódicos acima do chefe em batalha).
 3. **Ciclo Automático na Arena:**
    - `WaveSpawnerSystem._startNextWave` chama `generateStagePlan` -> `rollBossFromPool(wave)` e armazena `pendingBossId`.
    - Assim que todos os inimigos regulares da fase caírem, `WaveSpawnerSystem._spawnStageBoss` chama `spawnBoss(world, bossId, ...)` aplicando o multiplicador da fase (`computeStageDifficulty`), emitindo `stage:bossSpawn` e exibindo barra de HP dourada (`ai.isBoss === true`) no `RenderSystem`.

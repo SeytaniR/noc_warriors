@@ -67,6 +67,9 @@
 2. **Vendedor de Internet (`sales_rep`):**
    - Vendedor porta-a-porta de fibra com camisa polo azul/laranja, crachá e prancheta lotada de **folhas de Ordem de Serviço (O.S)**.
    - Comportamento: inimigo **ranged de curto alcance (`270px`)** que se aproxima até o alcance médio-curto, telegrafa o arremesso e joga folhas giratórias de **O.S** contra o herói.
+3. **Supervisor Técnico (`field_supervisor` — Chefe 1 da Pool `BOSSES`):**
+   - Versão chefe corpulenta dos técnicos de campo, equipado com **capacete branco**, colete reforçado e **escada dupla gigante laranja**, escalando tamanho (`214px`), HP (`340`), dano (`24`) e pontuação (`850` base).
+   - **Padrões de Ataque:** alterna entre *Investida de Escada* (lunge pesado), *Esmagamento de EPI* (salto com onda de choque ao aterrissar) e *Chuva de Cones* (cones de sinalização quicantes), entrando em **Fase 2 (Hora Extra Obrigatória)** aos 50% de HP com armadura parcial contra golpes leves e balões de diálogo dinâmicos (*"O cliente não atendeu!"*, *"Ué, mas o NOC validou!"*, *"Reagenda com o cliente aí!"*).
 
 ---
 

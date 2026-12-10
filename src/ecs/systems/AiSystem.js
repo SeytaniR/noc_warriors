@@ -1,14 +1,14 @@
 /**
  * @file AiSystem.js
- * @description Enemy state machine driving ISP Field Technicians (`field_tech`)
- * armed with full EPI gear and orange fiberglass ladders, plus short-range
- * Internet Sales Reps (`sales_rep`) hurling Work Order (`O.S`) sheets.
+ * @description Enemy & Boss AI state machine driving ISP Field Technicians (`field_tech`),
+ * short-range Internet Sales Reps (`sales_rep`), and multi-pattern Bosses (`field_supervisor`)
+ * with periodic in-battle comic speech bubbles (`tauntKeys`).
  * Handles chase, attack telegraphing (for fair dodge/parry readability),
- * melee/ranged attacks, stun/slow debuffs from Hold Music, and grapple pull reeling.
+ * melee/ranged/boss attacks, stun/slow debuffs, and grapple pull resistance.
  */
 
 import { ENEMIES } from '../../data/enemies.js';
-import { spawnComicPopup } from '../../factories/VfxFactory.js';
+import { spawnComicPopup, spawnShockRing, spawnSparks } from '../../factories/VfxFactory.js';
 import { createPhysics } from '../components/PhysicsComponent.js';
 import { createProjectile } from '../components/ProjectileComponent.js';
 import { createTransform } from '../components/TransformComponent.js';
@@ -48,17 +48,22 @@ export class AiSystem {
 
       if (health.dead) continue;
 
+      if (ai.isBoss) {
+        this._tickBossSpeechBubble(ai, dt);
+      }
+
       if (combat.slowTimer > 0) combat.slowTimer = Math.max(0, combat.slowTimer - dt);
 
-      // Reeled toward Cledenir when hooked by Garra Jacaré
+      // Reeled toward Cledenir when hooked by Garra Jacaré (Bosses resist full reel-in)
       if (combat.grapplePullTimer > 0) {
         combat.grapplePullTimer = Math.max(0, combat.grapplePullTimer - dt);
         const targetX = pTr.x + pTr.facing * 72;
-        tr.x += (targetX - tr.x) * Math.min(1, dt * 14);
-        tr.y += (pTr.y - tr.y) * Math.min(1, dt * 10);
+        tr.x += (targetX - tr.x) * Math.min(1, dt * (ai.isBoss ? 4 : 14));
+        tr.y += (pTr.y - tr.y) * Math.min(1, dt * (ai.isBoss ? 3 : 10));
         ph.vx = 0;
         ph.vy = 0;
         combat.activeHitbox = null;
+        ai.slamPending = false;
         continue;
       }
 
@@ -67,12 +72,63 @@ export class AiSystem {
         combat.stunTimer = Math.max(0, combat.stunTimer - dt);
         ai.state = 'hurt';
         combat.activeHitbox = null;
+        ai.slamPending = false;
         continue;
       }
 
       if (pHealth.dead) {
         ai.state = 'idle';
         combat.activeHitbox = null;
+        ai.slamPending = false;
+        continue;
+      }
+
+      // Trigger Boss Phase 2 Enrage at <= 50% HP
+      if (
+        ai.isBoss &&
+        ai.archetype === 'field_supervisor' &&
+        ai.bossPhase === 1 &&
+        health.current / Math.max(1, health.max) <= 0.5
+      ) {
+        ai.bossPhase = 2;
+        ai.enragedAnnounced = true;
+        world.eventBus.emit('camera:shake', { amount: 0.42 });
+        world.eventBus.emit('sfx:npcAppear');
+        spawnShockRing(world, tr.x, tr.y - 80, 210, '#ff3b30', 0.45);
+        spawnSparks(world, tr.x, tr.y - 80, '#ffd400', 18);
+        spawnComicPopup(
+          world,
+          tr.x,
+          tr.y - 210,
+          this.i18n.t('callouts.supervisorEnrage'),
+          '#ff3b30',
+          28
+        );
+      }
+
+      // Resolve Field Supervisor aerial slam landing shockwave
+      if (ai.slamPending && ph.grounded && ph.vy >= 0) {
+        ai.slamPending = false;
+        combat.activeHitbox = null;
+        ph.vx *= 0.25;
+        ai.state = 'recover';
+        ai.stateTimer = ai.recoverDuration;
+
+        world.eventBus.emit('sfx:bombExplode');
+        world.eventBus.emit('camera:shake', { amount: 0.45 });
+        spawnShockRing(world, tr.x, tr.y - 16, 175, '#f97316', 0.42);
+        spawnSparks(world, tr.x, tr.y - 24, '#ffd400', 16);
+
+        if (!pHealth.dead && Math.abs(pTr.x - tr.x) <= 175 && Math.abs(pTr.y - tr.y) <= 85) {
+          world.eventBus.emit('combat:applyDirectHit', {
+            attackerId: eid,
+            targetId: playerId,
+            damage: Math.round(combat.baseDamage * 1.15),
+            knockbackX: Math.sign(pTr.x - tr.x || tr.facing) * 340,
+            knockbackY: -260,
+            heavy: true
+          });
+        }
         continue;
       }
 
@@ -80,6 +136,7 @@ export class AiSystem {
       const dy = pTr.y - tr.y;
       const absDx = Math.abs(dx);
       const slowMult = combat.slowTimer > 0 ? 0.38 : 1;
+      const phaseSpeedMult = ai.isBoss && ai.bossPhase === 2 ? 1.18 : 1;
 
       if (ai.state === 'hurt') {
         ai.stateTimer -= dt;
@@ -87,13 +144,24 @@ export class AiSystem {
       } else if (ai.state === 'chase') {
         tr.facing = dx >= 0 ? 1 : -1;
 
-        const dyThreshold = ai.archetype === 'sales_rep' ? 115 : 95;
+        const dyThreshold = ai.isBoss ? 140 : ai.archetype === 'sales_rep' ? 115 : 95;
         if (absDx <= ai.attackRange && Math.abs(dy) < dyThreshold) {
           ai.state = 'telegraph';
-          ai.stateTimer = ai.telegraphDuration;
+          if (ai.isBoss && ai.archetype === 'field_supervisor') {
+            const patterns = ['ladder_charge', 'ladder_slam', 'cone_toss'];
+            ai.attackPattern = patterns[ai.patternIndex % patterns.length];
+            ai.patternIndex += 1;
+            ai.stateTimer = Math.max(
+              0.36,
+              ai.telegraphDuration * (ai.bossPhase === 2 ? 0.85 : 1)
+            );
+          } else {
+            ai.attackPattern = 'default';
+            ai.stateTimer = ai.telegraphDuration;
+          }
           ph.vx *= 0.25;
         } else {
-          ph.vx = tr.facing * ai.moveSpeed * slowMult;
+          ph.vx = tr.facing * ai.moveSpeed * phaseSpeedMult * slowMult;
           // Hop up onto server-rack platforms if player is well above
           if (dy < -90 && ph.grounded && Math.random() < 0.025) {
             ph.vy = -670;
@@ -124,12 +192,45 @@ export class AiSystem {
   }
 
   /**
-   * Transition enemy from telegraph windup into active melee hitbox or ranged throw.
+   * Cycle in-battle comic speech bubbles for any Boss with configured `tauntKeys`.
+   */
+  _tickBossSpeechBubble(ai, dt) {
+    if (ai.activeTauntTimer > 0) {
+      ai.activeTauntTimer = Math.max(0, ai.activeTauntTimer - dt);
+      if (ai.activeTauntTimer === 0) {
+        ai.activeTauntText = '';
+      }
+      return;
+    }
+    if (!ai.tauntKeys || ai.tauntKeys.length === 0) return;
+
+    ai.tauntTimer -= dt;
+    if (ai.tauntTimer <= 0) {
+      let idx = Math.floor(Math.random() * ai.tauntKeys.length);
+      if (ai.tauntKeys.length > 1 && idx === ai.lastTauntIdx) {
+        idx =
+          (idx + 1 + Math.floor(Math.random() * (ai.tauntKeys.length - 1))) %
+          ai.tauntKeys.length;
+      }
+      ai.lastTauntIdx = idx;
+      ai.activeTauntText = this.i18n.t(ai.tauntKeys[idx]);
+      ai.activeTauntTimer = 3.2;
+      ai.tauntTimer = 5.0 + Math.random() * 2.2;
+    }
+  }
+
+  /**
+   * Transition enemy or boss from telegraph windup into active attack execution.
    */
   _beginAttack(world, eid, ai, tr, ph, combat, pTr) {
     ai.state = 'attack';
     ai.stateTimer = ai.attackDuration;
     combat.attackHitIds = [];
+
+    if (ai.isBoss && ai.archetype === 'field_supervisor') {
+      this._beginBossAttack(world, eid, ai, tr, ph, combat, pTr);
+      return;
+    }
 
     if (ai.archetype === 'sales_rep') {
       const cfg = ENEMIES.sales_rep;
@@ -203,5 +304,102 @@ export class AiSystem {
       knockbackY: -190,
       heavy: true
     };
+  }
+
+  /**
+   * Execute Field Supervisor Boss multi-pattern attacks (Charge, Aerial Slam, Cone Barrage).
+   */
+  _beginBossAttack(world, eid, ai, tr, ph, combat, pTr) {
+    tr.facing = pTr.x >= tr.x ? 1 : -1;
+
+    if (ai.attackPattern === 'ladder_charge') {
+      ai.stateTimer = 0.42;
+      ph.vx = tr.facing * (ai.bossPhase === 2 ? 600 : 520);
+      combat.activeHitbox = {
+        offsetX: tr.facing * 64,
+        offsetY: -68,
+        width: 156,
+        height: 104,
+        damage: combat.baseDamage,
+        knockbackX: tr.facing * 380,
+        knockbackY: -220,
+        heavy: true
+      };
+      world.eventBus.emit('camera:shake', { amount: 0.2 });
+      spawnComicPopup(
+        world,
+        tr.x,
+        tr.y - 195,
+        this.i18n.t('callouts.supervisorCharge'),
+        '#f97316',
+        26
+      );
+      return;
+    }
+
+    if (ai.attackPattern === 'ladder_slam') {
+      ai.stateTimer = 1.4;
+      ai.slamPending = true;
+      ph.vy = -640;
+      ph.grounded = false;
+      ph.vx = Math.max(-360, Math.min(360, (pTr.x - tr.x) * 1.45));
+      spawnComicPopup(
+        world,
+        tr.x,
+        tr.y - 205,
+        this.i18n.t('callouts.supervisorSlam'),
+        '#ff3b30',
+        26
+      );
+      return;
+    }
+
+    // Default / Pattern 3: cone_toss (parabolic bouncing orange safety cones)
+    ai.stateTimer = 0.3;
+    ph.vx = -tr.facing * 120;
+    const vxMults = ai.bossPhase === 2 ? [0.65, 1.0, 1.35] : [0.75, 1.18];
+    const vys = ai.bossPhase === 2 ? [-380, -490, -560] : [-410, -520];
+    const coneDamage = Math.round(combat.baseDamage * 0.78);
+
+    for (let i = 0; i < vxMults.length; i++) {
+      const projId = world.createEntity();
+      world.addComponent(
+        projId,
+        'transform',
+        createTransform({ x: tr.x + tr.facing * 36, y: tr.y - 96, facing: tr.facing })
+      );
+      world.addComponent(
+        projId,
+        'physics',
+        createPhysics({
+          vx: tr.facing * 340 * vxMults[i],
+          vy: vys[i],
+          drag: 0.99,
+          gravityScale: 0.85
+        })
+      );
+      world.addComponent(
+        projId,
+        'projectile',
+        createProjectile({
+          kind: 'safety_cone',
+          ownerId: eid,
+          team: 'enemy',
+          damage: coneDamage,
+          radius: 20,
+          life: 1.55
+        })
+      );
+    }
+
+    world.eventBus.emit('sfx:batarang');
+    spawnComicPopup(
+      world,
+      tr.x,
+      tr.y - 195,
+      this.i18n.t('callouts.supervisorCones'),
+      '#ffd400',
+      24
+    );
   }
 }

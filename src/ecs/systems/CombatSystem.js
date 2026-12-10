@@ -240,9 +240,15 @@ export class CombatSystem {
     }
 
     if (tAi && aCombat) {
-      tAi.state = 'hurt';
-      tAi.stateTimer = 0.24;
-      tCombat.activeHitbox = null;
+      // Partial Boss Super Armor: resists light-hit interruption during telegraph/attack
+      const bossResistsInterrupt =
+        tAi.isBoss && !heavy && (tAi.state === 'telegraph' || tAi.state === 'attack');
+      if (!bossResistsInterrupt) {
+        tAi.state = 'hurt';
+        tAi.stateTimer = tAi.isBoss ? 0.14 : 0.24;
+        tAi.slamPending = false;
+        tCombat.activeHitbox = null;
+      }
 
       aCombat.comboCount += 1;
       aCombat.comboDecayTimer = 2.8;

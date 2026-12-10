@@ -92,7 +92,8 @@ function assembleHostileEntity(
       telegraphDuration,
       attackDuration: cfg.attackDuration,
       recoverDuration,
-      scoreValue
+      scoreValue,
+      tauntKeys: Array.isArray(cfg.tauntKeys) ? [...cfg.tauntKeys] : []
     })
   );
 

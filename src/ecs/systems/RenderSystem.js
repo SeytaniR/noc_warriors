@@ -306,7 +306,10 @@ export class RenderSystem {
         ctx.shadowBlur = 18;
       } else if (ai && ai.state === 'telegraph') {
         ctx.shadowColor = '#ff3b30';
-        ctx.shadowBlur = 16;
+        ctx.shadowBlur = ai.isBoss ? 26 : 16;
+      } else if (ai && ai.isBoss) {
+        ctx.shadowColor = ai.bossPhase === 2 ? '#ff3b30' : '#ffd400';
+        ctx.shadowBlur = ai.bossPhase === 2 ? 24 : 16;
       }
 
       const sx = (sprite.frame % 2) * CELL_SIZE;
@@ -338,13 +341,23 @@ export class RenderSystem {
       if (ai) {
         if (ai.state === 'telegraph') {
           ctx.save();
-          ctx.font = '900 28px Impact, "Arial Black", sans-serif';
+          ctx.font = ai.isBoss
+            ? '900 30px Impact, "Arial Black", sans-serif'
+            : '900 28px Impact, "Arial Black", sans-serif';
           ctx.textAlign = 'center';
           ctx.lineWidth = 5;
           ctx.strokeStyle = '#06080f';
-          ctx.fillStyle = '#ff3b30';
-          ctx.strokeText('!', tr.x, tr.y - sprite.drawHeight - 10);
-          ctx.fillText('!', tr.x, tr.y - sprite.drawHeight - 10);
+          ctx.fillStyle = ai.isBoss ? '#ffd400' : '#ff3b30';
+          const warnLabel = !ai.isBoss
+            ? '!'
+            : ai.attackPattern === 'ladder_charge'
+              ? '⚡!'
+              : ai.attackPattern === 'ladder_slam'
+                ? '⬇!'
+                : '▲!';
+          const warnY = tr.y - sprite.drawHeight - (ai.isBoss ? 34 : 10);
+          ctx.strokeText(warnLabel, tr.x, warnY);
+          ctx.fillText(warnLabel, tr.x, warnY);
           ctx.restore();
         }
 
@@ -363,10 +376,10 @@ export class RenderSystem {
         }
 
         if (ai.isBoss) {
-          const barW = 110;
-          const barH = 10;
+          const barW = 128;
+          const barH = 11;
           const bx = tr.x - barW * 0.5;
-          const by = tr.y - sprite.drawHeight - 10;
+          const by = tr.y - sprite.drawHeight - 12;
           ctx.fillStyle = '#06080f';
           ctx.fillRect(bx - 3, by - 3, barW + 6, barH + 6);
           ctx.strokeStyle = '#ffd400';
@@ -374,6 +387,29 @@ export class RenderSystem {
           ctx.strokeRect(bx - 2, by - 2, barW + 4, barH + 4);
           ctx.fillStyle = '#dc2626';
           ctx.fillRect(bx, by, barW * Math.max(0, health.current / health.max), barH);
+
+          // Localized Boss nameplate above HP bar
+          const title = this.i18n?.t(`enemies.${ai.archetype}`) ?? 'BOSS';
+          ctx.save();
+          ctx.font = '900 13px Impact, "Arial Black", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = '#06080f';
+          ctx.fillStyle = '#ffd400';
+          ctx.strokeText(title.toUpperCase(), tr.x, by - 7);
+          ctx.fillText(title.toUpperCase(), tr.x, by - 7);
+          ctx.restore();
+
+          // Generic Boss Battle Comic Speech Bubble (supports all bosses via tauntKeys)
+          if (ai.activeTauntTimer > 0 && ai.activeTauntText) {
+            this._drawBossSpeechBubble(
+              ctx,
+              tr.x,
+              by - 34,
+              ai.activeTauntText,
+              Math.min(1, ai.activeTauntTimer / 0.35)
+            );
+          }
         } else if (health.current < health.max) {
           const barW = 54;
           const barH = 7;
@@ -776,10 +812,82 @@ export class RenderSystem {
           ctx.lineTo(8, line);
           ctx.stroke();
         }
+      } else if (proj.kind === 'safety_cone') {
+        // Spinning orange traffic cone with reflective white stripes hurled by Field Supervisor
+        ctx.rotate(proj.spinAngle * 0.75);
+        ctx.lineWidth = 2.8;
+        ctx.strokeStyle = '#06080f';
+
+        // Rubber cone base
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(-15, 9, 30, 6);
+        ctx.strokeRect(-15, 9, 30, 6);
+
+        // Main orange cone body
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(-11, 9);
+        ctx.lineTo(-4, -15);
+        ctx.lineTo(4, -15);
+        ctx.lineTo(11, 9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // White reflective collar bands
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(-8.5, 2);
+        ctx.lineTo(-6.5, -5);
+        ctx.lineTo(6.5, -5);
+        ctx.lineTo(8.5, 2);
+        ctx.closePath();
+        ctx.fill();
       }
 
       ctx.restore();
     }
+  }
+
+  /**
+   * Render a crisp comic-book speech bubble above a Boss during battle.
+   */
+  _drawBossSpeechBubble(ctx, anchorX, anchorY, text, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.font = '800 15px "Arial Black", Impact, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const measured = ctx.measureText(text).width;
+    const padX = 16;
+    const boxW = Math.max(118, measured + padX * 2);
+    const boxH = 34;
+    const bx = anchorX - boxW * 0.5;
+    const by = anchorY - boxH * 0.5 - 12;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#06080f';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, boxW, boxH, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Comic speech tail pointing toward the boss
+    ctx.beginPath();
+    ctx.moveTo(anchorX - 7, by + boxH - 1);
+    ctx.lineTo(anchorX + 7, by + boxH - 1);
+    ctx.lineTo(anchorX, by + boxH + 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Erase internal seam stroke inside tail
+    ctx.fillRect(anchorX - 5, by + boxH - 3, 10, 4);
+
+    ctx.fillStyle = '#06080f';
+    ctx.fillText(text, anchorX, by + boxH * 0.5 + 1);
+    ctx.restore();
   }
 
   /**

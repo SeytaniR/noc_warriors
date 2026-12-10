@@ -50,6 +50,13 @@ export class ProjectileSystem {
           ph.vy = -ph.vy * 0.48;
           ph.vx *= 0.72;
         }
+      } else if (proj.kind === 'safety_cone') {
+        // Bounce Supervisor's orange safety cones along arena floor
+        if (tr.y >= this.arena.floorY - 14 && ph.vy > 0) {
+          tr.y = this.arena.floorY - 14;
+          ph.vy = -ph.vy * 0.45;
+          ph.vx *= 0.85;
+        }
       }
 
       // Enemy projectiles (e.g. Sales Rep's O.S sheets) hit living players only

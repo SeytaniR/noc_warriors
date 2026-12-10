@@ -55,7 +55,7 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
   - `heroes.js`: Stats, combos, cooldowns, `furyLabelKey`, `skillKeys`, `touchKeys` dos 5 heróis.
   - `pets.js`: Stats e buffs dos 2 estagiários-pet (`gilbert`, `joao`).
   - `voices.js`: Manifesto dos 28 clipes de voz em inglês (`assets/voices/*.mp3`) e das trilhas sonoras de Menu/Batalha (`assets/music/*.mp3`).
-  - `enemies.js`: Pools `ENEMIES` (`field_tech`, `sales_rep` com pesos/roles/`minStage`) e `BOSSES` (vazia e documentada via `BossDefinition`, pronta para chefes futuros), mais helpers `getEligibleEnemyPool` e `getEligibleBossPool`.
+  - `enemies.js`: Pool regular `ENEMIES` (`field_tech`, `sales_rep`) e pool de chefes `BOSSES` (`field_supervisor` — Supervisor Técnico com múltiplos padrões e falas de batalha `tauntKeys`), mais helpers `getEligibleEnemyPool` e `getEligibleBossPool`.
   - `stages.js`: Gerador procedural de fases (`computeStageDifficulty`, `rollEnemiesFromPool`, `rollBossFromPool`, `generateStagePlan`), escalando HP, dano, velocidade, telégrafo, recuperação, simultaneidade e pontuação por fase.
   - `arenaLayout.js`: Dimensões `1680x760`, piso `floorY: 660`, plataformas one-way, spawn points e `mentorSpawn`.
   - `upgrades.js`: Catálogo de 8 Upgrades de Conhecimento roguelite + `FERNANDO_QUOTE_KEYS`.

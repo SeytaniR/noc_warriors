@@ -40,7 +40,7 @@ function createMentorHarness() {
   const input = createMockInput();
   const world = new World(bus, { arena: NOC_ARENA });
 
-  const waveSystem = new WaveSpawnerSystem(NOC_ARENA, i18n, bus);
+  const waveSystem = new WaveSpawnerSystem(NOC_ARENA, i18n, bus, { bossRegistry: {} });
   const npcSystem = new NpcSystem(input, bus, i18n);
   const combatSystem = new CombatSystem(bus, i18n, null);
 

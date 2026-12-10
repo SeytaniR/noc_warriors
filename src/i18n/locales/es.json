@@ -291,7 +291,11 @@
     "petBonkJoao": "¡POR EL SLA!",
     "ladderBash": "¡ESCALERAZO!",
     "osThrow": "¡FIRMA LA O.S!",
-    "bossIncoming": "¡JEFE DETECTADO!"
+    "bossIncoming": "¡JEFE DETECTADO!",
+    "supervisorCharge": "¡CARGA DE ESCALERA!",
+    "supervisorSlam": "¡APLASTAMIENTO EPI!",
+    "supervisorCones": "¡LLUVIA DE CONOS!",
+    "supervisorEnrage": "¡HORAS EXTRAS!"
   },
   "pets": {
     "gilbert": {
@@ -309,6 +313,14 @@
   },
   "enemies": {
     "field_tech": "Técnico de Campo",
-    "sales_rep": "Vendedor de Internet"
+    "sales_rep": "Vendedor de Internet",
+    "field_supervisor": "Supervisor Técnico"
+  },
+  "bossTaunts": {
+    "field_supervisor": {
+      "q0": "¡El cliente no atendió!",
+      "q1": "¡Pero si el NOC lo validó!",
+      "q2": "¡Reagenda con el cliente!"
+    }
   }
 }

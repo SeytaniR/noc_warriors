@@ -26,6 +26,7 @@
  * @property {Array<object>} [phases] - Optional HP-threshold boss phase overrides for future AiSystem behaviors.
  * @property {string} [calloutKey] - Optional localized comic callout key.
  * @property {string} [titleKey] - Optional localized boss nameplate key (`enemies.<id>`).
+ * @property {Array<string>} [tauntKeys] - Localized comic speech-bubble taunt keys cycled periodically during battle.
  */
 
 /**
@@ -75,12 +76,37 @@ export const ENEMIES = {
 
 /**
  * End-of-stage Boss Pool keyed by boss ID.
- * Currently empty while future HQ bosses are designed; `WaveSpawnerSystem`
- * and `generateStagePlan` automatically draft & spawn eligible bosses here
- * at the end of a stage once entries matching {@link BossDefinition} are registered.
+ * `WaveSpawnerSystem` and `generateStagePlan` automatically draft & spawn
+ * eligible bosses here at the end of a stage.
  * @type {Record<string, BossDefinition>}
  */
-export const BOSSES = {};
+export const BOSSES = {
+  field_supervisor: {
+    id: 'field_supervisor',
+    sheetKey: 'field_supervisor_sheet',
+    isBoss: true,
+    minStage: 1,
+    spawnWeight: 1,
+    maxHp: 340,
+    moveSpeed: 155,
+    damage: 24,
+    attackRange: 340,
+    telegraphDuration: 0.56,
+    attackDuration: 0.34,
+    recoverDuration: 0.92,
+    scoreValue: 850,
+    collider: { width: 88, height: 148 },
+    sprite: { drawWidth: 214, drawHeight: 214 },
+    phases: [{ hpRatio: 0.5, speedMult: 1.18, telegraphMult: 0.85, label: 'enraged' }],
+    calloutKey: 'callouts.supervisorCharge',
+    titleKey: 'enemies.field_supervisor',
+    tauntKeys: [
+      'bossTaunts.field_supervisor.q0',
+      'bossTaunts.field_supervisor.q1',
+      'bossTaunts.field_supervisor.q2'
+    ]
+  }
+};
 
 /**
  * Return all non-boss enemies unlocked for `stageNumber`.

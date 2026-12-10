@@ -65,12 +65,13 @@ test('computeStageDifficulty keeps 1.0x Stage 1 baseline and scales monotonicall
   assert.equal(computeStageDifficulty(10).tier, 'catastrophic');
 });
 
-test('generateStagePlan drafts eligible enemies procedurally and returns null bossId when BOSSES is empty', () => {
-  assert.deepEqual(getEligibleBossPool(1, BOSSES), []);
+test('generateStagePlan drafts eligible enemies procedurally and returns null bossId when boss pool is empty', () => {
+  assert.deepEqual(getEligibleBossPool(1, {}), []);
+  assert.ok(getEligibleBossPool(1, BOSSES).some((b) => b.id === 'field_supervisor'));
 
   const planA = generateStagePlan(3, {
     enemyPool: getEligibleEnemyPool(3, ENEMIES),
-    bossPool: getEligibleBossPool(3, BOSSES),
+    bossPool: getEligibleBossPool(3, {}),
     rng: createSeededRng(42)
   });
   const planB = generateStagePlan(3, {
@@ -82,13 +83,11 @@ test('generateStagePlan drafts eligible enemies procedurally and returns null bo
   assert.equal(planA.stage, 3);
   assert.equal(planA.bossId, null);
   assert.equal(planA.hasBoss, false);
+  assert.equal(planB.bossId, 'field_supervisor');
+  assert.equal(planB.hasBoss, true);
   assert.equal(planA.enemyQueue.length, planA.difficulty.enemyCount);
   assert.ok(planA.enemyQueue.includes('field_tech'), 'Stage 3 should include field_tech');
   assert.ok(planA.enemyQueue.includes('sales_rep'), 'Stage 3 should include sales_rep');
-  assert.ok(
-    planA.enemyQueue.join(',') !== planB.enemyQueue.join(',') || planA.enemyQueue.length >= 2,
-    'Seeded procedural RNG should draft valid stage queues'
-  );
 
   // Check minStage filtering when a late-unlock enemy & boss are present
   const extendedEnemies = {
@@ -97,7 +96,7 @@ test('generateStagePlan drafts eligible enemies procedurally and returns null bo
   };
   const stage2Plan = generateStagePlan(2, {
     enemyPool: getEligibleEnemyPool(2, extendedEnemies),
-    bossPool: getEligibleBossPool(2, BOSSES),
+    bossPool: getEligibleBossPool(2, {}),
     rng: createSeededRng(7)
   });
   assert.equal(stage2Plan.enemyQueue.includes('rack_sniper'), false);

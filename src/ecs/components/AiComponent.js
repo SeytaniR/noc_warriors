@@ -14,6 +14,7 @@
  * @param {number} [opts.attackDuration=0.22] - Active strike window.
  * @param {number} [opts.recoverDuration=0.6] - Post-attack cooldown.
  * @param {number} [opts.scoreValue=100] - SLA points awarded when defeated.
+ * @param {Array<string>} [opts.tauntKeys=[]] - Localized comic speech-bubble keys shown periodically by bosses.
  * @returns {object} Plain Ai component object.
  */
 export function createAi({
@@ -24,7 +25,8 @@ export function createAi({
   telegraphDuration = 0.35,
   attackDuration = 0.22,
   recoverDuration = 0.6,
-  scoreValue = 100
+  scoreValue = 100,
+  tauntKeys = []
 } = {}) {
   return {
     archetype,
@@ -36,6 +38,16 @@ export function createAi({
     recoverDuration,
     scoreValue,
     state: 'chase',
-    stateTimer: 0
+    stateTimer: 0,
+    attackPattern: 'default',
+    patternIndex: 0,
+    bossPhase: 1,
+    enragedAnnounced: false,
+    slamPending: false,
+    tauntKeys: Array.isArray(tauntKeys) ? [...tauntKeys] : [],
+    tauntTimer: 2.0,
+    activeTauntText: '',
+    activeTauntTimer: 0,
+    lastTauntIdx: -1
   };
 }
