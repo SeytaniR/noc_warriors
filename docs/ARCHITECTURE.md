@@ -55,7 +55,7 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
   - `heroes.js`: Stats, combos, cooldowns, `furyLabelKey`, `skillKeys`, `touchKeys` dos 5 heróis.
   - `pets.js`: Stats e buffs dos 2 estagiários-pet (`gilbert`, `joao`).
   - `voices.js`: Manifesto dos 28 clipes de voz em inglês (`assets/voices/*.mp3`) e das trilhas sonoras de Menu/Batalha (`assets/music/*.mp3`).
-  - `enemies.js`: Arquétipos `botnet_ddos` e `switch_loop`.
+  - `enemies.js`: Arquétipo `field_tech` (Técnico de Campo com EPIs e escada laranja).
   - `arenaLayout.js`: Dimensões `1680x760`, piso `floorY: 660`, plataformas one-way, spawn points e `mentorSpawn`.
   - `upgrades.js`: Catálogo de 8 Upgrades de Conhecimento roguelite + `FERNANDO_QUOTE_KEYS`.
 

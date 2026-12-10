@@ -21,7 +21,7 @@ test('CombatSystem applies melee hitbox damage, charges Fury, and awards SLA sco
   world.addSystem(combatSystem);
 
   const heroId = spawnHero(world, 'cledenir', 500, 660);
-  const enemyId = spawnEnemy(world, 'botnet_ddos', 555, 660, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 555, 660, 1);
 
   const hCombat = world.getComponent(heroId, 'combat');
   const hPc = world.getComponent(heroId, 'playerControl');

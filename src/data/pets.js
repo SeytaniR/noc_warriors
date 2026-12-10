@@ -30,6 +30,12 @@ export const PETS = {
     deliverDuration: 1.1,
     drawWidth: 96,
     drawHeight: 96,
+    attackDamage: 6,
+    attackCooldown: 2.1,
+    attackRange: 84,
+    assistRange: 360,
+    attackAnimDuration: 0.26,
+    attackCalloutKey: 'callouts.petBonkGilbert',
     accentColor: '#22c55e',
     drinkColor: '#4ade80'
   },
@@ -51,6 +57,12 @@ export const PETS = {
     deliverDuration: 1.1,
     drawWidth: 96,
     drawHeight: 96,
+    attackDamage: 7,
+    attackCooldown: 2.2,
+    attackRange: 86,
+    assistRange: 360,
+    attackAnimDuration: 0.26,
+    attackCalloutKey: 'callouts.petBonkJoao',
     accentColor: '#38bdf8',
     drinkColor: '#22c55e'
   }

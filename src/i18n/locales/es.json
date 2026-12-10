@@ -286,7 +286,10 @@
     "petLeaveGilbert": "¡BUSCANDO ENERGÉTICO!",
     "petDeliverGilbert": "¡+35% DAÑO ENERGÉTICO!",
     "petLeaveJoao": "¡POR EL ENERGÉTICO!",
-    "petDeliverJoao": "¡CURA DEL SLA! (+{amount} HP)"
+    "petDeliverJoao": "¡CURA DEL SLA! (+{amount} HP)",
+    "petBonkGilbert": "¡PICOTAZO!",
+    "petBonkJoao": "¡POR EL SLA!",
+    "ladderBash": "¡ESCALERAZO!"
   },
   "pets": {
     "gilbert": {
@@ -303,7 +306,6 @@
     }
   },
   "enemies": {
-    "botnet_ddos": "Botnet DDoS",
-    "switch_loop": "Bucle de Switch"
+    "field_tech": "Técnico de Campo"
   }
 }

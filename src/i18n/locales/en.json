@@ -286,7 +286,10 @@
     "petLeaveGilbert": "MINING ENERGY DRINK!",
     "petDeliverGilbert": "+35% ENERGY DMG!",
     "petLeaveJoao": "FOR THE SLA DRINK!",
-    "petDeliverJoao": "SACRED REFILL! (+{amount} HP)"
+    "petDeliverJoao": "SACRED REFILL! (+{amount} HP)",
+    "petBonkGilbert": "BONK!",
+    "petBonkJoao": "FOR THE SLA!",
+    "ladderBash": "LADDER SMASH!"
   },
   "pets": {
     "gilbert": {
@@ -303,7 +306,6 @@
     }
   },
   "enemies": {
-    "botnet_ddos": "Botnet DDoS",
-    "switch_loop": "Switch Loop"
+    "field_tech": "Field Technician"
   }
 }

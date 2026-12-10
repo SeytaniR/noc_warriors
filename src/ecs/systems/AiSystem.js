@@ -1,6 +1,7 @@
 /**
  * @file AiSystem.js
- * @description Enemy state machine driving Botnet DDoS Gremlins and Switch Loop Brutes.
+ * @description Enemy state machine driving ISP Field Technicians (`field_tech`)
+ * armed with full EPI gear and bright orange fiberglass ladders.
  * Handles chase, attack telegraphing (for fair dodge/parry readability),
  * attack hitboxes, stun/slow debuffs from Hold Music, and grapple pull reeling.
  */
@@ -124,30 +125,28 @@ export class AiSystem {
     ai.stateTimer = ai.attackDuration;
     combat.attackHitIds = [];
 
-    const isHeavyBrute = ai.archetype === 'switch_loop';
-    if (!isHeavyBrute) {
-      // Botnet Gremlin lunges forward quickly
-      ph.vx = tr.facing * 320;
-    } else {
+    // Field Technician lunges forward swinging his orange fiberglass ladder
+    ph.vx = tr.facing * 230;
+    if (Math.random() < 0.45) {
       spawnComicPopup(
         world,
         tr.x,
-        tr.y - 120,
-        this.i18n.t('callouts.loopSmash'),
-        '#ff6b4a',
+        tr.y - 124,
+        this.i18n.t('callouts.ladderBash'),
+        '#f97316',
         20
       );
     }
 
     combat.activeHitbox = {
-      offsetX: tr.facing * (isHeavyBrute ? 46 : 42),
-      offsetY: -48,
-      width: isHeavyBrute ? 128 : 82,
-      height: isHeavyBrute ? 96 : 74,
+      offsetX: tr.facing * 52,
+      offsetY: -54,
+      width: 120,
+      height: 86,
       damage: combat.baseDamage,
-      knockbackX: tr.facing * (isHeavyBrute ? 320 : 210),
-      knockbackY: isHeavyBrute ? -220 : -140,
-      heavy: isHeavyBrute
+      knockbackX: tr.facing * 280,
+      knockbackY: -190,
+      heavy: true
     };
   }
 }

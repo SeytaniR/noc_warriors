@@ -61,6 +61,13 @@ export class PetSystem {
         continue;
       }
 
+      if (pet.attackCooldownTimer > 0) {
+        pet.attackCooldownTimer = Math.max(0, pet.attackCooldownTimer - dt);
+      }
+      if (pet.attackAnimTimer > 0) {
+        pet.attackAnimTimer = Math.max(0, pet.attackAnimTimer - dt);
+      }
+
       if (pet.state === 'leaving') {
         this._updateLeaving(world, pet, tr, sprite, cfg, dt);
       } else if (pet.state === 'away') {
@@ -70,7 +77,7 @@ export class PetSystem {
       } else if (pet.state === 'delivering') {
         this._updateDelivering(pet, tr, sprite, cfg, heroTr, dt);
       } else if (pet.state === 'following') {
-        this._updateFollowing(pet, tr, sprite, cfg, heroTr, dt);
+        this._updateFollowing(world, pet, tr, sprite, cfg, heroTr, heroId, dt);
       }
     }
   }
@@ -153,24 +160,70 @@ export class PetSystem {
     }
   }
 
-  /** Trail behind the hero until it is time to run out for another energy drink. */
-  _updateFollowing(pet, tr, sprite, cfg, heroTr, dt) {
-    const desiredX = Math.max(
-      60,
-      Math.min(this.arena.width - 60, heroTr.x - heroTr.facing * 72)
-    );
-    const dx = desiredX - tr.x;
+  /**
+   * Trail behind the hero and occasionally bonk nearby floor enemies for light
+   * helper damage until it is time to run out for another energy drink.
+   */
+  _updateFollowing(world, pet, tr, sprite, cfg, heroTr, heroId, dt) {
     tr.y = this.arena.floorY;
     sprite.opacity = 1;
 
-    if (Math.abs(dx) > 18) {
-      const dir = dx > 0 ? 1 : -1;
+    const target = this._findAssistTarget(world, heroTr, tr, cfg);
+    if (target) {
+      const dxEnemy = target.x - tr.x;
+      const absDx = Math.abs(dxEnemy);
+      const dir = dxEnemy >= 0 ? 1 : -1;
       tr.facing = dir;
-      tr.x += dir * (cfg.runSpeed * 0.85) * dt;
-      sprite.frame = 1;
-      pet.animTimer += dt;
+
+      if (absDx > cfg.attackRange) {
+        tr.x += dir * (cfg.runSpeed * 0.82) * dt;
+        sprite.frame = 1;
+        pet.animTimer += dt;
+      } else if (pet.attackCooldownTimer <= 0) {
+        pet.attackCooldownTimer = cfg.attackCooldown;
+        pet.attackAnimTimer = cfg.attackAnimDuration;
+        sprite.frame = 0;
+
+        this.eventBus?.emit('combat:applyDirectHit', {
+          attackerId: heroId,
+          targetId: target.id,
+          damage: cfg.attackDamage,
+          knockbackX: dir * 95,
+          knockbackY: -65,
+          heavy: false
+        });
+        spawnSparks(world, target.x, target.y - 46, cfg.accentColor, 4);
+        spawnComicPopup(
+          world,
+          tr.x,
+          tr.y - 98,
+          this.i18n.t(cfg.attackCalloutKey),
+          cfg.accentColor,
+          16
+        );
+      } else {
+        sprite.frame = 0;
+      }
     } else {
-      tr.facing = heroTr.facing;
+      const desiredX = Math.max(
+        60,
+        Math.min(this.arena.width - 60, heroTr.x - heroTr.facing * 72)
+      );
+      const dx = desiredX - tr.x;
+
+      if (Math.abs(dx) > 18) {
+        const dir = dx > 0 ? 1 : -1;
+        tr.facing = dir;
+        tr.x += dir * (cfg.runSpeed * 0.85) * dt;
+        sprite.frame = 1;
+        pet.animTimer += dt;
+      } else {
+        tr.facing = heroTr.facing;
+        sprite.frame = 0;
+      }
+    }
+
+    if (pet.attackAnimTimer > 0) {
       sprite.frame = 0;
     }
 
@@ -181,6 +234,28 @@ export class PetSystem {
       pet.exitDir = tr.x < this.arena.width * 0.5 ? -1 : 1;
       sprite.frame = 1;
     }
+  }
+
+  /**
+   * Locate the closest living floor-level enemy within the hero's assist radius.
+   */
+  _findAssistTarget(world, heroTr, petTr, cfg) {
+    let best = null;
+    let bestDist = Infinity;
+    for (const eid of world.query('ai', 'transform', 'health')) {
+      const eh = world.getComponent(eid, 'health');
+      if (eh.dead) continue;
+      const eTr = world.getComponent(eid, 'transform');
+      if (Math.abs(eTr.y - this.arena.floorY) > 110) continue;
+      if (Math.abs(eTr.x - heroTr.x) > cfg.assistRange) continue;
+
+      const d = Math.abs(eTr.x - petTr.x);
+      if (d < bestDist) {
+        bestDist = d;
+        best = { id: eid, x: eTr.x, y: eTr.y };
+      }
+    }
+    return best;
   }
 
   /** Apply João's HP recovery or Gilbert's temporary damage boost on delivery. */

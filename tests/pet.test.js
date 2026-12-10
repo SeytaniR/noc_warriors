@@ -116,7 +116,7 @@ test('Gilbert pet energy drink grants temporary damage boost in CombatSystem and
   assert.equal(heroCombat.petDamageBuffMult, PETS.gilbert.damageMult);
 
   // Deal a direct 20-damage hit while buff is active -> should scale to 27 (round(20 * 1.35))
-  const enemyId = spawnEnemy(world, 'switch_loop', 900, NOC_ARENA.floorY, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 900, NOC_ARENA.floorY, 1);
   const enemyHealth = world.getComponent(enemyId, 'health');
   const hpBeforeBuffHit = enemyHealth.current;
 
@@ -187,4 +187,46 @@ test('Clearing a wave does not automatically self-heal the hero', () => {
 
   npcSystem.destroy();
   waveSystem.destroy();
+});
+
+test('Intern pet assists hero with slow low-damage bonks while still leaving on errand schedule', () => {
+  const bus = new EventBus();
+  const i18n = new I18nManager(bus, 'pt-BR');
+  const world = new World(bus, { arena: NOC_ARENA });
+  const petSystem = new PetSystem(NOC_ARENA, i18n, bus);
+  const combatSystem = new CombatSystem(bus, i18n, null);
+  world.addSystem(petSystem).addSystem(combatSystem);
+
+  const heroId = spawnHero(world, 'cledenir', 500, NOC_ARENA.floorY);
+  const enemyId = spawnEnemy(world, 'field_tech', 640, NOC_ARENA.floorY, 1);
+  const enemyHealth = world.getComponent(enemyId, 'health');
+  const startHp = enemyHealth.current;
+
+  const petId = spawnPet(world, 'gilbert', heroId, 520, NOC_ARENA.floorY);
+  const pet = world.getComponent(petId, 'pet');
+  pet.state = 'following';
+  pet.timer = 1.6;
+
+  // Step until Gilbert trots to the Field Technician and delivers one low-damage bonk
+  for (let i = 0; i < 45; i++) world.update(1 / 60);
+
+  assert.equal(
+    startHp - enemyHealth.current,
+    PETS.gilbert.attackDamage,
+    'Gilbert should deal low helper damage to nearby enemy'
+  );
+
+  // Immediately stepping another 0.4s must NOT trigger a second bonk due to slow attackCooldown (2.1s)
+  for (let i = 0; i < 24; i++) world.update(1 / 60);
+  assert.equal(
+    startHp - enemyHealth.current,
+    PETS.gilbert.attackDamage,
+    'Slow attack cooldown must prevent rapid pet spam hits'
+  );
+
+  // Finish the remaining following timer -> pet must still break off to fetch energy drinks
+  for (let i = 0; i < 40; i++) world.update(1 / 60);
+  assert.equal(pet.state, 'leaving', 'Pet must still transition to leaving on errand schedule');
+
+  combatSystem.destroy();
 });

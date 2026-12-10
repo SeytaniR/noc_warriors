@@ -846,13 +846,24 @@ export class RenderSystem {
         hopY = -Math.abs(Math.sin(this.elapsed * 12)) * 10;
       }
 
+      let lungeX = 0;
+      let swingTilt = 0;
+      if (pet.attackAnimTimer > 0) {
+        const phase = Math.sin(
+          (pet.attackAnimTimer / Math.max(0.01, cfg.attackAnimDuration)) * Math.PI
+        );
+        lungeX = phase * 14 * tr.facing;
+        swingTilt = phase * 0.18 * tr.facing;
+      }
+
       const sx = (sprite.frame % 2) * CELL_SIZE;
       const sy = Math.floor(sprite.frame / 2) * CELL_SIZE;
       const dx = -sprite.drawWidth * 0.5;
       const dy = -sprite.drawHeight;
 
       ctx.save();
-      ctx.translate(tr.x, tr.y + hopY);
+      ctx.translate(tr.x + lungeX, tr.y + hopY);
+      ctx.rotate(swingTilt);
       ctx.scale(tr.facing * tr.scaleX, tr.scaleY);
       ctx.globalAlpha = sprite.opacity;
       if (pet.state === 'returning' || pet.state === 'delivering') {

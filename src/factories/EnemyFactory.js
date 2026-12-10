@@ -15,14 +15,14 @@ import { createAi } from '../ecs/components/AiComponent.js';
 /**
  * Spawn an enemy entity into the given ECS World with optional wave scaling.
  * @param {import('../ecs/World.js').World} world - Active ECS World.
- * @param {string} archetype - Enemy key ('botnet_ddos' | 'switch_loop').
+ * @param {string} archetype - Enemy key (`'field_tech'`).
  * @param {number} x - Spawn X coordinate.
  * @param {number} y - Spawn Y coordinate.
  * @param {number} [wave=1] - Current wave number for gentle HP scaling.
  * @returns {number} Newly created enemy entity ID.
  */
 export function spawnEnemy(world, archetype, x, y, wave = 1) {
-  const cfg = ENEMIES[archetype] ?? ENEMIES.botnet_ddos;
+  const cfg = ENEMIES[archetype] ?? ENEMIES.field_tech;
   // Scale HP gently (+12% per wave after Wave 1) so late waves feel heroic yet fair
   const hpScale = 1 + Math.max(0, wave - 1) * 0.12;
   const maxHp = Math.round(cfg.maxHp * hpScale);

@@ -61,12 +61,9 @@
 ---
 
 ## 3. Inimigos Atuais (Onda de Incidentes NOC)
-1. **Botnet DDoS (`botnet_ddos`):**
-   - Criatura ágil de pacotes corrompidos com garras RJ45.
-   - Comportamento: persegue rapidamente e dá investidas curtas após rápido telegrafo.
-2. **Loop de Switch (`switch_loop`):**
-   - Golem pesado feito de switches empilhados e patch cords em curto com LEDs de alarme LOS.
-   - Comportamento: lento, alta vida, ataque telegrafado com esmagamento de cabos em área.
+1. **Técnico de Campo (`field_tech`):**
+   - Técnico de provedor equipado com EPIs completos (capacete amarelo, óculos de proteção, colete refletivo laranja/amarelo, cinto/talabarte de segurança e botas) carregando uma **escada de fibra laranja** como arma pesada.
+   - Comportamento: avança pela arena e pelos racks, telegrafa o golpe e desfere escadadas com empurrão em área.
 
 ---
 
@@ -76,9 +73,9 @@
 - **Mecânica em Arena:** Ao fim de cada wave concluída, Mestre Fernando surge no mapa em animação **idle** com seu manto de arquimago e grimório flutuante. O jogador se aproxima e interage (`F` / `Enter` no teclado ou botão contextual touch/HUD) para abrir um balão de HQ com o retrato dele, uma de suas frases clássicas do NOC e **3 cartas aleatórias de Upgrades de Conhecimento** (*Overclock de Backbone*, *Link Redundante BGP*, *Rota de Baixa Latência*, *Fibra Turbo 100G*, *Certificação Sênior*, *Café Extra no Plantão*, *Escudo Failover Automático* e *Cuca do Fernando*). Após a escolha, ele desaparece em fumaça dourada (*"Ziiiiiiip!"*) e inicia o próximo chamado.
 
 ### Estagiários-Pet (Selecionáveis na Tela Inicial)
-O jogador escolhe **1 Herói + 1 Estagiário-Pet** antes de iniciar a partida (a cura automática ao fechar wave foi removida, tornando os pets e upgrades essenciais para sobrevivência e burst):
-1. **Gilbert — O Estagiário Blocado (`gilbert`):** Paródia chibi do **Steve do Minecraft** com rosto cúbico, picareta de diamante e crachá do NOC. Sai correndo do mapa e volta trazendo um energético que concede **+35% de Dano por 8s**.
-2. **João — Mini Marine do NOC (`joao`):** Paródia chibi de **Space Marine de Warhammer 40K** com ombreiras gigantes, Selo de Pureza e mini chainsword. Sai correndo do mapa e volta trazendo um energético que **recupera +32 de Sinal (HP)**.
+O jogador escolhe **1 Herói + 1 Estagiário-Pet** antes de iniciar a partida (a cura automática ao fechar wave foi removida, tornando os pets e upgrades essenciais para sobrevivência e burst). Enquanto acompanham o herói na arena, os estagiários dão golpes lentos de dano baixo para ajudar no combate e saem periodicamente do mapa para buscar energéticos:
+1. **Gilbert — O Estagiário Blocado (`gilbert`):** Paródia chibi do **Steve do Minecraft** com rosto cúbico, picareta de diamante e crachá do NOC. Ajuda com picaretadas lentas (`6` de dano), sai correndo do mapa e volta trazendo um energético que concede **+35% de Dano por 8s**.
+2. **João — Mini Marine do NOC (`joao`):** Paródia chibi de **Space Marine de Warhammer 40K** com ombreiras gigantes, Selo de Pureza e mini chainsword. Ajuda com golpes lentos de chainsword (`7` de dano), sai correndo do mapa e volta trazendo um energético que **recupera +32 de Sinal (HP)**.
 
 ---
 

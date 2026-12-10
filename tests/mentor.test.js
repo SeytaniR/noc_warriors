@@ -158,7 +158,7 @@ test('All 8 Fernando Knowledge Upgrades mutate hero stats accurately and Auto-Fa
   assert.equal(upg.shieldCharges, 1, 'Auto-Failover grants +1 shield charge');
 
   // Spawn an enemy attacker and verify Auto-Failover absorbs the hit completely
-  const enemyId = spawnEnemy(world, 'botnet_ddos', 440, NOC_ARENA.floorY, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 440, NOC_ARENA.floorY, 1);
   const hpBeforeHit = h.current;
   bus.emit('combat:applyDirectHit', {
     attackerId: enemyId,

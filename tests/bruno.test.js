@@ -45,7 +45,7 @@ function createBrunoWorld() {
 test('Bruno Full-Loot passive heals HP and grants bonus SLA score on defeat', () => {
   const { bus, world, combatSystem } = createBrunoWorld();
   const heroId = spawnHero(world, 'bruno', 400, 660);
-  const enemyId = spawnEnemy(world, 'botnet_ddos', 460, 660, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 460, 660, 1);
 
   const hHealth = world.getComponent(heroId, 'health');
   const hPc = world.getComponent(heroId, 'playerControl');
@@ -69,7 +69,7 @@ test('Bruno Full-Loot passive heals HP and grants bonus SLA score on defeat', ()
 test('Bruno Cursed Skull explodes, applies Curse DoT, and DoT ticks damage', () => {
   const { i18n, world, combatSystem } = createBrunoWorld();
   const heroId = spawnHero(world, 'bruno', 400, 660);
-  const enemyId = spawnEnemy(world, 'switch_loop', 520, 660, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 520, 660, 1);
 
   const eHealth = world.getComponent(enemyId, 'health');
   const eCombat = world.getComponent(enemyId, 'combat');
@@ -97,7 +97,7 @@ test('Bruno Cursed Skull explodes, applies Curse DoT, and DoT ticks damage', () 
 test('Bruno Build Versatil heals HP and Gank steals Fury while dashing through enemies', () => {
   const { i18n, world, combatSystem } = createBrunoWorld();
   const heroId = spawnHero(world, 'bruno', 400, 660);
-  const enemyId = spawnEnemy(world, 'switch_loop', 510, 660, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 510, 660, 1);
 
   const hHealth = world.getComponent(heroId, 'health');
   const hCombat = world.getComponent(heroId, 'combat');
@@ -138,7 +138,7 @@ test('Bruno Build Versatil heals HP and Gank steals Fury while dashing through e
 test('Bruno Ultimate A (Atropelo do Boi T8) spawns ox_t8 and tramples enemies across arena', () => {
   const { i18n, world, combatSystem } = createBrunoWorld();
   const heroId = spawnHero(world, 'bruno', 300, 660);
-  const enemyId = spawnEnemy(world, 'switch_loop', 520, 660, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 520, 660, 1);
 
   const hCombat = world.getComponent(heroId, 'combat');
   const eHealth = world.getComponent(enemyId, 'health');

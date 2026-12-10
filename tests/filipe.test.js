@@ -48,7 +48,7 @@ function createFilipeWorld() {
 test('Filipe Bot-arangue launches 3 spread batarangs that damage enemies', () => {
   const { i18n, world, combatSystem } = createFilipeWorld();
   const heroId = spawnHero(world, 'filipe', 400, 660);
-  const enemyId = spawnEnemy(world, 'botnet_ddos', 520, 660, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 520, 660, 1);
   const eHealth = world.getComponent(enemyId, 'health');
   const startHp = eHealth.current;
 
@@ -72,7 +72,7 @@ test('Filipe Bot-arangue launches 3 spread batarangs that damage enemies', () =>
 test('Filipe AI Subagent orbits hero and auto-fires aimed lasers at enemies', () => {
   const { i18n, world, combatSystem } = createFilipeWorld();
   const heroId = spawnHero(world, 'filipe', 400, 660);
-  const enemyId = spawnEnemy(world, 'switch_loop', 580, 660, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 580, 660, 1);
   const eHealth = world.getComponent(enemyId, 'health');
   const startHp = eHealth.current;
 
@@ -96,7 +96,7 @@ test('Filipe AI Subagent orbits hero and auto-fires aimed lasers at enemies', ()
 test('Filipe Smoke Bomb (git revert) stuns nearby enemies, grants invuln, and blinks behind target', () => {
   const { i18n, world, combatSystem } = createFilipeWorld();
   const heroId = spawnHero(world, 'filipe', 400, 660);
-  const enemyId = spawnEnemy(world, 'botnet_ddos', 500, 660, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 500, 660, 1);
 
   const hTr = world.getComponent(heroId, 'transform');
   const hPh = world.getComponent(heroId, 'physics');
@@ -128,7 +128,7 @@ test('Filipe Smoke Bomb (git revert) stuns nearby enemies, grants invuln, and bl
 test('Filipe Bat-Signal /swarm Ultimate deploys 3 AI swarm drones and blasts enemies', () => {
   const { i18n, world, combatSystem } = createFilipeWorld();
   const heroId = spawnHero(world, 'filipe', 500, 660);
-  const enemyId = spawnEnemy(world, 'botnet_ddos', 650, 660, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 650, 660, 1);
 
   const hCombat = world.getComponent(heroId, 'combat');
   const eHealth = world.getComponent(enemyId, 'health');

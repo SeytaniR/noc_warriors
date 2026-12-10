@@ -28,6 +28,8 @@ export function createPet({
     exitDir,
     timer,
     animTimer: 0,
+    attackCooldownTimer: 0,
+    attackAnimTimer: 0,
     announcedLeave: false,
     deliveredCount: 0
   };

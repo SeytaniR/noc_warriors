@@ -46,7 +46,7 @@ function createPauloWorld() {
 test('Paulo Atenuacao -30 dBm passive applies ashMarkTimer and slowTimer on hit', () => {
   const { bus, world, combatSystem } = createPauloWorld();
   const heroId = spawnHero(world, 'paulo', 400, 660);
-  const enemyId = spawnEnemy(world, 'switch_loop', 460, 660, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 460, 660, 1);
 
   const eCombat = world.getComponent(enemyId, 'combat');
 
@@ -68,8 +68,8 @@ test('Paulo Atenuacao -30 dBm passive applies ashMarkTimer and slowTimer on hit'
 test('Paulo Skill 1 (Futon: Corte GPON) launches 2 piercing wind blades that hit lined enemies', () => {
   const { i18n, world, combatSystem } = createPauloWorld();
   const heroId = spawnHero(world, 'paulo', 300, 660);
-  const e1 = spawnEnemy(world, 'switch_loop', 480, 660, 1);
-  const e2 = spawnEnemy(world, 'switch_loop', 580, 660, 1);
+  const e1 = spawnEnemy(world, 'field_tech', 480, 660, 1);
+  const e2 = spawnEnemy(world, 'field_tech', 580, 660, 1);
 
   const h1 = world.getComponent(e1, 'health');
   const h2 = world.getComponent(e2, 'health');
@@ -95,7 +95,7 @@ test('Paulo Skill 1 (Futon: Corte GPON) launches 2 piercing wind blades that hit
 test('Paulo Skill 2 (Katon: Fumaca na OLT) marks/slows inside cloud and ignites for 1.5x damage', () => {
   const { i18n, world, combatSystem } = createPauloWorld();
   const heroId = spawnHero(world, 'paulo', 400, 660);
-  const enemyId = spawnEnemy(world, 'switch_loop', 540, 660, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 540, 660, 1);
 
   const eHealth = world.getComponent(enemyId, 'health');
   const eCombat = world.getComponent(enemyId, 'combat');
@@ -122,7 +122,7 @@ test('Paulo Skill 2 (Katon: Fumaca na OLT) marks/slows inside cloud and ignites 
 test('Paulo Skill 3 (Pausa pro Cigarro) builds Fury, buffs reach, and Ultimate B summons Guardiao da OLT', () => {
   const { i18n, world, combatSystem } = createPauloWorld();
   const heroId = spawnHero(world, 'paulo', 400, 660);
-  const enemyId = spawnEnemy(world, 'switch_loop', 500, 660, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 500, 660, 1);
 
   const hHealth = world.getComponent(heroId, 'health');
   const hCombat = world.getComponent(heroId, 'combat');

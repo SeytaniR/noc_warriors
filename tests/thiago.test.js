@@ -75,7 +75,7 @@ test('Thiago fires Fiber Laser Beam when HP >= 80% and skips beam below 80%', ()
 test('Thiago Boomerang pierces enemies and reverses after maxDist', () => {
   const { i18n, world, combatSystem } = createTestWorld();
   const heroId = spawnHero(world, 'thiago', 400, 660);
-  const enemyId = spawnEnemy(world, 'botnet_ddos', 520, 660, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 520, 660, 1);
   const eHealth = world.getComponent(enemyId, 'health');
   const startHp = eHealth.current;
 
@@ -100,7 +100,7 @@ test('Thiago Boomerang pierces enemies and reverses after maxDist', () => {
 test('Thiago SLA Shield Perfect Parry blocks incoming damage and counter-stuns attacker', () => {
   const { bus, i18n, world, combatSystem } = createTestWorld();
   const heroId = spawnHero(world, 'thiago', 500, 660);
-  const enemyId = spawnEnemy(world, 'switch_loop', 560, 660, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 560, 660, 1);
 
   const hHealth = world.getComponent(heroId, 'health');
   const hCombat = world.getComponent(heroId, 'combat');
@@ -141,7 +141,7 @@ test('Thiago SLA Shield Perfect Parry blocks incoming damage and counter-stuns a
 test('Thiago Ocarina Ultimate heals Thiago and damages nearby enemies', () => {
   const { i18n, world, combatSystem } = createTestWorld();
   const heroId = spawnHero(world, 'thiago', 500, 660);
-  const enemyId = spawnEnemy(world, 'botnet_ddos', 620, 660, 1);
+  const enemyId = spawnEnemy(world, 'field_tech', 620, 660, 1);
 
   const hHealth = world.getComponent(heroId, 'health');
   const hCombat = world.getComponent(heroId, 'combat');

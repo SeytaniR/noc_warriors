@@ -1,9 +1,9 @@
 /**
  * @file WaveSpawnerSystem.js
  * @description Manages escalating NOC incident waves (chamados críticos).
- * Spawns Botnet DDoS Gremlins and Switch Loop Brutes on floor and rack spawn points,
- * summons Mestre Fernando between cleared waves so players can collect Knowledge
- * Upgrades before advancing, and emits wave lifecycle events.
+ * Spawns Field Technicians (`field_tech`) equipped with EPIs & orange ladders on
+ * floor and rack spawn points, summons Mestre Fernando between cleared waves,
+ * and emits wave lifecycle events.
  */
 
 import { spawnEnemy } from '../../factories/EnemyFactory.js';
@@ -143,15 +143,12 @@ export class WaveSpawnerSystem {
    */
   _startNextWave(world, pHealth, pTr) {
     this.wave += 1;
-    const ddosCount = 2 + this.wave;
-    const switchCount = this.wave >= 2 ? Math.floor(this.wave / 2) : 0;
+    const techCount = 2 + this.wave;
 
     const queue = [];
-    for (let i = 0; i < ddosCount; i++) queue.push('botnet_ddos');
-    for (let j = 0; j < switchCount; j++) queue.push('switch_loop');
+    for (let i = 0; i < techCount; i++) queue.push('field_tech');
 
-    // Interleave brutes among swarmers
-    this.spawnQueue = queue.sort(() => Math.random() - 0.5);
+    this.spawnQueue = queue;
     this.spawnCooldown = 0.2;
     this.betweenWaveTimer = 1.8;
 
