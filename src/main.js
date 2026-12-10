@@ -37,6 +37,7 @@ const ASSET_MANIFEST = {
   joao_sheet: './assets/joao_sheet.png',
   joao_portrait: './assets/joao_portrait.png',
   field_tech_sheet: './assets/field_tech_sheet.png',
+  sales_rep_sheet: './assets/sales_rep_sheet.png',
   vfx_sheet: './assets/vfx_sheet.png',
   noc_arena_bg: './assets/noc_arena_bg.png'
 };

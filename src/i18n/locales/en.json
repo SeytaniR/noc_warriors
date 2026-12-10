@@ -289,7 +289,8 @@
     "petDeliverJoao": "SACRED REFILL! (+{amount} HP)",
     "petBonkGilbert": "BONK!",
     "petBonkJoao": "FOR THE SLA!",
-    "ladderBash": "LADDER SMASH!"
+    "ladderBash": "LADDER SMASH!",
+    "osThrow": "SIGN THIS O.S!"
   },
   "pets": {
     "gilbert": {
@@ -306,6 +307,7 @@
     }
   },
   "enemies": {
-    "field_tech": "Field Technician"
+    "field_tech": "Field Technician",
+    "sales_rep": "Internet Sales Rep"
   }
 }

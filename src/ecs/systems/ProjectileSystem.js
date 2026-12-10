@@ -27,6 +27,7 @@ export class ProjectileSystem {
   update(world, dt) {
     const projectiles = world.query('projectile', 'transform', 'physics');
     const targets = world.query('ai', 'transform', 'collider', 'health');
+    const players = world.query('playerControl', 'transform', 'collider', 'health');
 
     for (const pid of projectiles) {
       const proj = world.getComponent(pid, 'projectile');
@@ -49,6 +50,39 @@ export class ProjectileSystem {
           ph.vy = -ph.vy * 0.48;
           ph.vx *= 0.72;
         }
+      }
+
+      // Enemy projectiles (e.g. Sales Rep's O.S sheets) hit living players only
+      if (proj.team === 'enemy') {
+        for (const playerId of players) {
+          const phHealth = world.getComponent(playerId, 'health');
+          if (phHealth.dead) continue;
+          if (proj.hitIds.includes(playerId)) continue;
+
+          const pt = world.getComponent(playerId, 'transform');
+          const pcol = world.getComponent(playerId, 'collider');
+          const dist = Math.hypot(pt.x - tr.x, pt.y - pcol.height * 0.5 - tr.y);
+
+          if (dist <= proj.radius + pcol.width * 0.45) {
+            proj.hitIds.push(playerId);
+            world.eventBus.emit('combat:applyDirectHit', {
+              attackerId: proj.ownerId,
+              targetId: playerId,
+              damage: proj.damage,
+              knockbackX: Math.sign(ph.vx || tr.facing) * 190,
+              knockbackY: -120,
+              heavy: false
+            });
+            spawnSparks(world, pt.x, pt.y - 54, '#fef08a', 8);
+            proj.life = 0;
+            break;
+          }
+        }
+
+        if (proj.life <= 0) {
+          world.destroyEntity(pid);
+        }
+        continue;
       }
 
       // Check hits against opposing living enemies

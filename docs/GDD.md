@@ -64,6 +64,9 @@
 1. **Técnico de Campo (`field_tech`):**
    - Técnico de provedor equipado com EPIs completos (capacete amarelo, óculos de proteção, colete refletivo laranja/amarelo, cinto/talabarte de segurança e botas) carregando uma **escada de fibra laranja** como arma pesada.
    - Comportamento: avança pela arena e pelos racks, telegrafa o golpe e desfere escadadas com empurrão em área.
+2. **Vendedor de Internet (`sales_rep`):**
+   - Vendedor porta-a-porta de fibra com camisa polo azul/laranja, crachá e prancheta lotada de **folhas de Ordem de Serviço (O.S)**.
+   - Comportamento: inimigo **ranged de curto alcance (`270px`)** que se aproxima até o alcance médio-curto, telegrafa o arremesso e joga folhas giratórias de **O.S** contra o herói.
 
 ---
 

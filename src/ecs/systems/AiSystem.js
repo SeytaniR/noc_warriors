@@ -1,12 +1,17 @@
 /**
  * @file AiSystem.js
  * @description Enemy state machine driving ISP Field Technicians (`field_tech`)
- * armed with full EPI gear and bright orange fiberglass ladders.
+ * armed with full EPI gear and orange fiberglass ladders, plus short-range
+ * Internet Sales Reps (`sales_rep`) hurling Work Order (`O.S`) sheets.
  * Handles chase, attack telegraphing (for fair dodge/parry readability),
- * attack hitboxes, stun/slow debuffs from Hold Music, and grapple pull reeling.
+ * melee/ranged attacks, stun/slow debuffs from Hold Music, and grapple pull reeling.
  */
 
+import { ENEMIES } from '../../data/enemies.js';
 import { spawnComicPopup } from '../../factories/VfxFactory.js';
+import { createPhysics } from '../components/PhysicsComponent.js';
+import { createProjectile } from '../components/ProjectileComponent.js';
+import { createTransform } from '../components/TransformComponent.js';
 
 /**
  * Updates enemy AI decisions, telegraphs, and status debuffs.
@@ -82,7 +87,8 @@ export class AiSystem {
       } else if (ai.state === 'chase') {
         tr.facing = dx >= 0 ? 1 : -1;
 
-        if (absDx <= ai.attackRange && Math.abs(dy) < 95) {
+        const dyThreshold = ai.archetype === 'sales_rep' ? 115 : 95;
+        if (absDx <= ai.attackRange && Math.abs(dy) < dyThreshold) {
           ai.state = 'telegraph';
           ai.stateTimer = ai.telegraphDuration;
           ph.vx *= 0.25;
@@ -98,7 +104,7 @@ export class AiSystem {
         ph.vx *= 0.7;
         ai.stateTimer -= dt * slowMult;
         if (ai.stateTimer <= 0) {
-          this._beginAttack(world, ai, tr, ph, combat);
+          this._beginAttack(world, eid, ai, tr, ph, combat, pTr);
         }
       } else if (ai.state === 'attack') {
         ai.stateTimer -= dt;
@@ -118,12 +124,61 @@ export class AiSystem {
   }
 
   /**
-   * Transition enemy from telegraph windup into active attack hitbox.
+   * Transition enemy from telegraph windup into active melee hitbox or ranged throw.
    */
-  _beginAttack(world, ai, tr, ph, combat) {
+  _beginAttack(world, eid, ai, tr, ph, combat, pTr) {
     ai.state = 'attack';
     ai.stateTimer = ai.attackDuration;
     combat.attackHitIds = [];
+
+    if (ai.archetype === 'sales_rep') {
+      const cfg = ENEMIES.sales_rep;
+      const aimX = pTr.x - tr.x;
+      const aimY = pTr.y - 52 - (tr.y - 58);
+      const dist = Math.max(1, Math.hypot(aimX, aimY));
+      const speed = cfg.projectileSpeed || 470;
+
+      const projId = world.createEntity();
+      world.addComponent(
+        projId,
+        'transform',
+        createTransform({ x: tr.x + tr.facing * 26, y: tr.y - 58, facing: tr.facing })
+      );
+      world.addComponent(
+        projId,
+        'physics',
+        createPhysics({
+          vx: (aimX / dist) * speed,
+          vy: (aimY / dist) * speed,
+          drag: 1,
+          gravityScale: 0
+        })
+      );
+      world.addComponent(
+        projId,
+        'projectile',
+        createProjectile({
+          kind: 'os_sheet',
+          ownerId: eid,
+          team: 'enemy',
+          damage: combat.baseDamage,
+          radius: 18,
+          life: cfg.projectileLife ?? 0.68
+        })
+      );
+      world.eventBus.emit('sfx:batarang');
+      if (Math.random() < 0.55) {
+        spawnComicPopup(
+          world,
+          tr.x,
+          tr.y - 122,
+          this.i18n.t('callouts.osThrow'),
+          '#fef08a',
+          20
+        );
+      }
+      return;
+    }
 
     // Field Technician lunges forward swinging his orange fiberglass ladder
     ph.vx = tr.facing * 230;

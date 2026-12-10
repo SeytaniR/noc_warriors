@@ -744,6 +744,26 @@ export class RenderSystem {
         ctx.beginPath();
         ctx.arc(0, 0, 5, 0, Math.PI * 2);
         ctx.fill();
+      } else if (proj.kind === 'os_sheet') {
+        // Spinning Work Order (O.S) paper sheet hurled by Vendedor de Internet
+        ctx.rotate(proj.spinAngle * 0.65);
+        ctx.fillStyle = '#fef9c3';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 2.6;
+        ctx.fillRect(-13, -16, 26, 32);
+        ctx.strokeRect(-13, -16, 26, 32);
+
+        // Orange header stripe + stylized form ink lines
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(-9, -12, 18, 5);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.6;
+        for (let line = -3; line <= 9; line += 4) {
+          ctx.beginPath();
+          ctx.moveTo(-8, line);
+          ctx.lineTo(8, line);
+          ctx.stroke();
+        }
       }
 
       ctx.restore();

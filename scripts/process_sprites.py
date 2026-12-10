@@ -45,6 +45,9 @@ RAW_SOURCES = {
     "joao_portrait_raw.jpg": ARTIFACT_DIR / "joao_portrait_preview_1796927638239.jpg",
     "joao_sheet_raw.jpg": ARTIFACT_DIR / "joao_sheet_raw_1796928048715.jpg",
     "field_tech_sheet_raw.jpg": ARTIFACT_DIR / "field_tech_sheet_raw_1796934771179.jpg",
+    "sales_rep_sheet_raw.jpg": Path(
+        r"C:\Users\Dani\.gemini\antigravity\brain\8a053952-39e2-4c28-acda-c30d708865a7\sales_rep_sheet_raw_1796936319157.jpg"
+    ),
     "vfx_sheet_raw.jpg": ARTIFACT_DIR / "vfx_sheet_raw_1796419253565.jpg",
     "noc_arena_bg_raw.jpg": ARTIFACT_DIR / "noc_arena_bg_raw_1796419251375.jpg",
 }
@@ -359,6 +362,7 @@ def main() -> None:
         ("gilbert_sheet_raw.jpg", "gilbert_sheet.png"),
         ("joao_sheet_raw.jpg", "joao_sheet.png"),
         ("field_tech_sheet_raw.jpg", "field_tech_sheet.png"),
+        ("sales_rep_sheet_raw.jpg", "sales_rep_sheet.png"),
     ):
         if (RAW_DIR / sheet_name).exists():
             pack_magenta_sheet(RAW_DIR / sheet_name, OUT_DIR / out_name)

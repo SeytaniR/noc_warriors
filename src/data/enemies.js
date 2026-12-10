@@ -20,5 +20,22 @@ export const ENEMIES = {
     scoreValue: 180,
     collider: { width: 64, height: 112 },
     sprite: { drawWidth: 148, drawHeight: 148 }
+  },
+  sales_rep: {
+    id: 'sales_rep',
+    sheetKey: 'sales_rep_sheet',
+    maxHp: 68,
+    moveSpeed: 185,
+    damage: 12,
+    attackRange: 270,
+    ranged: true,
+    projectileSpeed: 470,
+    projectileLife: 0.68,
+    telegraphDuration: 0.42,
+    attackDuration: 0.24,
+    recoverDuration: 0.95,
+    scoreValue: 160,
+    collider: { width: 54, height: 108 },
+    sprite: { drawWidth: 142, drawHeight: 142 }
   }
 };

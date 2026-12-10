@@ -7,7 +7,7 @@
 /**
  * Create a Projectile component.
  * @param {object} [opts={}] - Projectile specification.
- * @param {'fiber_beam' | 'boomerang' | 'ping_bomb'} [opts.kind='fiber_beam'] - Projectile behavior.
+ * @param {'fiber_beam' | 'boomerang' | 'ping_bomb' | 'os_sheet'} [opts.kind='fiber_beam'] - Projectile behavior.
  * @param {number} opts.ownerId - Entity ID of the hero who launched it.
  * @param {'player' | 'enemy'} [opts.team='player'] - Faction tag.
  * @param {number} [opts.damage=20] - Impact damage.

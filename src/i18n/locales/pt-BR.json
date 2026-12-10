@@ -289,7 +289,8 @@
     "petDeliverJoao": "ENERGÉTICO DO SLA! (+{amount} HP)",
     "petBonkGilbert": "PICARETADA!",
     "petBonkJoao": "PELO SLA!",
-    "ladderBash": "ESCADADA!"
+    "ladderBash": "ESCADADA!",
+    "osThrow": "ASSINA A O.S!"
   },
   "pets": {
     "gilbert": {
@@ -306,6 +307,7 @@
     }
   },
   "enemies": {
-    "field_tech": "Técnico de Campo"
+    "field_tech": "Técnico de Campo",
+    "sales_rep": "Vendedor de Internet"
   }
 }

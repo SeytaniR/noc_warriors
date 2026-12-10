@@ -87,7 +87,7 @@ python scripts/process_sprites.py
 
 ---
 
-## 5. Inventário Oficial de Assets (`assets/` — 19 PNGs)
+## 5. Inventário Oficial de Assets (`assets/` — 20 PNGs)
 
 | Arquivo | Dimensão | Tipo | Personagem / Uso |
 | --- | --- | --- | --- |
@@ -99,7 +99,8 @@ python scripts/process_sprites.py
 | `fernando_portrait.png` / `fernando_sheet.png` | `256x256` / `512x512` | NPC Mentor | Mestre Fernando — O Arquimago do NOC |
 | `gilbert_portrait.png` / `gilbert_sheet.png` | `256x256` / `512x512` | Pet Estagiário 1 | Gilbert — O Estagiário Blocado (Steve) |
 | `joao_portrait.png` / `joao_sheet.png` | `256x256` / `512x512` | Pet Estagiário 2 | João — Mini Marine do NOC (Warhammer) |
-| `field_tech_sheet.png` | `512x512` | Inimigo | Técnico de Campo (EPIs + Escada Laranja) |
+| `field_tech_sheet.png` | `512x512` | Inimigo 1 | Técnico de Campo (EPIs + Escada Laranja) |
+| `sales_rep_sheet.png` | `512x512` | Inimigo 2 | Vendedor de Internet (Prancheta + Arremesso de O.S) |
 | `vfx_sheet.png` | `512x512` | VFX | Impactos, cortes e explosões HQ |
 | `noc_arena_bg.png` | `1280x720` | Cenário | Sala de Servidores do NOC (RL NET) |
 
@@ -111,3 +112,4 @@ python scripts/process_sprites.py
 - [x] **Paulo — Retrato HQ & Sprite sheet `2x2` (`assets/paulo_*.png`)** *(concluído).*
 - [x] **Gilbert & João (Pets Estagiários) — Retratos HQ & Sprite sheets `2x2` (`assets/gilbert_*.png`, `assets/joao_*.png`)** *(concluído).*
 - [x] **Técnico de Campo (`assets/field_tech_sheet.png`)** *(concluído).*
+- [x] **Vendedor de Internet (`assets/sales_rep_sheet.png`)** *(concluído).*

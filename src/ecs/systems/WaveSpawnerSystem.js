@@ -143,10 +143,18 @@ export class WaveSpawnerSystem {
    */
   _startNextWave(world, pHealth, pTr) {
     this.wave += 1;
-    const techCount = 2 + this.wave;
+    const techCount = 1 + Math.ceil(this.wave * 0.75);
+    const salesCount = Math.max(1, Math.floor((this.wave + 1) * 0.65));
 
     const queue = [];
     for (let i = 0; i < techCount; i++) queue.push('field_tech');
+    for (let i = 0; i < salesCount; i++) queue.push('sales_rep');
+
+    // Shuffle wave mix cleanly
+    for (let i = queue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [queue[i], queue[j]] = [queue[j], queue[i]];
+    }
 
     this.spawnQueue = queue;
     this.spawnCooldown = 0.2;
