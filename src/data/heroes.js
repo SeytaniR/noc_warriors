@@ -10,6 +10,7 @@
 export const HEROES = {
   cledenir: {
     id: 'cledenir',
+    furyLabelKey: 'heroes.cledenir.furyLabel',
     sheetKey: 'cledenir_sheet',
     portraitKey: 'cledenir_portrait',
     hasCables: true,
@@ -51,6 +52,7 @@ export const HEROES = {
   },
   thiago: {
     id: 'thiago',
+    furyLabelKey: 'heroes.thiago.furyLabel',
     sheetKey: 'thiago_sheet',
     portraitKey: 'thiago_portrait',
     hasCables: false,
@@ -94,6 +96,7 @@ export const HEROES = {
   },
   filipe: {
     id: 'filipe',
+    furyLabelKey: 'heroes.filipe.furyLabel',
     sheetKey: 'filipe_sheet',
     portraitKey: 'filipe_portrait',
     hasCables: false,
@@ -136,6 +139,7 @@ export const HEROES = {
   },
   bruno: {
     id: 'bruno',
+    furyLabelKey: 'heroes.bruno.furyLabel',
     sheetKey: 'bruno_sheet',
     portraitKey: 'bruno_portrait',
     hasCables: false,
@@ -179,6 +183,7 @@ export const HEROES = {
   },
   paulo: {
     id: 'paulo',
+    furyLabelKey: 'heroes.paulo.furyLabel',
     sheetKey: 'paulo_sheet',
     portraitKey: 'paulo_portrait',
     hasCables: false,

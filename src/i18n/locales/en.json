@@ -12,6 +12,7 @@
   "heroes": {
     "cledenir": {
       "name": "CLEDENIR",
+      "furyLabel": "SIP FURY",
       "epithet": "The Ghost of PBX",
       "bio": "Armed with twin telecom lineman butt-sets tethered by coiled phone cords, he resolves every critical outage ticket with 90V AC fury!",
       "skills": {
@@ -33,6 +34,7 @@
     },
     "thiago": {
       "name": "THIAGO",
+      "furyLabel": "SLA POWER",
       "epithet": "The Hero of Link (Up)",
       "bio": "NOC Supervisor! Wielding his Master-Fiber Sword and 5-Star SLA Shield, he crushes outages with optic laser beams, Ping Bombs, and the Shift Ocarina!",
       "skills": {
@@ -53,7 +55,8 @@
       }
     },
     "filipe": {
-      "name": "FILIPE CRUZ",
+      "name": "FILIPE",
+      "furyLabel": "AI TOKENS",
       "epithet": "The Prompt Knight",
       "bio": "Obsessed with Vibe Code and NOC automation! Cloaked in cyber bat-armor, he fires 3-way Bot-arangs, deploys autonomous AI Subagents, and lights the /swarm Bat-Signal!",
       "skills": {
@@ -75,6 +78,7 @@
     },
     "bruno": {
       "name": "BRUNO",
+      "furyLabel": "T8.4 FURY",
       "epithet": "Tier 8.4 Reaper",
       "bio": "Top ticket-closer at the NOC and Albion Black Zone veteran! Wielding a Cursed Staff, he stacks DoT curses, steals Fury on ganks, and stamps out outages with a T8 Ox!",
       "skills": {
@@ -96,6 +100,7 @@
     },
     "paulo": {
       "name": "PAULO",
+      "furyLabel": "OLT CHAKRA",
       "epithet": "The OLT Jounin",
       "bio": "All-around NOC specialist and OLT/GPON veteran! Wielding chakra crimper blades, he slices routes with Wind Style, ignites ash clouds, and summons the Golden OLT Guardian!",
       "skills": {
@@ -118,7 +123,7 @@
   },
   "hud": {
     "hp": "SIGNAL",
-    "fury": "SIP FURY",
+    "fury": "SPECIAL",
     "wave": "TICKET",
     "score": "SLA",
     "combo": "COMBO",
@@ -221,7 +226,7 @@
       },
       "shift_fury": {
         "title": "Night-Shift Espresso",
-        "desc": "+35% Fury generation and +35 instant SIP Fury."
+        "desc": "+35% Special generation and +35% instant Special gauge."
       },
       "auto_failover": {
         "title": "Auto-Failover Shield",

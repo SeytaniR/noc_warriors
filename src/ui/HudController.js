@@ -25,6 +25,7 @@ export class HudController {
     this.heroName = document.querySelector('.hud-hero-name');
     this.hpFill = document.getElementById('hud-hp-fill');
     this.hpText = document.getElementById('hud-hp-text');
+    this.furyLabel = document.getElementById('hud-fury-label');
     this.furyFill = document.getElementById('hud-fury-fill');
     this.furyText = document.getElementById('hud-fury-text');
     this.waveNum = document.getElementById('hud-wave-num');
@@ -147,6 +148,9 @@ export class HudController {
     }
     if (this.heroName) {
       this.heroName.textContent = heroName;
+    }
+    if (this.furyLabel) {
+      this.furyLabel.textContent = this.i18n.t(cfg.furyLabelKey ?? 'hud.fury');
     }
 
     for (const span of document.querySelectorAll('#hud-skill-strip [data-skill-slot]')) {

@@ -12,6 +12,7 @@
   "heroes": {
     "cledenir": {
       "name": "CLEDENIR",
+      "furyLabel": "FÚRIA SIP",
       "epithet": "O Fantasma do PABX",
       "bio": "Armado com dois badiscos de telefonia amarrados por cabos espiralados, ele atende cada chamado crítico na base da pancada 90V AC!",
       "skills": {
@@ -33,6 +34,7 @@
     },
     "thiago": {
       "name": "THIAGO",
+      "furyLabel": "ENERGIA SLA",
       "epithet": "O Herói do Link (Up)",
       "bio": "Supervisor do NOC! Com sua Master-Fiber Sword e Escudo SLA de 5 estrelas, resolve incidentes com laser óptico, Bomba de Ping e Ocarina do Plantão!",
       "skills": {
@@ -53,7 +55,8 @@
       }
     },
     "filipe": {
-      "name": "FILIPE CRUZ",
+      "name": "FILIPE",
+      "furyLabel": "TOKENS IA",
       "epithet": "O Cavaleiro do Prompt",
       "bio": "Fissurado em Vibe Code e automação no NOC! Sob o manto do morcego cibernético, dispara Bot-arangues, invoca Subagentes de IA e ativa o Bat-Sinal /swarm!",
       "skills": {
@@ -75,6 +78,7 @@
     },
     "bruno": {
       "name": "BRUNO",
+      "furyLabel": "FÚRIA T8.4",
       "epithet": "O Ceifador Tier 8.4",
       "bio": "Recordista de atendimentos no NOC e veterano da Zona Preta do Albion! Com seu Cajado Amaldiçoado, aplica DoT em massa, rouba Fúria no Gank e convoca o Boi T8!",
       "skills": {
@@ -96,6 +100,7 @@
     },
     "paulo": {
       "name": "PAULO",
+      "furyLabel": "CHAKRA OLT",
       "epithet": "O Jounin da OLT",
       "bio": "Mestre polivalente de OLT e GPON no NOC! Armado com alicates-lâmina de chakra e cigarro de plantão, corta rotas com Estilo Vento, incendeia OLT em cinzas e invoca o Guardião do GPON!",
       "skills": {
@@ -118,7 +123,7 @@
   },
   "hud": {
     "hp": "SINAL",
-    "fury": "FÚRIA SIP",
+    "fury": "ESPECIAL",
     "wave": "CHAMADO",
     "score": "SLA",
     "combo": "COMBO",
@@ -221,7 +226,7 @@
       },
       "shift_fury": {
         "title": "Café Extra no Plantão",
-        "desc": "+35% de ganho de Fúria e +35 de Fúria SIP imediata."
+        "desc": "+35% de ganho de carga e +35% de barra Especial imediata."
       },
       "auto_failover": {
         "title": "Escudo Failover Automático",

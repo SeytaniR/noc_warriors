@@ -28,7 +28,7 @@
   4. **Escudo SLA / Firewall (Cooldown 4.5s):** Bloqueia golpes e, no timing certo (Perfect Parry), reflete o dano, atordoa o atacante e gera Fúria.
   5. **Ocarina do Plantão (Ultimate — 100% Fúria):** Invoca a Triforce do SLA, recupera HP, atordoa e causa dano em área com fanfarra procedural.
 
-### Herói 3: Filipe Cruz — O Cavaleiro do Prompt
+### Herói 3: Filipe — O Cavaleiro do Prompt
 - **Inspiração:** Paródia do Batman combinada com Vibe Code e Automação por IA no NOC.
 - **Visual:** Cabelo fade curto e óculos retangulares fiéis à foto (sem máscara cobrindo o rosto), armadura tática grafite/preta com linhas de circuito azul-ciano, capa escura recortada, alça dourada com 5 estrelas, emblema `{ }` em formato de morcego no peito e Batarangue cibernético ciano.
 - **Habilidades:**
