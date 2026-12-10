@@ -5,15 +5,19 @@
  */
 
 .comic-modal {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 30;
-  background: rgba(6, 8, 15, 0.8);
+  z-index: 50;
+  background: rgba(6, 8, 15, 0.82);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(10px, 2.5vmin, 24px);
+  padding:
+    calc(env(safe-area-inset-top) + clamp(6px, 1.4dvh, 18px))
+    calc(env(safe-area-inset-right) + clamp(6px, 1.6vw, 18px))
+    calc(env(safe-area-inset-bottom) + clamp(6px, 1.4dvh, 18px))
+    calc(env(safe-area-inset-left) + clamp(6px, 1.6vw, 18px));
   overflow-y: auto;
 }
 
@@ -22,9 +26,9 @@
   border: var(--ink-border);
   border-radius: clamp(10px, 1.5vmin, 16px);
   box-shadow: var(--comic-shadow);
-  padding: clamp(14px, 2.6vmin, 28px);
-  max-width: min(94vw, 760px);
-  max-height: 92%;
+  padding: clamp(12px, 2.2vmin, 24px);
+  max-width: min(95vw, 940px);
+  max-height: 100%;
   overflow-y: auto;
   color: var(--text-light);
 }
@@ -48,38 +52,86 @@
   margin: 0 0 16px;
 }
 
+/* ============================================================
+   Title / Loadout Selection Screen (Desktop, Portrait, Landscape)
+   ============================================================ */
 .title-card {
+  width: min(95vw, 940px);
   display: grid;
-  grid-template-columns: minmax(140px, 220px) 1fr;
-  gap: clamp(12px, 2.4vmin, 24px);
-  align-items: center;
+  grid-template-columns: minmax(280px, 345px) 1fr;
+  grid-template-areas:
+    'header header'
+    'showcase rosters'
+    'footer footer';
+  gap: clamp(8px, 1.4dvh, 14px) clamp(12px, 2vw, 22px);
+  align-items: stretch;
+  padding: clamp(12px, 2dvh, 22px) clamp(14px, 2.2vw, 24px);
 }
 
-.title-hero-art img {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border: var(--ink-border);
-  border-radius: var(--radius-comic);
-  box-shadow: var(--comic-shadow);
+.title-header {
+  grid-area: header;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
 }
 
 .eyebrow {
   margin: 0;
-  font-size: var(--fs-xs);
+  font-size: clamp(0.64rem, 1.2dvh, 0.8rem);
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   color: var(--accent-cyan);
 }
 
 .game-logo {
-  margin: 4px 0 8px;
+  margin: 0;
   font-family: var(--font-display);
-  font-size: var(--fs-xl);
+  font-size: clamp(1.5rem, 4.2dvh, 2.65rem);
   line-height: 1;
   color: var(--accent-yellow);
   text-shadow: 4px 4px 0 var(--ink-black);
   transform: skewX(-4deg);
+}
+
+.title-showcase {
+  grid-area: showcase;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(8px, 1.2dvh, 12px);
+  background: rgba(9, 12, 22, 0.56);
+  border: 2.5px solid var(--ink-black);
+  border-radius: 12px;
+  padding: clamp(8px, 1.4dvh, 14px);
+}
+
+.showcase-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(6px, 1dvh, 10px);
+}
+
+.showcase-hero img {
+  width: clamp(104px, 18dvh, 152px);
+  height: clamp(104px, 18dvh, 152px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: var(--ink-border);
+  border-radius: var(--radius-comic);
+  box-shadow: var(--comic-shadow-sm);
+  flex-shrink: 0;
+}
+
+.showcase-hero-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
 }
 
 .hero-tag {
@@ -87,31 +139,217 @@
   background: var(--accent-red);
   border: 2px solid var(--ink-black);
   border-radius: 6px;
-  padding: 3px 10px;
-  font-size: var(--fs-sm);
-  margin-bottom: 8px;
+  padding: 2px 9px;
+  font-size: clamp(0.72rem, 1.45dvh, 0.88rem);
+  line-height: 1.25;
 }
 
 .hero-bio {
-  margin: 0 0 12px;
-  font-size: var(--fs-sm);
+  margin: 0;
+  font-size: clamp(0.7rem, 1.35dvh, 0.84rem);
   color: var(--text-muted);
-  line-height: 1.4;
+  line-height: 1.32;
+}
+
+.showcase-pet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-deep);
+  border: 2px solid var(--ink-black);
+  border-radius: 9px;
+  padding: 7px 9px;
+  box-shadow: 2px 2px 0 var(--ink-black);
+}
+
+.showcase-pet img {
+  width: clamp(44px, 7dvh, 56px);
+  height: clamp(44px, 7dvh, 56px);
+  aspect-ratio: 1;
+  border-radius: 7px;
+  border: 2px solid var(--accent-cyan);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.showcase-pet-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+
+.pet-tag-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 7px;
+  line-height: 1.15;
+}
+
+.pet-tag-line strong {
+  font-family: var(--font-display);
+  font-size: clamp(0.78rem, 1.55dvh, 0.94rem);
+  color: var(--accent-yellow);
+  letter-spacing: 0.04em;
+}
+
+.pet-epithet {
+  font-size: clamp(0.65rem, 1.25dvh, 0.76rem);
+  font-weight: 800;
+  color: var(--accent-cyan);
+}
+
+.pet-perk-desc {
+  margin: 0;
+  font-size: clamp(0.66rem, 1.25dvh, 0.78rem);
+  color: #bbf7d0;
+  line-height: 1.25;
+}
+
+.title-rosters {
+  grid-area: rosters;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(10px, 1.6dvh, 16px);
+  min-width: 0;
+}
+
+.hero-picker,
+.pet-picker {
+  margin: 0;
+}
+
+.picker-label {
+  display: block;
+  font-size: clamp(0.66rem, 1.3dvh, 0.78rem);
+  font-weight: 800;
+  color: var(--accent-cyan);
+  margin-bottom: 5px;
+  letter-spacing: 0.06em;
+}
+
+.hero-picker-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(5px, 0.8vw, 8px);
+}
+
+.pet-picker-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 10px);
+}
+
+.hero-card,
+.pet-card {
+  display: flex;
+  align-items: center;
+  background: var(--bg-deep);
+  border: 2.5px solid var(--ink-black);
+  border-radius: 9px;
+  color: var(--text-light);
+  font-family: var(--font-display);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink-black);
+  opacity: 0.8;
+  transition: transform 0.1s ease, opacity 0.1s ease;
+  min-width: 0;
+}
+
+.hero-card {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: clamp(5px, 0.9dvh, 8px) 4px;
+  font-size: clamp(0.68rem, 1.35dvh, 0.84rem);
+  text-align: center;
+}
+
+.hero-card img {
+  width: clamp(38px, 6.8dvh, 56px);
+  height: clamp(38px, 6.8dvh, 56px);
+  border-radius: 7px;
+  border: 2px solid var(--ink-black);
+  object-fit: cover;
+}
+
+.hero-card span {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 0.03em;
+}
+
+.pet-card {
+  gap: 9px;
+  padding: clamp(5px, 0.9dvh, 8px) 10px clamp(5px, 0.9dvh, 8px) 6px;
+  font-size: clamp(0.76rem, 1.5dvh, 0.92rem);
+}
+
+.pet-card img {
+  width: clamp(36px, 6dvh, 48px);
+  height: clamp(36px, 6dvh, 48px);
+  border-radius: 7px;
+  border: 2px solid var(--ink-black);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.pet-card-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.12;
+  min-width: 0;
+}
+
+.pet-perk-tag {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: clamp(0.64rem, 1.18dvh, 0.74rem);
+  font-weight: 800;
+  color: #4ade80;
+}
+
+.hero-card.is-selected,
+.pet-card.is-selected {
+  opacity: 1;
+  background: var(--bg-panel-alt);
+  border-color: var(--accent-yellow);
+  box-shadow: 0 0 12px rgba(255, 212, 0, 0.45), 3px 3px 0 var(--ink-black);
+  transform: translateY(-1px);
+}
+
+.title-footer {
+  grid-area: footer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 1.4vw, 16px);
+  border-top: 2px solid rgba(255, 255, 255, 0.08);
+  padding-top: clamp(6px, 1.1dvh, 10px);
 }
 
 .controls-preview {
+  flex: 1 1 auto;
+  min-width: 0;
   background: rgba(9, 12, 22, 0.72);
   border: 2px solid var(--ink-black);
   border-radius: 8px;
-  padding: 8px 10px;
-  margin-bottom: 14px;
-  font-size: var(--fs-xs);
+  padding: clamp(5px, 0.9dvh, 8px) 10px;
+  margin: 0;
+  font-size: clamp(0.64rem, 1.18dvh, 0.76rem);
+  line-height: 1.3;
 }
 
 .controls-preview strong {
   color: var(--accent-yellow);
   display: block;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .controls-preview p {
@@ -122,12 +360,9 @@
 .modal-btn-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   justify-content: center;
-}
-
-.title-copy .modal-btn-row {
-  justify-content: flex-start;
+  flex-shrink: 0;
 }
 
 .modal-btn-col {
@@ -138,9 +373,9 @@
 
 .comic-btn {
   font-family: var(--font-display);
-  font-size: var(--fs-md);
+  font-size: clamp(0.84rem, 1.8dvh, 1.08rem);
   letter-spacing: 0.04em;
-  padding: clamp(8px, 1.4vmin, 12px) clamp(14px, 2.5vmin, 24px);
+  padding: clamp(7px, 1.2dvh, 11px) clamp(12px, 2vw, 22px);
   border: var(--ink-border);
   border-radius: var(--radius-comic);
   background: var(--bg-panel-alt);
@@ -148,6 +383,7 @@
   box-shadow: var(--comic-shadow-sm);
   cursor: pointer;
   transition: transform 0.08s ease;
+  white-space: nowrap;
 }
 
 .comic-btn:hover {
@@ -222,146 +458,281 @@
   color: var(--accent-yellow);
 }
 
-/* Comic Hero & Pet Pickers on Title Screen */
-.title-hero-art {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+/* Mobile Portrait Layout: Single-column compact zero-scroll card */
+html[data-layout-mode='mobile-portrait'] .title-card {
+  width: min(96vw, 460px);
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    'header'
+    'showcase'
+    'rosters'
+    'footer';
+  gap: clamp(5px, 0.9dvh, 9px);
+  padding: clamp(8px, 1.3dvh, 14px) clamp(10px, 2.5vw, 14px);
 }
 
-.title-pet-badge {
-  display: flex;
+html[data-layout-mode='mobile-portrait'] .game-logo {
+  font-size: clamp(1.35rem, 3.6dvh, 1.95rem);
+}
+
+html[data-layout-mode='mobile-portrait'] .title-showcase {
+  gap: clamp(5px, 0.8dvh, 8px);
+  padding: clamp(6px, 1dvh, 10px);
+}
+
+html[data-layout-mode='mobile-portrait'] .showcase-hero {
+  flex-direction: row;
   align-items: center;
-  gap: 8px;
-  background: var(--bg-deep);
-  border: 2.5px solid var(--ink-black);
-  border-radius: 10px;
-  padding: 6px 8px;
-  box-shadow: var(--comic-shadow-sm);
-}
-
-.title-pet-badge img {
-  width: clamp(38px, 6.5vmin, 48px);
-  height: clamp(38px, 6.5vmin, 48px);
-  aspect-ratio: 1;
-  border-radius: 7px;
-  border: 2px solid var(--accent-cyan);
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-.title-pet-copy {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
   text-align: left;
+  gap: 10px;
 }
 
-.title-pet-copy strong {
-  font-family: var(--font-display);
-  font-size: var(--fs-sm);
-  color: var(--accent-yellow);
-  letter-spacing: 0.04em;
-  line-height: 1.1;
+html[data-layout-mode='mobile-portrait'] .showcase-hero img {
+  width: clamp(60px, 10dvh, 82px);
+  height: clamp(60px, 10dvh, 82px);
 }
 
-.title-pet-copy span {
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  line-height: 1.25;
-}
-
-.hero-picker,
-.pet-picker {
-  margin: 8px 0 10px;
-}
-
-.picker-label {
-  display: block;
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  color: var(--accent-cyan);
-  margin-bottom: 6px;
-  letter-spacing: 0.05em;
-}
-
-.hero-picker-row,
-.pet-picker-row {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.hero-card,
-.pet-card {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--bg-deep);
-  border: 2.5px solid var(--ink-black);
-  border-radius: 8px;
-  padding: 5px 10px 5px 5px;
-  color: var(--text-light);
-  font-family: var(--font-display);
-  font-size: var(--fs-sm);
-  cursor: pointer;
-  box-shadow: 2px 2px 0 var(--ink-black);
-  opacity: 0.78;
-  transition: transform 0.1s ease, opacity 0.1s ease;
-}
-
-.hero-card img,
-.pet-card img {
-  width: clamp(28px, 5vmin, 38px);
-  height: clamp(28px, 5vmin, 38px);
-  border-radius: 6px;
-  border: 2px solid var(--ink-black);
-  object-fit: cover;
-}
-
-.pet-card-meta {
-  display: flex;
-  flex-direction: column;
+html[data-layout-mode='mobile-portrait'] .showcase-hero-info {
   align-items: flex-start;
-  line-height: 1.1;
+  gap: 3px;
 }
 
-.pet-perk-tag {
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 0.68rem;
-  font-weight: 800;
-  color: #4ade80;
+html[data-layout-mode='mobile-portrait'] .hero-tag {
+  font-size: clamp(0.68rem, 1.3dvh, 0.78rem);
+  padding: 2px 7px;
 }
 
-.hero-card.is-selected,
-.pet-card.is-selected {
-  opacity: 1;
-  background: var(--bg-panel-alt);
-  border-color: var(--accent-yellow);
-  box-shadow: 0 0 10px rgba(255, 212, 0, 0.45), 3px 3px 0 var(--ink-black);
-  transform: translateY(-1px);
+html[data-layout-mode='mobile-portrait'] .hero-bio {
+  font-size: clamp(0.64rem, 1.2dvh, 0.74rem);
+  line-height: 1.24;
 }
 
-@media (max-width: 600px) {
-  .hero-picker-row,
-  .pet-picker-row {
-    justify-content: center;
-  }
+html[data-layout-mode='mobile-portrait'] .showcase-pet {
+  padding: 5px 8px;
+  gap: 8px;
+}
+
+html[data-layout-mode='mobile-portrait'] .showcase-pet img {
+  width: clamp(38px, 5.8dvh, 46px);
+  height: clamp(38px, 5.8dvh, 46px);
+}
+
+html[data-layout-mode='mobile-portrait'] .title-rosters {
+  gap: clamp(6px, 0.9dvh, 9px);
+}
+
+html[data-layout-mode='mobile-portrait'] .picker-label {
+  margin-bottom: 3px;
+  font-size: 0.64rem;
+}
+
+html[data-layout-mode='mobile-portrait'] .hero-card {
+  padding: 4px 2px;
+  gap: 3px;
+  font-size: clamp(0.58rem, 2.3vw, 0.7rem);
+}
+
+html[data-layout-mode='mobile-portrait'] .hero-card img {
+  width: clamp(34px, 8.5vw, 44px);
+  height: clamp(34px, 8.5vw, 44px);
+}
+
+html[data-layout-mode='mobile-portrait'] .pet-card {
+  padding: 5px 7px 5px 5px;
+  gap: 7px;
+  font-size: 0.76rem;
+}
+
+html[data-layout-mode='mobile-portrait'] .pet-card img {
+  width: clamp(32px, 5dvh, 40px);
+  height: clamp(32px, 5dvh, 40px);
+}
+
+html[data-layout-mode='mobile-portrait'] .title-footer {
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(5px, 0.8dvh, 8px);
+  padding-top: clamp(5px, 0.8dvh, 7px);
+}
+
+html[data-layout-mode='mobile-portrait'] .controls-preview {
+  padding: 4px 8px;
+  font-size: clamp(0.6rem, 1.1dvh, 0.68rem);
+  text-align: center;
+}
+
+html[data-layout-mode='mobile-portrait'] .title-footer .modal-btn-row {
+  width: 100%;
+  flex-wrap: nowrap;
+}
+
+html[data-layout-mode='mobile-portrait'] .title-footer .comic-btn {
+  flex: 1 1 0;
+  padding: clamp(7px, 1.2dvh, 10px) 8px;
+  font-size: clamp(0.8rem, 1.7dvh, 0.95rem);
+}
+
+/* Mobile Landscape Layout: Wide ultra-compact 2-column zero-scroll card */
+html[data-layout-mode='mobile-landscape'] .title-card {
+  width: min(98vw, 920px);
+  grid-template-columns: minmax(230px, 41%) 1fr;
+  grid-template-areas:
+    'header header'
+    'showcase rosters'
+    'footer footer';
+  gap: clamp(4px, 1dvh, 7px) clamp(8px, 1.5vw, 14px);
+  padding: clamp(6px, 1.4dvh, 10px) clamp(10px, 1.8vw, 16px);
+}
+
+html[data-layout-mode='mobile-landscape'] .title-header {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: baseline;
+  text-align: left;
+  gap: 12px;
+}
+
+html[data-layout-mode='mobile-landscape'] .eyebrow {
+  order: 2;
+  font-size: clamp(0.56rem, 1.6dvh, 0.68rem);
+}
+
+html[data-layout-mode='mobile-landscape'] .game-logo {
+  order: 1;
+  font-size: clamp(1.25rem, 5.2dvh, 1.7rem);
+}
+
+html[data-layout-mode='mobile-landscape'] .title-showcase {
+  gap: clamp(4px, 1dvh, 7px);
+  padding: clamp(5px, 1.1dvh, 8px);
+}
+
+html[data-layout-mode='mobile-landscape'] .showcase-hero {
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+}
+
+html[data-layout-mode='mobile-landscape'] .showcase-hero img {
+  width: clamp(48px, 13.5dvh, 66px);
+  height: clamp(48px, 13.5dvh, 66px);
+}
+
+html[data-layout-mode='mobile-landscape'] .showcase-hero-info {
+  align-items: flex-start;
+  gap: 2px;
+}
+
+html[data-layout-mode='mobile-landscape'] .hero-tag {
+  font-size: clamp(0.62rem, 2.2dvh, 0.74rem);
+  padding: 1px 6px;
+}
+
+html[data-layout-mode='mobile-landscape'] .hero-bio {
+  font-size: clamp(0.58rem, 2.1dvh, 0.7rem);
+  line-height: 1.2;
+}
+
+html[data-layout-mode='mobile-landscape'] .showcase-pet {
+  padding: 4px 7px;
+  gap: 7px;
+}
+
+html[data-layout-mode='mobile-landscape'] .showcase-pet img {
+  width: clamp(32px, 9.5dvh, 44px);
+  height: clamp(32px, 9.5dvh, 44px);
+}
+
+html[data-layout-mode='mobile-landscape'] .pet-tag-line strong {
+  font-size: clamp(0.66rem, 2.4dvh, 0.78rem);
+}
+
+html[data-layout-mode='mobile-landscape'] .pet-epithet,
+html[data-layout-mode='mobile-landscape'] .pet-perk-desc {
+  font-size: clamp(0.56rem, 2dvh, 0.68rem);
+  line-height: 1.18;
+}
+
+html[data-layout-mode='mobile-landscape'] .title-rosters {
+  gap: clamp(4px, 1.1dvh, 8px);
+}
+
+html[data-layout-mode='mobile-landscape'] .picker-label {
+  margin-bottom: 3px;
+  font-size: clamp(0.58rem, 2dvh, 0.68rem);
+}
+
+html[data-layout-mode='mobile-landscape'] .hero-card {
+  padding: 3px 2px;
+  gap: 2px;
+  font-size: clamp(0.56rem, 2dvh, 0.68rem);
+}
+
+html[data-layout-mode='mobile-landscape'] .hero-card img {
+  width: clamp(28px, 8.2dvh, 38px);
+  height: clamp(28px, 8.2dvh, 38px);
+}
+
+html[data-layout-mode='mobile-landscape'] .pet-card {
+  padding: 4px 7px 4px 5px;
+  gap: 6px;
+  font-size: clamp(0.66rem, 2.3dvh, 0.78rem);
+}
+
+html[data-layout-mode='mobile-landscape'] .pet-card img {
+  width: clamp(26px, 7.6dvh, 34px);
+  height: clamp(26px, 7.6dvh, 34px);
+}
+
+html[data-layout-mode='mobile-landscape'] .pet-perk-tag {
+  font-size: clamp(0.54rem, 1.9dvh, 0.64rem);
+}
+
+html[data-layout-mode='mobile-landscape'] .title-footer {
+  padding-top: clamp(4px, 0.8dvh, 6px);
+  gap: 8px;
+}
+
+html[data-layout-mode='mobile-landscape'] .controls-preview {
+  padding: 4px 8px;
+  font-size: clamp(0.56rem, 1.9dvh, 0.66rem);
+  line-height: 1.2;
+}
+
+html[data-layout-mode='mobile-landscape'] .controls-preview strong {
+  display: inline;
+  margin-right: 6px;
+}
+
+html[data-layout-mode='mobile-landscape'] .controls-preview p {
+  display: inline;
+}
+
+html[data-layout-mode='mobile-landscape'] .title-footer .comic-btn {
+  padding: clamp(5px, 1.4dvh, 8px) clamp(10px, 1.6vw, 16px);
+  font-size: clamp(0.72rem, 2.8dvh, 0.88rem);
+}
+
+/* Narrow-window fallback when desktop browser is resized down */
+@media (max-width: 720px) {
   .title-card {
     grid-template-columns: 1fr;
-    text-align: center;
+    grid-template-areas:
+      'header'
+      'showcase'
+      'rosters'
+      'footer';
   }
-  .title-hero-art > img {
-    max-width: 130px;
-    margin: 0 auto;
-    display: block;
+  .title-footer {
+    flex-direction: column;
+    align-items: stretch;
   }
-  .title-pet-badge {
-    max-width: 260px;
-    margin: 0 auto;
+  .title-footer .modal-btn-row {
+    width: 100%;
   }
-  .title-copy .modal-btn-row {
-    justify-content: center;
+  .title-footer .comic-btn {
+    flex: 1 1 0;
   }
 }
 

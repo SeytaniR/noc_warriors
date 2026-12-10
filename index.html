@@ -144,20 +144,36 @@
         <!-- Title / Menu Modal -->
         <section id="modal-title" class="comic-modal">
           <div class="modal-card title-card">
-            <div class="title-hero-art">
-              <img id="title-hero-img" src="./assets/cledenir_portrait.png" alt="Cledenir" />
-              <div class="title-pet-badge">
-                <img id="title-pet-img" src="./assets/gilbert_portrait.png" alt="Gilbert" />
-                <div class="title-pet-copy">
-                  <strong id="title-pet-name" data-i18n="pets.gilbert.name"></strong>
-                  <span id="title-pet-perk" data-i18n="pets.gilbert.perk"></span>
-                </div>
-              </div>
-            </div>
-            <div class="title-copy">
+            <header class="title-header">
               <p class="eyebrow" data-i18n="app.subtitle"></p>
               <h1 class="game-logo" data-i18n="app.title"></h1>
+            </header>
 
+            <section class="title-showcase">
+              <div class="showcase-hero">
+                <img id="title-hero-img" src="./assets/cledenir_portrait.png" alt="Cledenir" />
+                <div class="showcase-hero-info">
+                  <div class="hero-tag">
+                    <strong id="title-hero-name" data-i18n="heroes.cledenir.name"></strong> —
+                    <span id="title-hero-epithet" data-i18n="heroes.cledenir.epithet"></span>
+                  </div>
+                  <p id="title-hero-bio" class="hero-bio" data-i18n="heroes.cledenir.bio"></p>
+                </div>
+              </div>
+
+              <div class="showcase-pet">
+                <img id="title-pet-img" src="./assets/gilbert_portrait.png" alt="Gilbert" />
+                <div class="showcase-pet-info">
+                  <div class="pet-tag-line">
+                    <strong id="title-pet-name" data-i18n="pets.gilbert.name"></strong>
+                    <span id="title-pet-epithet" class="pet-epithet" data-i18n="pets.gilbert.epithet"></span>
+                  </div>
+                  <p id="title-pet-perk" class="pet-perk-desc" data-i18n="pets.gilbert.perk"></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="title-rosters">
               <div class="hero-picker">
                 <span class="picker-label" data-i18n="modals.chooseHero"></span>
                 <div class="hero-picker-row">
@@ -203,13 +219,9 @@
                   </button>
                 </div>
               </div>
+            </section>
 
-              <div class="hero-tag">
-                <strong id="title-hero-name" data-i18n="heroes.cledenir.name"></strong> —
-                <span id="title-hero-epithet" data-i18n="heroes.cledenir.epithet"></span>
-              </div>
-              <p id="title-hero-bio" class="hero-bio" data-i18n="heroes.cledenir.bio"></p>
-
+            <footer class="title-footer">
               <div class="controls-preview">
                 <strong data-i18n="modals.controlsHintTitle"></strong>
                 <p data-i18n="modals.controlsHintBody"></p>
@@ -219,7 +231,7 @@
                 <button id="btn-play" class="comic-btn comic-btn-primary" type="button" data-i18n="modals.play"></button>
                 <button id="btn-open-settings" class="comic-btn" type="button" data-i18n="modals.settings"></button>
               </div>
-            </div>
+            </footer>
           </div>
         </section>
 

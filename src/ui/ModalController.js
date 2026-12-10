@@ -232,12 +232,13 @@ export class ModalController {
   }
 
   /**
-   * Sync Title Screen pet badge portrait, name, perk, and active card border.
+   * Sync Title Screen pet badge portrait, name, epithet, perk, and active card border.
    */
   _refreshPetShowcase() {
     const cfg = PETS[this.selectedPetId] ?? PETS[DEFAULT_PET_ID];
     const imgEl = document.getElementById('title-pet-img');
     const nameEl = document.getElementById('title-pet-name');
+    const epEl = document.getElementById('title-pet-epithet');
     const perkEl = document.getElementById('title-pet-perk');
 
     if (imgEl) {
@@ -245,6 +246,7 @@ export class ModalController {
       imgEl.alt = this.i18n.t(cfg.nameKey);
     }
     if (nameEl) nameEl.textContent = this.i18n.t(cfg.nameKey);
+    if (epEl) epEl.textContent = this.i18n.t(cfg.epithetKey);
     if (perkEl) perkEl.textContent = this.i18n.t(cfg.perkKey);
 
     for (const card of document.querySelectorAll('[data-select-pet]')) {
