@@ -128,6 +128,10 @@
     "score": "SLA",
     "combo": "COMBO",
     "knowledge": "WISDOM",
+    "petAway": "ON ERRAND...",
+    "petReturning": "DELIVERY!",
+    "petFollowing": "ON SHIFT",
+    "petDmgBuff": "+35% DMG ({sec}s)",
     "furyReady": "FURY READY!",
     "furyActive": "SIP TRUNK OVERDRIVE!",
     "holdMusicActive": "ON HOLD...",
@@ -156,6 +160,7 @@
   },
   "modals": {
     "chooseHero": "CHOOSE YOUR WARRIOR",
+    "choosePet": "CHOOSE YOUR INTERN (PET)",
     "play": "ANSWER TICKET",
     "resume": "RESUME SHIFT",
     "restart": "REBOOT LINK",
@@ -275,7 +280,25 @@
     "ashCloud": "OLT SMOKE!",
     "oltFlames": "OLT IGNITION!",
     "smokeBreak": "LINK COMING UP!",
-    "guardianUlt": "OLT STABILIZED!"
+    "guardianUlt": "OLT STABILIZED!",
+    "petLeaveGilbert": "MINING ENERGY DRINK!",
+    "petDeliverGilbert": "+35% ENERGY DMG!",
+    "petLeaveJoao": "FOR THE SLA DRINK!",
+    "petDeliverJoao": "SACRED REFILL! (+{amount} HP)"
+  },
+  "pets": {
+    "gilbert": {
+      "name": "GILBERT",
+      "epithet": "The Blocky Intern",
+      "perk": "Runs off-map and returns with an Energy Drink granting +35% Damage for 8s.",
+      "shortPerk": "+35% DMG"
+    },
+    "joao": {
+      "name": "JOÃO",
+      "epithet": "NOC Mini Marine",
+      "perk": "Runs off-map and returns with an Energy Drink restoring +32 Signal HP.",
+      "shortPerk": "+32 HP"
+    }
   },
   "enemies": {
     "botnet_ddos": "Botnet DDoS",

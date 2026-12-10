@@ -50,6 +50,8 @@ export class SfxSynth {
       this.eventBus.on('sfx:npcAppear', () => this.playNpcAppear()),
       this.eventBus.on('sfx:upgradePick', () => this.playUpgradePick()),
       this.eventBus.on('sfx:npcVanish', () => this.playNpcVanish()),
+      this.eventBus.on('sfx:petRun', () => this.playPetRun()),
+      this.eventBus.on('sfx:petDeliver', () => this.playPetDeliver()),
       this.eventBus.on('sfx:critHit', () => this.playCritHit()),
       this.eventBus.on('sfx:shieldBlock', () => this.playShieldParry()),
       this.eventBus.on('combat:hit', (p) => this.playHitImpact(p?.heavy ?? false)),
@@ -710,6 +712,61 @@ export class SfxSynth {
     osc.connect(gain).connect(out);
     osc.start(t);
     osc.stop(t + 0.13);
+  }
+
+  /** Playful rapid mini-footstep chirps when an Intern Pet sprints off for energy drinks. */
+  playPetRun() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    [440, 587.33, 783.99].forEach((freq, idx) => {
+      const s = t + idx * 0.055;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, s);
+      gain.gain.setValueAtTime(0.14, s);
+      gain.gain.exponentialRampToValueAtTime(0.001, s + 0.07);
+      osc.connect(gain).connect(out);
+      osc.start(s);
+      osc.stop(s + 0.08);
+    });
+  }
+
+  /** Crisp soda-can pop + upbeat energy powerup chime on Intern Pet delivery. */
+  playPetDeliver() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+
+    // Fizzy carbonated can-open snap
+    const noise = ctx.createBufferSource();
+    noise.buffer = this.noiseBuffer;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 1800;
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.24, t);
+    nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    noise.connect(hp).connect(nGain).connect(out);
+    noise.start(t);
+    noise.stop(t + 0.15);
+
+    // Bright ascending energy chime
+    [659.25, 880, 1318.5].forEach((freq, idx) => {
+      const s = t + 0.06 + idx * 0.055;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.18, s);
+      gain.gain.exponentialRampToValueAtTime(0.001, s + 0.24);
+      osc.connect(gain).connect(out);
+      osc.start(s);
+      osc.stop(s + 0.26);
+    });
   }
 
   /** Unsubscribe all EventBus listeners. */

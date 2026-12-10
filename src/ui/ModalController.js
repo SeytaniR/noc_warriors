@@ -6,6 +6,7 @@
  */
 
 import { HEROES } from '../data/heroes.js';
+import { PETS, DEFAULT_PET_ID } from '../data/pets.js';
 
 /**
  * Coordinates modal screen navigation and hero selection without gameplay logic.
@@ -33,18 +34,22 @@ export class ModalController {
     };
 
     this.selectedHeroId = 'cledenir';
+    this.selectedPetId = DEFAULT_PET_ID;
     this.returnModal = 'title';
     /** @type {object | null} Active mentor dialogue payload for locale refreshes & key shortcuts */
     this._activeMentorData = null;
 
     this._bindButtons();
     this._bindHeroPicker();
+    this._bindPetPicker();
     this._bindSettingsInputs();
     this._bindMentorKeys();
     this._refreshHeroShowcase();
+    this._refreshPetShowcase();
 
     this.eventBus.on('i18n:changed', () => {
       this._refreshHeroShowcase();
+      this._refreshPetShowcase();
       if (this._activeMentorData && !this.modals.mentor?.classList.contains('hidden')) {
         this.showMentorDialogue(this._activeMentorData);
       }
@@ -204,6 +209,48 @@ export class ModalController {
       card.classList.toggle(
         'is-selected',
         card.getAttribute('data-select-hero') === cfg.id
+      );
+    }
+  }
+
+  /**
+   * Bind Intern Pet selection cards on the Title Screen.
+   */
+  _bindPetPicker() {
+    const cards = document.querySelectorAll('[data-select-pet]');
+    for (const card of cards) {
+      card.addEventListener('click', () => {
+        const petId = card.getAttribute('data-select-pet');
+        if (!petId || !PETS[petId]) return;
+        this.selectedPetId = petId;
+        this.eventBus.emit('input:gesture');
+        this.eventBus.emit('sfx:uiClick');
+        this._refreshPetShowcase();
+        this.eventBus.emit('ui:selectPet', { petId });
+      });
+    }
+  }
+
+  /**
+   * Sync Title Screen pet badge portrait, name, perk, and active card border.
+   */
+  _refreshPetShowcase() {
+    const cfg = PETS[this.selectedPetId] ?? PETS[DEFAULT_PET_ID];
+    const imgEl = document.getElementById('title-pet-img');
+    const nameEl = document.getElementById('title-pet-name');
+    const perkEl = document.getElementById('title-pet-perk');
+
+    if (imgEl) {
+      imgEl.src = `./assets/${cfg.portraitKey}.png`;
+      imgEl.alt = this.i18n.t(cfg.nameKey);
+    }
+    if (nameEl) nameEl.textContent = this.i18n.t(cfg.nameKey);
+    if (perkEl) perkEl.textContent = this.i18n.t(cfg.perkKey);
+
+    for (const card of document.querySelectorAll('[data-select-pet]')) {
+      card.classList.toggle(
+        'is-selected',
+        card.getAttribute('data-select-pet') === cfg.id
       );
     }
   }

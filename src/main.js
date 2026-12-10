@@ -31,6 +31,10 @@ const ASSET_MANIFEST = {
   paulo_portrait: './assets/paulo_portrait.png',
   fernando_sheet: './assets/fernando_sheet.png',
   fernando_portrait: './assets/fernando_portrait.png',
+  gilbert_sheet: './assets/gilbert_sheet.png',
+  gilbert_portrait: './assets/gilbert_portrait.png',
+  joao_sheet: './assets/joao_sheet.png',
+  joao_portrait: './assets/joao_portrait.png',
   enemy_drone_sheet: './assets/enemy_drone_sheet.png',
   enemy_switch_sheet: './assets/enemy_switch_sheet.png',
   vfx_sheet: './assets/vfx_sheet.png',
@@ -133,6 +137,10 @@ async function bootstrap() {
 
   eventBus.on('ui:selectHero', ({ heroId }) => {
     scene.setHero(heroId);
+    scene.reset();
+  });
+  eventBus.on('ui:selectPet', ({ petId }) => {
+    scene.setPet(petId);
     scene.reset();
   });
   eventBus.on('ui:startGame', startNewGame);

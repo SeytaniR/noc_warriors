@@ -70,9 +70,15 @@
 
 ---
 
-## 4. NPC Mentor & Progressão Roguelite: Mestre Fernando — O Arquimago do NOC
+## 4. NPC Mentor & Estagiários-Pet (Suporte em Combate)
+### Mestre Fernando — O Arquimago do NOC
 - **Inspiração:** Paródia carismática do **Mestre dos Magos** (*Caverna do Dragão*) / **Dumbledore** aplicada ao consultor/supervisor do NOC, **Fernando**.
 - **Mecânica em Arena:** Ao fim de cada wave concluída, Mestre Fernando surge no mapa em animação **idle** com seu manto de arquimago e grimório flutuante. O jogador se aproxima e interage (`F` / `Enter` no teclado ou botão contextual touch/HUD) para abrir um balão de HQ com o retrato dele, uma de suas frases clássicas do NOC e **3 cartas aleatórias de Upgrades de Conhecimento** (*Overclock de Backbone*, *Link Redundante BGP*, *Rota de Baixa Latência*, *Fibra Turbo 100G*, *Certificação Sênior*, *Café Extra no Plantão*, *Escudo Failover Automático* e *Cuca do Fernando*). Após a escolha, ele desaparece em fumaça dourada (*"Ziiiiiiip!"*) e inicia o próximo chamado.
+
+### Estagiários-Pet (Selecionáveis na Tela Inicial)
+O jogador escolhe **1 Herói + 1 Estagiário-Pet** antes de iniciar a partida (a cura automática ao fechar wave foi removida, tornando os pets e upgrades essenciais para sobrevivência e burst):
+1. **Gilbert — O Estagiário Blocado (`gilbert`):** Paródia chibi do **Steve do Minecraft** com rosto cúbico, picareta de diamante e crachá do NOC. Sai correndo do mapa e volta trazendo um energético que concede **+35% de Dano por 8s**.
+2. **João — Mini Marine do NOC (`joao`):** Paródia chibi de **Space Marine de Warhammer 40K** com ombreiras gigantes, Selo de Pureza e mini chainsword. Sai correndo do mapa e volta trazendo um energético que **recupera +32 de Sinal (HP)**.
 
 ---
 

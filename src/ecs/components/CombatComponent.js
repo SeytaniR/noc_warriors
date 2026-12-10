@@ -50,6 +50,8 @@ export function createCombat({
     versatileBuffTimer: 0,
     ashMarkTimer: 0,
     guardianTimer: 0,
+    petDamageBuffTimer: 0,
+    petDamageBuffMult: 1,
     comboCount: 0,
     comboDecayTimer: 0,
     bestCombo: 0

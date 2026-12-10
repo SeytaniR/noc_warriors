@@ -6,6 +6,7 @@
  */
 
 import { HEROES } from '../data/heroes.js';
+import { PETS, DEFAULT_PET_ID } from '../data/pets.js';
 
 /**
  * Keeps the HTML HUD synchronized with live ECS player state and active hero.
@@ -19,6 +20,7 @@ export class HudController {
     this.eventBus = eventBus;
     this.i18n = i18n;
     this.currentHeroId = null;
+    this.currentPetId = null;
 
     this.root = document.getElementById('hud-overlay');
     this.portrait = document.getElementById('hud-portrait');
@@ -34,6 +36,10 @@ export class HudController {
     this.comboNum = document.getElementById('hud-combo-num');
     this.mentorPill = document.getElementById('hud-mentor-pill');
     this.mentorVal = document.getElementById('hud-mentor-val');
+    this.petPill = document.getElementById('hud-pet-pill');
+    this.petImg = document.getElementById('hud-pet-img');
+    this.petName = document.getElementById('hud-pet-name');
+    this.petStatus = document.getElementById('hud-pet-status');
     this.interactBtn = document.getElementById('btn-interact-npc');
 
     this.cdEls = {
@@ -57,6 +63,9 @@ export class HudController {
     this._unsubI18n = this.eventBus.on('i18n:changed', () => {
       if (this.currentHeroId) {
         this._applyHeroLabels(this.currentHeroId);
+      }
+      if (this.currentPetId) {
+        this._applyPetLabels(this.currentPetId);
       }
     });
   }
@@ -82,6 +91,10 @@ export class HudController {
     if (s.heroId && s.heroId !== this.currentHeroId) {
       this.currentHeroId = s.heroId;
       this._applyHeroLabels(s.heroId);
+    }
+    if (s.petId && s.petId !== this.currentPetId) {
+      this.currentPetId = s.petId;
+      this._applyPetLabels(s.petId);
     }
 
     const hpPct = Math.max(0, Math.min(100, (s.hp / Math.max(1, s.maxHp)) * 100));
@@ -114,6 +127,23 @@ export class HudController {
       this.mentorPill.classList.toggle('hidden', lvl <= 0 && shields <= 0);
       this.mentorVal.textContent =
         shields > 0 ? `Nv.${lvl} 🛡${shields}` : `Nv.${lvl}`;
+    }
+
+    if (this.petPill && this.petStatus) {
+      const dmgTimer = s.petDamageBuffTimer ?? 0;
+      const isBuffed = dmgTimer > 0.05;
+      this.petPill.classList.toggle('is-buffed', isBuffed);
+      if (isBuffed) {
+        this.petStatus.textContent = this.i18n.t('hud.petDmgBuff', {
+          sec: dmgTimer.toFixed(1)
+        });
+      } else if (s.petState === 'returning' || s.petState === 'delivering') {
+        this.petStatus.textContent = this.i18n.t('hud.petReturning');
+      } else if (s.petState === 'away' || s.petState === 'leaving') {
+        this.petStatus.textContent = this.i18n.t('hud.petAway');
+      } else {
+        this.petStatus.textContent = this.i18n.t('hud.petFollowing');
+      }
     }
 
     for (const [key, badge] of Object.entries(this.cdEls)) {
@@ -163,6 +193,22 @@ export class HudController {
       const slot = btn.getAttribute('data-skill-slot');
       const key = cfg.touchKeys?.[slot];
       if (key) btn.textContent = this.i18n.t(key);
+    }
+  }
+
+  /**
+   * Update HUD pet portrait and localized name for the active intern companion.
+   * @param {string} petId - Active pet identifier.
+   */
+  _applyPetLabels(petId) {
+    const cfg = PETS[petId] ?? PETS[DEFAULT_PET_ID];
+    const petName = this.i18n.t(cfg.nameKey);
+    if (this.petImg) {
+      this.petImg.src = `./assets/${cfg.portraitKey}.png`;
+      this.petImg.alt = petName;
+    }
+    if (this.petName) {
+      this.petName.textContent = petName;
     }
   }
 

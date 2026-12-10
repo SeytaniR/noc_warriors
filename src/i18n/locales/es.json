@@ -128,6 +128,10 @@
     "score": "SLA",
     "combo": "COMBO",
     "knowledge": "SABER",
+    "petAway": "EN CAMINO...",
+    "petReturning": "¡ENERGÉTICO!",
+    "petFollowing": "DE GUARDIA",
+    "petDmgBuff": "+35% DAÑO ({sec}s)",
     "furyReady": "¡FURIA LISTA!",
     "furyActive": "¡SIP TRUNK OVERDRIVE!",
     "holdMusicActive": "EN ESPERA...",
@@ -156,6 +160,7 @@
   },
   "modals": {
     "chooseHero": "ELIGE TU GUERRERO",
+    "choosePet": "ELIGE TU PASANTE (PET)",
     "play": "ATENDER TICKET",
     "resume": "CONTINUAR TURNO",
     "restart": "REINICIAR ENLACE",
@@ -275,7 +280,25 @@
     "ashCloud": "¡HUMO EN OLT!",
     "oltFlames": "¡OLT EN LLAMAS!",
     "smokeBreak": "¡YA VA A SUBIR!",
-    "guardianUlt": "¡OLT ESTABILIZADA!"
+    "guardianUlt": "¡OLT ESTABILIZADA!",
+    "petLeaveGilbert": "¡BUSCANDO ENERGÉTICO!",
+    "petDeliverGilbert": "¡+35% DAÑO ENERGÉTICO!",
+    "petLeaveJoao": "¡POR EL ENERGÉTICO!",
+    "petDeliverJoao": "¡CURA DEL SLA! (+{amount} HP)"
+  },
+  "pets": {
+    "gilbert": {
+      "name": "GILBERT",
+      "epithet": "El Pasante Cúbico",
+      "perk": "Sale del mapa y vuelve con un Energético de +35% de Daño por 8s.",
+      "shortPerk": "+35% DAÑO"
+    },
+    "joao": {
+      "name": "JOÃO",
+      "epithet": "Mini Marine del NOC",
+      "perk": "Sale del mapa y vuelve con un Energético que cura +32 de Señal.",
+      "shortPerk": "+32 VIDA"
+    }
   },
   "enemies": {
     "botnet_ddos": "Botnet DDoS",

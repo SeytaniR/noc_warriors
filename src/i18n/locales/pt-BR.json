@@ -128,6 +128,10 @@
     "score": "SLA",
     "combo": "COMBO",
     "knowledge": "SABER",
+    "petAway": "BUSCANDO...",
+    "petReturning": "ENERGÉTICO!",
+    "petFollowing": "DE PLANTÃO",
+    "petDmgBuff": "+35% DANO ({sec}s)",
     "furyReady": "FÚRIA PRONTA!",
     "furyActive": "SIP TRUNK OVERDRIVE!",
     "holdMusicActive": "EM ESPERA...",
@@ -156,6 +160,7 @@
   },
   "modals": {
     "chooseHero": "ESCOLHA SEU GUERREIRO",
+    "choosePet": "ESCOLHA SEU ESTAGIÁRIO (PET)",
     "play": "ATENDER CHAMADO",
     "resume": "CONTINUAR TURNO",
     "restart": "REINICIAR LINK",
@@ -275,7 +280,25 @@
     "ashCloud": "FUMAÇA NA OLT!",
     "oltFlames": "OLT EM CHAMAS!",
     "smokeBreak": "JÁ VAI SUBIR!",
-    "guardianUlt": "OLT ESTABILIZADA!"
+    "guardianUlt": "OLT ESTABILIZADA!",
+    "petLeaveGilbert": "INDO BUSCAR MONSTER!",
+    "petDeliverGilbert": "+35% DANO ENERGÉTICO!",
+    "petLeaveJoao": "MISSÃO ENERGÉTICO!",
+    "petDeliverJoao": "ENERGÉTICO DO SLA! (+{amount} HP)"
+  },
+  "pets": {
+    "gilbert": {
+      "name": "GILBERT",
+      "epithet": "O Estagiário Blocado",
+      "perk": "Sai do mapa e volta com Energético de +35% de Dano por 8s.",
+      "shortPerk": "+35% DANO"
+    },
+    "joao": {
+      "name": "JOÃO",
+      "epithet": "Mini Marine do NOC",
+      "perk": "Sai do mapa e volta com Energético que recupera +32 de Sinal.",
+      "shortPerk": "+32 VIDA"
+    }
   },
   "enemies": {
     "botnet_ddos": "Botnet DDoS",

@@ -222,8 +222,57 @@
   color: var(--accent-yellow);
 }
 
-/* Comic Hero Picker on Title Screen */
-.hero-picker {
+/* Comic Hero & Pet Pickers on Title Screen */
+.title-hero-art {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title-pet-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-deep);
+  border: 2.5px solid var(--ink-black);
+  border-radius: 10px;
+  padding: 6px 8px;
+  box-shadow: var(--comic-shadow-sm);
+}
+
+.title-pet-badge img {
+  width: clamp(38px, 6.5vmin, 48px);
+  height: clamp(38px, 6.5vmin, 48px);
+  aspect-ratio: 1;
+  border-radius: 7px;
+  border: 2px solid var(--accent-cyan);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.title-pet-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+}
+
+.title-pet-copy strong {
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  color: var(--accent-yellow);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.title-pet-copy span {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+.hero-picker,
+.pet-picker {
   margin: 8px 0 10px;
 }
 
@@ -236,13 +285,15 @@
   letter-spacing: 0.05em;
 }
 
-.hero-picker-row {
+.hero-picker-row,
+.pet-picker-row {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.hero-card {
+.hero-card,
+.pet-card {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -259,7 +310,8 @@
   transition: transform 0.1s ease, opacity 0.1s ease;
 }
 
-.hero-card img {
+.hero-card img,
+.pet-card img {
   width: clamp(28px, 5vmin, 38px);
   height: clamp(28px, 5vmin, 38px);
   border-radius: 6px;
@@ -267,7 +319,22 @@
   object-fit: cover;
 }
 
-.hero-card.is-selected {
+.pet-card-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+}
+
+.pet-perk-tag {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #4ade80;
+}
+
+.hero-card.is-selected,
+.pet-card.is-selected {
   opacity: 1;
   background: var(--bg-panel-alt);
   border-color: var(--accent-yellow);
@@ -276,17 +343,22 @@
 }
 
 @media (max-width: 600px) {
-  .hero-picker-row {
+  .hero-picker-row,
+  .pet-picker-row {
     justify-content: center;
   }
   .title-card {
     grid-template-columns: 1fr;
     text-align: center;
   }
-  .title-hero-art img {
+  .title-hero-art > img {
     max-width: 130px;
     margin: 0 auto;
     display: block;
+  }
+  .title-pet-badge {
+    max-width: 260px;
+    margin: 0 auto;
   }
   .title-copy .modal-btn-row {
     justify-content: center;

@@ -157,6 +157,8 @@ export class CombatSystem {
     const tPc = world.getComponent(targetId, 'playerControl');
     const tUpg = world.getComponent(targetId, 'upgradeStats');
     const aUpg = world.getComponent(attackerId, 'upgradeStats');
+    const aCombat = world.getComponent(attackerId, 'combat');
+    const aPc = world.getComponent(attackerId, 'playerControl');
 
     if (!tHealth || tHealth.dead || tHealth.invulnTimer > 0) return;
 
@@ -187,9 +189,14 @@ export class CombatSystem {
 
     let finalDamage = damage;
     let isCrit = false;
-    if (tAi && aUpg) {
-      finalDamage = Math.max(1, Math.round(damage * aUpg.damageMult));
-      if (aUpg.critChance > 0 && Math.random() < aUpg.critChance) {
+    if (tAi) {
+      let mult = aUpg ? aUpg.damageMult : 1;
+      // Apply Gilbert intern pet energy-drink temporary damage boost
+      if (aCombat && aCombat.petDamageBuffTimer > 0 && aCombat.petDamageBuffMult > 1) {
+        mult *= aCombat.petDamageBuffMult;
+      }
+      finalDamage = Math.max(1, Math.round(damage * mult));
+      if (aUpg && aUpg.critChance > 0 && Math.random() < aUpg.critChance) {
         finalDamage = Math.round(finalDamage * 2);
         isCrit = true;
       }
@@ -231,9 +238,6 @@ export class CombatSystem {
         24
       );
     }
-
-    const aCombat = world.getComponent(attackerId, 'combat');
-    const aPc = world.getComponent(attackerId, 'playerControl');
 
     if (tAi && aCombat) {
       tAi.state = 'hurt';

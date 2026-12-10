@@ -29,12 +29,12 @@ Todos os arquivos finais residem **exclusivamente na raiz `assets/`** (`./assets
     - VFX: `center` (centralizado na célula `256x256`).
 
 ### Mapeamento dos 4 Quadros (`2x2`)
-| Posição na Grade | Índice | Heróis Jogáveis | Inimigos (`AiSystem`) | NPC Mentor (`NpcSystem`) |
-| --- | --- | --- | --- | --- |
-| Superior Esquerdo | `0` | `idle` (guarda) | `idle` | `idle` calmo |
-| Superior Direito | `1` | `run` (corrida para direita) | `move` (avanço) | `idle` levitação/variação |
-| Inferior Esquerdo | `2` | `attack` (golpe principal) | `attack` (golpe) | `talking` (gesto sábio) |
-| Inferior Direito | `3` | `jump / dash` (pulo aéreo) | `hurt / stunned` | `vanishing` (sumiço mágico) |
+| Posição na Grade | Índice | Heróis Jogáveis | Inimigos (`AiSystem`) | NPC Mentor (`NpcSystem`) | Pets Estagiários (`PetSystem`) |
+| --- | --- | --- | --- | --- | --- |
+| Superior Esquerdo | `0` | `idle` (guarda) | `idle` | `idle` calmo | `idle` / alerta |
+| Superior Direito | `1` | `run` (corrida para direita) | `move` (avanço) | `idle` levitação/variação | `run` saindo (sem energético) |
+| Inferior Esquerdo | `2` | `attack` (golpe principal) | `attack` (golpe) | `talking` (gesto sábio) | `return` correndo com energético |
+| Inferior Direito | `3` | `jump / dash` (pulo aéreo) | `hurt / stunned` | `vanishing` (sumiço mágico) | `deliver` salto entregando energético |
 
 ---
 
@@ -87,7 +87,7 @@ python scripts/process_sprites.py
 
 ---
 
-## 5. Inventário Oficial de Assets (`assets/` — 16 PNGs)
+## 5. Inventário Oficial de Assets (`assets/` — 20 PNGs)
 
 | Arquivo | Dimensão | Tipo | Personagem / Uso |
 | --- | --- | --- | --- |
@@ -97,6 +97,8 @@ python scripts/process_sprites.py
 | `bruno_portrait.png` / `bruno_sheet.png` | `256x256` / `512x512` | Herói 4 | Bruno — O Ceifador Tier 8.4 |
 | `paulo_portrait.png` / `paulo_sheet.png` | `256x256` / `512x512` | Herói 5 | Paulo — O Jounin da OLT |
 | `fernando_portrait.png` / `fernando_sheet.png` | `256x256` / `512x512` | NPC Mentor | Mestre Fernando — O Arquimago do NOC |
+| `gilbert_portrait.png` / `gilbert_sheet.png` | `256x256` / `512x512` | Pet Estagiário 1 | Gilbert — O Estagiário Blocado (Steve) |
+| `joao_portrait.png` / `joao_sheet.png` | `256x256` / `512x512` | Pet Estagiário 2 | João — Mini Marine do NOC (Warhammer) |
 | `enemy_drone_sheet.png` | `512x512` | Inimigo 1 | Botnet DDoS Gremlin |
 | `enemy_switch_sheet.png` | `512x512` | Inimigo 2 | Loop de Switch Brute |
 | `vfx_sheet.png` | `512x512` | VFX | Impactos, cortes e explosões HQ |
@@ -108,3 +110,4 @@ python scripts/process_sprites.py
 - [x] **Thiago — Sprite sheet `2x2` HQ (`assets/thiago_sheet.png`)** *(concluído).*
 - [x] **Mestre Fernando — Retrato HQ & Sprite sheet `2x2` (`assets/fernando_*.png`)** *(concluído).*
 - [x] **Paulo — Retrato HQ & Sprite sheet `2x2` (`assets/paulo_*.png`)** *(concluído).*
+- [x] **Gilbert & João (Pets Estagiários) — Retratos HQ & Sprite sheets `2x2` (`assets/gilbert_*.png`, `assets/joao_*.png`)** *(concluído).*

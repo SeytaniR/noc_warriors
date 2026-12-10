@@ -190,6 +190,12 @@ export class PlayerInputSystem {
     if (combat.guardianTimer > 0) {
       combat.guardianTimer = Math.max(0, combat.guardianTimer - dt);
     }
+    if (combat.petDamageBuffTimer > 0) {
+      combat.petDamageBuffTimer = Math.max(0, combat.petDamageBuffTimer - dt);
+      if (combat.petDamageBuffTimer === 0) {
+        combat.petDamageBuffMult = 1;
+      }
+    }
 
     for (const key of Object.keys(combat.cooldowns)) {
       if (combat.cooldowns[key] > 0) {

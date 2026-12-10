@@ -40,6 +40,10 @@ RAW_SOURCES = {
     "paulo_sheet_raw.jpg": ARTIFACT_DIR / "paulo_sheet_raw_1796846167108.jpg",
     "fernando_portrait_raw.jpg": ARTIFACT_DIR / "fernando_portrait_raw_1796748048092.jpg",
     "fernando_sheet_raw.jpg": ARTIFACT_DIR / "fernando_sheet_raw_v2_1796845354838.jpg",
+    "gilbert_portrait_raw.jpg": ARTIFACT_DIR / "gilbert_portrait_v2_1796927451212.jpg",
+    "gilbert_sheet_raw.jpg": ARTIFACT_DIR / "gilbert_sheet_raw_1796928065083.jpg",
+    "joao_portrait_raw.jpg": ARTIFACT_DIR / "joao_portrait_preview_1796927638239.jpg",
+    "joao_sheet_raw.jpg": ARTIFACT_DIR / "joao_sheet_raw_1796928048715.jpg",
     "enemy_drone_sheet_raw.jpg": ARTIFACT_DIR / "enemy_drone_sheet_raw_v2_1796419275898.jpg",
     "enemy_switch_sheet_raw.jpg": ARTIFACT_DIR / "enemy_switch_sheet_raw_1796419258024.jpg",
     "vfx_sheet_raw.jpg": ARTIFACT_DIR / "vfx_sheet_raw_1796419253565.jpg",
@@ -346,32 +350,39 @@ def process_simple_image(src_path: Path, dst_path: Path, size: tuple[int, int]) 
 
 def main() -> None:
     sync_raw_assets()
-    pack_magenta_sheet(RAW_DIR / "cledenir_sheet_raw.jpg", OUT_DIR / "cledenir_sheet.png")
-    if (RAW_DIR / "thiago_sheet_raw.jpg").exists():
-        pack_magenta_sheet(RAW_DIR / "thiago_sheet_raw.jpg", OUT_DIR / "thiago_sheet.png")
-    if (RAW_DIR / "filipe_sheet_raw.jpg").exists():
-        pack_magenta_sheet(RAW_DIR / "filipe_sheet_raw.jpg", OUT_DIR / "filipe_sheet.png")
-    if (RAW_DIR / "bruno_sheet_raw.jpg").exists():
-        pack_magenta_sheet(RAW_DIR / "bruno_sheet_raw.jpg", OUT_DIR / "bruno_sheet.png")
-    if (RAW_DIR / "paulo_sheet_raw.jpg").exists():
-        pack_magenta_sheet(RAW_DIR / "paulo_sheet_raw.jpg", OUT_DIR / "paulo_sheet.png")
-    if (RAW_DIR / "fernando_sheet_raw.jpg").exists():
-        pack_magenta_sheet(RAW_DIR / "fernando_sheet_raw.jpg", OUT_DIR / "fernando_sheet.png")
-    pack_magenta_sheet(RAW_DIR / "enemy_drone_sheet_raw.jpg", OUT_DIR / "enemy_drone_sheet.png")
-    pack_magenta_sheet(RAW_DIR / "enemy_switch_sheet_raw.jpg", OUT_DIR / "enemy_switch_sheet.png")
-    pack_vfx_sheet(RAW_DIR / "vfx_sheet_raw.jpg", OUT_DIR / "vfx_sheet.png")
-    process_simple_image(RAW_DIR / "cledenir_portrait_raw.jpg", OUT_DIR / "cledenir_portrait.png", (256, 256))
-    if (RAW_DIR / "thiago_portrait_raw.jpg").exists():
-        process_simple_image(RAW_DIR / "thiago_portrait_raw.jpg", OUT_DIR / "thiago_portrait.png", (256, 256))
-    if (RAW_DIR / "filipe_portrait_raw.jpg").exists():
-        process_simple_image(RAW_DIR / "filipe_portrait_raw.jpg", OUT_DIR / "filipe_portrait.png", (256, 256))
-    if (RAW_DIR / "bruno_portrait_raw.jpg").exists():
-        process_simple_image(RAW_DIR / "bruno_portrait_raw.jpg", OUT_DIR / "bruno_portrait.png", (256, 256))
-    if (RAW_DIR / "paulo_portrait_raw.jpg").exists():
-        process_simple_image(RAW_DIR / "paulo_portrait_raw.jpg", OUT_DIR / "paulo_portrait.png", (256, 256))
-    if (RAW_DIR / "fernando_portrait_raw.jpg").exists():
-        process_simple_image(RAW_DIR / "fernando_portrait_raw.jpg", OUT_DIR / "fernando_portrait.png", (256, 256))
-    process_simple_image(RAW_DIR / "noc_arena_bg_raw.jpg", OUT_DIR / "noc_arena_bg.png", (1280, 720))
+    for sheet_name, out_name in (
+        ("cledenir_sheet_raw.jpg", "cledenir_sheet.png"),
+        ("thiago_sheet_raw.jpg", "thiago_sheet.png"),
+        ("filipe_sheet_raw.jpg", "filipe_sheet.png"),
+        ("bruno_sheet_raw.jpg", "bruno_sheet.png"),
+        ("paulo_sheet_raw.jpg", "paulo_sheet.png"),
+        ("fernando_sheet_raw.jpg", "fernando_sheet.png"),
+        ("gilbert_sheet_raw.jpg", "gilbert_sheet.png"),
+        ("joao_sheet_raw.jpg", "joao_sheet.png"),
+        ("enemy_drone_sheet_raw.jpg", "enemy_drone_sheet.png"),
+        ("enemy_switch_sheet_raw.jpg", "enemy_switch_sheet.png"),
+    ):
+        if (RAW_DIR / sheet_name).exists():
+            pack_magenta_sheet(RAW_DIR / sheet_name, OUT_DIR / out_name)
+
+    if (RAW_DIR / "vfx_sheet_raw.jpg").exists():
+        pack_vfx_sheet(RAW_DIR / "vfx_sheet_raw.jpg", OUT_DIR / "vfx_sheet.png")
+
+    for portrait_name, out_name in (
+        ("cledenir_portrait_raw.jpg", "cledenir_portrait.png"),
+        ("thiago_portrait_raw.jpg", "thiago_portrait.png"),
+        ("filipe_portrait_raw.jpg", "filipe_portrait.png"),
+        ("bruno_portrait_raw.jpg", "bruno_portrait.png"),
+        ("paulo_portrait_raw.jpg", "paulo_portrait.png"),
+        ("fernando_portrait_raw.jpg", "fernando_portrait.png"),
+        ("gilbert_portrait_raw.jpg", "gilbert_portrait.png"),
+        ("joao_portrait_raw.jpg", "joao_portrait.png"),
+    ):
+        if (RAW_DIR / portrait_name).exists():
+            process_simple_image(RAW_DIR / portrait_name, OUT_DIR / out_name, (256, 256))
+
+    if (RAW_DIR / "noc_arena_bg_raw.jpg").exists():
+        process_simple_image(RAW_DIR / "noc_arena_bg_raw.jpg", OUT_DIR / "noc_arena_bg.png", (1280, 720))
 
 
 if __name__ == "__main__":

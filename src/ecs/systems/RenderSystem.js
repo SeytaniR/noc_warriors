@@ -6,6 +6,7 @@
  */
 
 import { HEROES } from '../../data/heroes.js';
+import { PETS, DEFAULT_PET_ID } from '../../data/pets.js';
 
 const CELL_SIZE = 256;
 
@@ -56,6 +57,7 @@ export class RenderSystem {
     this._drawHoldMusicAura(world, ctx);
     this._drawNpcs(world, ctx);
     this._drawActors(world, ctx);
+    this._drawPets(world, ctx);
     this._drawHeroExtras(world, ctx);
     this._drawAgentDrones(world, ctx);
     this._drawBadiscoCables(world, ctx);
@@ -299,6 +301,9 @@ export class RenderSystem {
       } else if (combat && combat.versatileBuffTimer > 0) {
         ctx.shadowColor = '#ffd400';
         ctx.shadowBlur = 16;
+      } else if (combat && combat.petDamageBuffTimer > 0) {
+        ctx.shadowColor = '#4ade80';
+        ctx.shadowBlur = 18;
       } else if (ai && ai.state === 'telegraph') {
         ctx.shadowColor = '#ff3b30';
         ctx.shadowBlur = 16;
@@ -803,6 +808,89 @@ export class RenderSystem {
       ctx.fill();
       ctx.stroke();
       ctx.restore();
+    }
+  }
+
+  /**
+   * Draw active NOC Intern Pet companions (Gilbert & João) with bouncy sprint
+   * animation, energy-drink delivery glow, and incoming energy bolt indicator.
+   */
+  _drawPets(world, ctx) {
+    for (const id of world.query('pet', 'sprite', 'transform')) {
+      const pet = world.getComponent(id, 'pet');
+      const sprite = world.getComponent(id, 'sprite');
+      const tr = world.getComponent(id, 'transform');
+      if (sprite.opacity <= 0.01) continue;
+
+      const sheet = this.assets.get(sprite.sheetKey);
+      if (!sheet) continue;
+      const cfg = PETS[pet.petId] ?? PETS[DEFAULT_PET_ID];
+
+      // Ground shadow ellipse
+      ctx.save();
+      ctx.globalAlpha = sprite.opacity * 0.42;
+      ctx.fillStyle = '#000000';
+      ctx.beginPath();
+      ctx.ellipse(tr.x, tr.y + 2, sprite.drawWidth * 0.3, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      let hopY = 0;
+      if (
+        pet.state === 'leaving' ||
+        pet.state === 'returning' ||
+        (pet.state === 'following' && sprite.frame === 1)
+      ) {
+        hopY = -Math.abs(Math.sin(pet.animTimer * 15)) * 7;
+      } else if (pet.state === 'delivering') {
+        hopY = -Math.abs(Math.sin(this.elapsed * 12)) * 10;
+      }
+
+      const sx = (sprite.frame % 2) * CELL_SIZE;
+      const sy = Math.floor(sprite.frame / 2) * CELL_SIZE;
+      const dx = -sprite.drawWidth * 0.5;
+      const dy = -sprite.drawHeight;
+
+      ctx.save();
+      ctx.translate(tr.x, tr.y + hopY);
+      ctx.scale(tr.facing * tr.scaleX, tr.scaleY);
+      ctx.globalAlpha = sprite.opacity;
+      if (pet.state === 'returning' || pet.state === 'delivering') {
+        ctx.shadowColor = cfg.accentColor;
+        ctx.shadowBlur = 16;
+      }
+      ctx.drawImage(
+        sheet,
+        sx,
+        sy,
+        CELL_SIZE,
+        CELL_SIZE,
+        dx,
+        dy,
+        sprite.drawWidth,
+        sprite.drawHeight
+      );
+      ctx.restore();
+
+      // Pulsing energy-bolt indicator above pet when returning with an energy drink
+      if (pet.state === 'returning') {
+        const pulseY = tr.y + hopY - sprite.drawHeight - 14 + Math.sin(this.elapsed * 9) * 3;
+        ctx.save();
+        ctx.fillStyle = '#4ade80';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(tr.x + 2, pulseY - 12);
+        ctx.lineTo(tr.x - 8, pulseY + 2);
+        ctx.lineTo(tr.x - 1, pulseY + 2);
+        ctx.lineTo(tr.x - 4, pulseY + 13);
+        ctx.lineTo(tr.x + 8, pulseY - 2);
+        ctx.lineTo(tr.x + 1, pulseY - 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
     }
   }
 

@@ -12,17 +12,18 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
                                             2.  AiSystem
                                             3.  WaveSpawnerSystem
                                             4.  NpcSystem
-                                            5.  AgentDroneSystem
-                                            6.  ProjectileSystem
-                                            7.  PhysicsSystem
-                                            8.  CollisionSystem
-                                            9.  CombatSystem
-                                            10. AnimationSystem
-                                            11. ParticleSystem
-                                            12. CameraSystem
+                                            5.  PetSystem
+                                            6.  AgentDroneSystem
+                                            7.  ProjectileSystem
+                                            8.  PhysicsSystem
+                                            9.  CollisionSystem
+                                            10. CombatSystem
+                                            11. AnimationSystem
+                                            12. ParticleSystem
+                                            13. CameraSystem
                                                  │
 [NocArenaScene.render(ctx) -> World.render(ctx)] ◄─┘
-      └── 13. RenderSystem (BG Parallax + Plataformas + Npcs + Atores + Drones + Cabos + Projéteis + Partículas)
+      └── 14. RenderSystem (BG Parallax + Plataformas + Npcs + Atores + Pets + Drones + Cabos + Projéteis + Partículas)
 
 [EventBus] ◄──► [AudioEngine / SfxSynth / MusicSynth] + [HudController / ModalController]
 ```
@@ -42,8 +43,8 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
   - Gerencia IDs de entidades, mapas de componentes, queries por assinatura e destruição segura ao final do tick (`flushDestroyed()`).
   - **Importante:** `world.addComponent(id, name, data)` retorna `id` (numérico), **não** é encadeável.
 
-- **`src/ecs/components/` (15 Componentes Puros — zero métodos)**
-  - `TransformComponent`, `PhysicsComponent`, `ColliderComponent`, `HealthComponent`, `CombatComponent`, `SpriteComponent`, `PlayerControlComponent`, `AiComponent`, `CableChainComponent`, `ParticleComponent`, `PlatformComponent`, `ProjectileComponent`, `AgentDroneComponent`, `NpcComponent`, `UpgradeStatsComponent`.
+- **`src/ecs/components/` (16 Componentes Puros — zero métodos)**
+  - `TransformComponent`, `PhysicsComponent`, `ColliderComponent`, `HealthComponent`, `CombatComponent`, `SpriteComponent`, `PlayerControlComponent`, `AiComponent`, `CableChainComponent`, `ParticleComponent`, `PlatformComponent`, `ProjectileComponent`, `AgentDroneComponent`, `NpcComponent`, `PetComponent`, `UpgradeStatsComponent`.
 
 - **`src/ecs/skills/` (5 Módulos de Habilidades de Heróis)**
   - `cledenirSkills.js`, `thiagoSkills.js`, `filipeSkills.js`, `brunoSkills.js`, `pauloSkills.js`.
@@ -52,12 +53,13 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
 
 - **`src/data/` (Tabelas de Balanceamento Puras)**
   - `heroes.js`: Stats, combos, cooldowns, `furyLabelKey`, `skillKeys`, `touchKeys` dos 5 heróis.
+  - `pets.js`: Stats e buffs dos 2 estagiários-pet (`gilbert`, `joao`).
   - `enemies.js`: Arquétipos `botnet_ddos` e `switch_loop`.
   - `arenaLayout.js`: Dimensões `1680x760`, piso `floorY: 660`, plataformas one-way, spawn points e `mentorSpawn`.
   - `upgrades.js`: Catálogo de 8 Upgrades de Conhecimento roguelite + `FERNANDO_QUOTE_KEYS`.
 
 - **`src/factories/`**
-  - `HeroFactory.js` (`spawnHero`), `EnemyFactory.js` (`spawnEnemy`), `NpcFactory.js` (`spawnMentorFernando`), `VfxFactory.js` (`spawnVfxBurst`, `spawnSparks`, `spawnShockRing`, `spawnComicPopup`).
+  - `HeroFactory.js` (`spawnHero`), `PetFactory.js` (`spawnPet`), `EnemyFactory.js` (`spawnEnemy`), `NpcFactory.js` (`spawnMentorFernando`), `VfxFactory.js` (`spawnVfxBurst`, `spawnSparks`, `spawnShockRing`, `spawnComicPopup`).
 
 - **`src/audio/` (100% Procedural via Web Audio API)**
   - `AudioEngine.js`, `SfxSynth.js`, `MusicSynth.js` (zero arquivos `.mp3`/`.wav`).
@@ -76,6 +78,7 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
 | Evento | Emissor | Consumidor(es) | Payload |
 | --- | --- | --- | --- |
 | `ui:selectHero` | `ModalController` | `main.js` | `{ heroId }` |
+| `ui:selectPet` | `ModalController` | `main.js` | `{ petId }` |
 | `ui:startGame` / `ui:restartGame` | `ModalController` | `main.js` | `void` |
 | `ui:pauseGame` / `ui:resumeGame` / `ui:mainMenu` | `ModalController` | `main.js` | `void` |
 | `ui:interactNpc` | `HudController` | `NpcSystem` | `void` |

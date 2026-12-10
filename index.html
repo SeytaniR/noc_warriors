@@ -71,6 +71,13 @@
                 <span class="stat-key" data-i18n="hud.knowledge"></span>
                 <span id="hud-mentor-val" class="stat-num">Nv.0</span>
               </div>
+              <div id="hud-pet-pill" class="stat-pill stat-pet">
+                <img id="hud-pet-img" src="./assets/gilbert_portrait.png" alt="Gilbert" />
+                <div class="hud-pet-meta">
+                  <span id="hud-pet-name" class="stat-key">GILBERT</span>
+                  <span id="hud-pet-status" class="hud-pet-status"></span>
+                </div>
+              </div>
             </div>
 
             <div class="hud-actions">
@@ -139,6 +146,13 @@
           <div class="modal-card title-card">
             <div class="title-hero-art">
               <img id="title-hero-img" src="./assets/cledenir_portrait.png" alt="Cledenir" />
+              <div class="title-pet-badge">
+                <img id="title-pet-img" src="./assets/gilbert_portrait.png" alt="Gilbert" />
+                <div class="title-pet-copy">
+                  <strong id="title-pet-name" data-i18n="pets.gilbert.name"></strong>
+                  <span id="title-pet-perk" data-i18n="pets.gilbert.perk"></span>
+                </div>
+              </div>
             </div>
             <div class="title-copy">
               <p class="eyebrow" data-i18n="app.subtitle"></p>
@@ -166,6 +180,26 @@
                   <button class="hero-card" data-select-hero="paulo" type="button">
                     <img src="./assets/paulo_portrait.png" alt="Paulo" />
                     <span data-i18n="heroes.paulo.name"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="pet-picker">
+                <span class="picker-label" data-i18n="modals.choosePet"></span>
+                <div class="pet-picker-row">
+                  <button class="pet-card is-selected" data-select-pet="gilbert" type="button">
+                    <img src="./assets/gilbert_portrait.png" alt="Gilbert" />
+                    <div class="pet-card-meta">
+                      <span data-i18n="pets.gilbert.name"></span>
+                      <small class="pet-perk-tag" data-i18n="pets.gilbert.shortPerk"></small>
+                    </div>
+                  </button>
+                  <button class="pet-card" data-select-pet="joao" type="button">
+                    <img src="./assets/joao_portrait.png" alt="João" />
+                    <div class="pet-card-meta">
+                      <span data-i18n="pets.joao.name"></span>
+                      <small class="pet-perk-tag" data-i18n="pets.joao.shortPerk"></small>
+                    </div>
                   </button>
                 </div>
               </div>

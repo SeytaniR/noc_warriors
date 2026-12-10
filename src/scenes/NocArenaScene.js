@@ -6,13 +6,16 @@
 
 import { NOC_ARENA } from '../data/arenaLayout.js';
 import { HEROES } from '../data/heroes.js';
+import { PETS, DEFAULT_PET_ID } from '../data/pets.js';
 import { World } from '../ecs/World.js';
 import { createPlatform } from '../ecs/components/PlatformComponent.js';
 import { spawnHero } from '../factories/HeroFactory.js';
+import { spawnPet } from '../factories/PetFactory.js';
 import { PlayerInputSystem } from '../ecs/systems/PlayerInputSystem.js';
 import { AiSystem } from '../ecs/systems/AiSystem.js';
 import { WaveSpawnerSystem } from '../ecs/systems/WaveSpawnerSystem.js';
 import { NpcSystem } from '../ecs/systems/NpcSystem.js';
+import { PetSystem } from '../ecs/systems/PetSystem.js';
 import { AgentDroneSystem } from '../ecs/systems/AgentDroneSystem.js';
 import { ProjectileSystem } from '../ecs/systems/ProjectileSystem.js';
 import { PhysicsSystem } from '../ecs/systems/PhysicsSystem.js';
@@ -39,11 +42,14 @@ export class NocArenaScene {
     this.gameLoop = gameLoop;
 
     this.selectedHeroId = 'cledenir';
+    this.selectedPetId = DEFAULT_PET_ID;
     this.world = new World(eventBus, { arena: NOC_ARENA });
     this.heroId = null;
+    this.petEntityId = null;
 
     this.waveSystem = new WaveSpawnerSystem(NOC_ARENA, i18n, eventBus);
     this.npcSystem = new NpcSystem(input, eventBus, i18n);
+    this.petSystem = new PetSystem(NOC_ARENA, i18n, eventBus);
     this.combatSystem = new CombatSystem(eventBus, i18n, gameLoop);
     this.cameraSystem = new CameraSystem(viewport, NOC_ARENA, eventBus);
     this.renderSystem = new RenderSystem(assets, this.cameraSystem, viewport, NOC_ARENA, i18n);
@@ -53,6 +59,7 @@ export class NocArenaScene {
       .addSystem(new AiSystem(i18n))
       .addSystem(this.waveSystem)
       .addSystem(this.npcSystem)
+      .addSystem(this.petSystem)
       .addSystem(new AgentDroneSystem())
       .addSystem(new ProjectileSystem(NOC_ARENA, i18n))
       .addSystem(new PhysicsSystem(NOC_ARENA))
@@ -75,12 +82,23 @@ export class NocArenaScene {
   }
 
   /**
+   * Choose active intern pet ID before starting or resetting a match.
+   * @param {string} petId - Key from `PETS` ('gilbert' | 'joao').
+   */
+  setPet(petId) {
+    if (PETS[petId]) {
+      this.selectedPetId = petId;
+    }
+  }
+
+  /**
    * Initialize or reset the arena floor, server-rack platforms, waves, and hero.
    */
   reset() {
     this.world.clearEntities();
     this.waveSystem.reset();
     this.npcSystem.reset();
+    this.petSystem.reset();
 
     for (const plat of NOC_ARENA.platforms) {
       const pid = this.world.createEntity();
@@ -91,6 +109,14 @@ export class NocArenaScene {
       this.world,
       this.selectedHeroId,
       NOC_ARENA.playerSpawn.x,
+      NOC_ARENA.playerSpawn.y
+    );
+
+    this.petEntityId = spawnPet(
+      this.world,
+      this.selectedPetId,
+      this.heroId,
+      NOC_ARENA.playerSpawn.x - 78,
       NOC_ARENA.playerSpawn.y
     );
 
@@ -130,6 +156,7 @@ export class NocArenaScene {
     const c = this.world.getComponent(this.heroId, 'combat');
     const pc = this.world.getComponent(this.heroId, 'playerControl');
     const upg = this.world.getComponent(this.heroId, 'upgradeStats');
+    const pet = this.petEntityId !== null ? this.world.getComponent(this.petEntityId, 'pet') : null;
     if (!h || !c || !pc) return;
 
     this.eventBus.emit('hud:update', {
@@ -147,6 +174,10 @@ export class NocArenaScene {
       bestCombo: c.bestCombo,
       knowledgeLevel: upg?.level ?? 0,
       shieldCharges: upg?.shieldCharges ?? 0,
+      petId: pet?.petId ?? this.selectedPetId,
+      petState: pet?.state ?? 'leaving',
+      petTimer: pet?.timer ?? 0,
+      petDamageBuffTimer: c.petDamageBuffTimer ?? 0,
       cooldowns: { ...c.cooldowns }
     });
   }

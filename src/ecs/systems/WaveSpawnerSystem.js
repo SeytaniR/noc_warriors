@@ -106,8 +106,8 @@ export class WaveSpawnerSystem {
     this.awaitingMentor = true;
     this.mentorSpawnedForWave = this.wave;
 
-    // Small breather heal on ticket closure before choosing a Knowledge Upgrade
-    pHealth.current = Math.min(pHealth.max, pHealth.current + 15);
+    // HP recovery now comes from Intern Pets (João's energy drink) and Mentor upgrades,
+    // so clearing a wave no longer triggers automatic self-healing.
     spawnComicPopup(
       world,
       pTr.x,
