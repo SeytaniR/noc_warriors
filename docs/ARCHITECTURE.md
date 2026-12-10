@@ -1,40 +1,115 @@
 # Arquitetura Técnica — NOC Warriors
 
 ## 1. Visão Geral (ECS Puro em ES6)
-O motor foi projetado sem dependências de engine externa, utilizando **Entity-Component-System (ECS)** puro sobre Canvas 2D + camada de UI HTML/CSS reativa a eventos.
+O motor foi projetado sem dependências de engine externa, utilizando **Entity-Component-System (ECS)** puro em ES6 sobre HTML5 Canvas 2D + camada de UI HTML/CSS reativa a eventos (`EventBus`).
 
 ```
-[InputManager] ──┐
-                 ▼
-[GameLoop (1/60s + Hitstop)] ──► [World.update(dt)]
-                                      ├── PlayerInputSystem
-                                      ├── AiSystem
-                                      ├── WaveSpawnerSystem
-                                      ├── PhysicsSystem
-                                      ├── CollisionSystem
-                                      ├── CombatSystem
-                                      ├── AnimationSystem
-                                      ├── ParticleSystem
-                                      └── CameraSystem
-                                           │
-[World.render(ctx)] ◄──────────────────────┘
-       └── RenderSystem (BG Parallax + Racks + Cabos Bezier + Sprites + VFX + Popups)
+[InputManager] (Teclado + Touch + Gamepad)
+      │
+      ▼
+[GameLoop (1/60s fixo + Hitstop)] ──► [NocArenaScene.update(dt) -> World.update(dt)]
+                                            1.  PlayerInputSystem
+                                            2.  AiSystem
+                                            3.  WaveSpawnerSystem
+                                            4.  NpcSystem
+                                            5.  AgentDroneSystem
+                                            6.  ProjectileSystem
+                                            7.  PhysicsSystem
+                                            8.  CollisionSystem
+                                            9.  CombatSystem
+                                            10. AnimationSystem
+                                            11. ParticleSystem
+                                            12. CameraSystem
+                                                 │
+[NocArenaScene.render(ctx) -> World.render(ctx)] ◄─┘
+      └── 13. RenderSystem (BG Parallax + Plataformas + Npcs + Atores + Drones + Cabos + Projéteis + Partículas)
 
-[EventBus] ◄──► [SfxSynth / MusicSynth] + [HudController / ModalController]
+[EventBus] ◄──► [AudioEngine / SfxSynth / MusicSynth] + [HudController / ModalController]
 ```
 
-## 2. Convenções de Módulos
-- `src/core/`: Ciclo de vida (`GameLoop`), barramento (`EventBus`), entrada unificada (`InputManager`), carregamento de assets (`AssetLoader`) e responsividade (`ViewportManager`).
-- `src/ecs/World.js`: Registro de entidades, queries por assinatura de componentes e execução ordenada dos sistemas.
-- `src/ecs/components/`: Fábricas de dados puros (`Transform`, `Physics`, `Collider`, `Health`, `Combat`, `Sprite`, `PlayerControl`, `Ai`, `CableChain`, `Particle`, `Platform`).
-- `src/ecs/systems/`: Cada sistema implementa `update(world, dt)` ou `render(world, ctx)` com foco único.
-- `src/data/`: Balanceamento puro (status de heróis, inimigos e layout de arenas).
-- `src/factories/`: Montagem de entidades compostas (`HeroFactory`, `EnemyFactory`, `VfxFactory`).
-- `src/audio/`: Síntese Web Audio (`AudioEngine`, `SfxSynth`, `MusicSynth`).
-- `src/i18n/`: Gerenciador de tradução + dicionários JSON (`pt-BR`, `en`, `es`).
-- `src/ui/`: Controladores de HUD, modais e controles virtuais touch.
+---
 
-## 3. Game Loop, Hitstop e Responsividade
-- **Fixed Timestep (`1/60`s):** Garante física determinística em telas de 60Hz, 120Hz ou 144Hz, com clamp de delta máximo (`0.05s`) para evitar saltos após troca de aba.
-- **Hitstop:** Ao conectar ataques pesados (3º golpe do combo, Choque 90V, esmagamento), a simulação congela por ~45-70ms enquanto a câmera treme, amplificando a sensação tátil de impacto HQ.
-- **ViewportManager:** Classifica automaticamente entre `desktop`, `mobile-landscape` e `mobile-portrait`, ajustando `data-layout-mode` no `<html>` e recalculando o zoom da `CameraSystem` para manter Cledenir e inimigos sempre nítidos.
+## 2. Mapa Completo de Módulos (`src/`)
+
+- **`src/core/`**
+  - `EventBus.js`: Barramento publish/subscribe que desacopla ECS, UI e áudio.
+  - `GameLoop.js`: Fixed timestep `1/60`s com clamp de delta (`0.05s`) e congelamento tátil (**hitstop**).
+  - `InputManager.js`: Ações lógicas (`moveLeft`, `moveRight`, `jump`, `down`, `attack`, `dash`, `grapple`, `shock90v`, `holdMusic`, `sipFury`, `interact`, `pause`) unificando teclado, touch e gamepad.
+  - `AssetLoader.js`: Pré-carregamento assíncrono de imagens com fallback seguro para testes headless.
+  - `ViewportManager.js`: Classifica `desktop`, `mobile-landscape` e `mobile-portrait`, ajustando `data-layout-mode` no `<html>` e recalculando zoom de câmera.
+
+- **`src/ecs/World.js`**
+  - Gerencia IDs de entidades, mapas de componentes, queries por assinatura e destruição segura ao final do tick (`flushDestroyed()`).
+  - **Importante:** `world.addComponent(id, name, data)` retorna `id` (numérico), **não** é encadeável.
+
+- **`src/ecs/components/` (15 Componentes Puros — zero métodos)**
+  - `TransformComponent`, `PhysicsComponent`, `ColliderComponent`, `HealthComponent`, `CombatComponent`, `SpriteComponent`, `PlayerControlComponent`, `AiComponent`, `CableChainComponent`, `ParticleComponent`, `PlatformComponent`, `ProjectileComponent`, `AgentDroneComponent`, `NpcComponent`, `UpgradeStatsComponent`.
+
+- **`src/ecs/skills/` (5 Módulos de Habilidades de Heróis)**
+  - `cledenirSkills.js`, `thiagoSkills.js`, `filipeSkills.js`, `brunoSkills.js`, `pauloSkills.js`.
+  - Interface padrão exportada por cada módulo:
+    - `onComboAttack(ctx)`, `castSkill1(ctx)`, `castSkill2(ctx)`, `castSkill3(ctx)`, `activateUltimate(ctx)`.
+
+- **`src/data/` (Tabelas de Balanceamento Puras)**
+  - `heroes.js`: Stats, combos, cooldowns, `furyLabelKey`, `skillKeys`, `touchKeys` dos 5 heróis.
+  - `enemies.js`: Arquétipos `botnet_ddos` e `switch_loop`.
+  - `arenaLayout.js`: Dimensões `1680x760`, piso `floorY: 660`, plataformas one-way, spawn points e `mentorSpawn`.
+  - `upgrades.js`: Catálogo de 8 Upgrades de Conhecimento roguelite + `FERNANDO_QUOTE_KEYS`.
+
+- **`src/factories/`**
+  - `HeroFactory.js` (`spawnHero`), `EnemyFactory.js` (`spawnEnemy`), `NpcFactory.js` (`spawnMentorFernando`), `VfxFactory.js` (`spawnVfxBurst`, `spawnSparks`, `spawnShockRing`, `spawnComicPopup`).
+
+- **`src/audio/` (100% Procedural via Web Audio API)**
+  - `AudioEngine.js`, `SfxSynth.js`, `MusicSynth.js` (zero arquivos `.mp3`/`.wav`).
+
+- **`src/i18n/`**
+  - `I18nManager.js` + `locales/{pt-BR,en,es}.json`.
+
+- **`src/ui/` & `src/styles/`**
+  - `HudController.js`, `ModalController.js`, `TouchControlsController.js`.
+  - CSS modular em `tokens.css`, `layout.css`, `hud.css`, `modals.css`, `touch.css`.
+
+---
+
+## 3. Contrato do `EventBus` (Eventos Oficiais)
+
+| Evento | Emissor | Consumidor(es) | Payload |
+| --- | --- | --- | --- |
+| `ui:selectHero` | `ModalController` | `main.js` | `{ heroId }` |
+| `ui:startGame` / `ui:restartGame` | `ModalController` | `main.js` | `void` |
+| `ui:pauseGame` / `ui:resumeGame` / `ui:mainMenu` | `ModalController` | `main.js` | `void` |
+| `ui:interactNpc` | `HudController` | `NpcSystem` | `void` |
+| `ui:pickUpgrade` | `ModalController` | `main.js` | `{ upgradeId }` |
+| `hud:update` | `NocArenaScene` | `HudController` | snapshot HP/Fury/wave/score/combo/knowledgeLevel/shieldCharges/cooldowns |
+| `npc:proximity` | `NpcSystem`, `main.js` | `HudController` | `{ inRange, npcId }` |
+| `npc:openDialogue` | `NpcSystem` | `main.js` -> `ModalController` | `{ npcId, waveCleared, quoteKey, upgrades }` |
+| `mentor:selectUpgrade` | `main.js` | `NpcSystem` | `{ upgradeId }` |
+| `mentor:dismissed` | `NpcSystem` | `WaveSpawnerSystem` | `{ waveCleared }` |
+| `combat:applyDirectHit` | Skills / `ProjectileSystem` | `CombatSystem` | `{ attackerId, targetId, damage, knockbackX, knockbackY, heavy }` |
+| `combat:hit` / `combat:playerHurt` / `combat:enemyDefeated` | `CombatSystem` | `SfxSynth` | `{ heavy, damage, targetId }` / `{ damage }` / `{ archetype, points }` |
+| `wave:start` | `WaveSpawnerSystem` | `SfxSynth` | `{ wave }` |
+| `game:over` | `CombatSystem` | `main.js` | `{ score, bestCombo }` |
+| `camera:shake` | `CombatSystem` / Skills / `ProjectileSystem` | `CameraSystem` | `{ amount }` |
+| `music:holdMode` | Skills / `PlayerInputSystem` | `MusicSynth` | `{ active }` |
+| `i18n:changed` | `I18nManager` | `ModalController`, `HudController` | `{ locale }` |
+| `input:gesture` | `InputManager`, UI | `AudioEngine` | `void` |
+| `sfx:*` | Sistemas / Skills / UI | `SfxSynth` | varia por SFX |
+
+---
+
+## 4. Pipeline de Assets, Vite & GitHub Pages
+
+- **Por que os PNGs ficam na raiz `assets/` (e NÃO em `public/assets/`)?**
+  - O deploy no GitHub Pages suporta tanto a publicação estática direta da branch `main` quanto o workflow `.github/workflows/deploy-pages.yml` (`npm run build`).
+  - Em `vite.config.js`, `base: './'` garante caminhos relativos (funciona em subpasta `/noc_warriors/` do GitHub Pages e dentro de WebView Android/Capacitor), enquanto o plugin `copyStaticGameAssets()` copia `assets/` -> `dist/assets/` durante `closeBundle()`, deixando chunks hashed em `dist/bundles/`.
+  - Portanto, `./assets/<arquivo>.png` resolve identicamente no Vite dev, `vite preview`, GitHub Pages e Capacitor APK.
+
+---
+
+## 5. Armadilhas Conhecidas (Pitfalls para Novas IAs)
+
+1. **`World.addComponent` não encadeia:** Nunca escreva `world.addComponent(id, ...).addComponent(...)`; sempre invoque linha a linha.
+2. **Hit-Flash sem caixa opaca:** Em `RenderSystem._buildHitFlashFrame()`, o tint branco de impacto é desenhado em um canvas offscreen `256x256` (`flashCanvas`) com `source-atop` antes de blitar no canvas principal, evitando tingir o fundo da arena.
+3. **Ordem de atualização do `HudController` no `i18n:changed`:** `I18nManager.setLocale()` executa `translateDOM()` *antes* de emitir `i18n:changed`. Por isso, `HudController` re-aplica `furyLabelKey` ao ouvir `i18n:changed` e evita que `#hud-fury-label` seja sobrescrito pelo valor genérico `hud.fury`.
+4. **Entidades de NPC são puras (sem `physics`/`health`/`combat`):** `NpcFactory` não anexa `physics`, `health` ou `combat` em `fernando` para que gravidade, `AnimationSystem` e hitboxes inimigas não interfiram na animação idle ou interação do mentor.
+5. **Pausa de Wave entre chamados:** Após o último inimigo vivo da wave `>= 1` morrer, `WaveSpawnerSystem` trava em `awaitingMentor = true` até o `NpcSystem` emitir `mentor:dismissed`. Testes que simulam transição automática de waves precisam emitir `mentor:dismissed` ou seguir o fluxo completo de interação com o mentor.

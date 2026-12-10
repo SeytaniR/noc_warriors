@@ -4,6 +4,14 @@
 
 Estrelando **Cledenir — O Fantasma do PABX** (paródia de *God of War* com dois badiscos de telefonia), **Thiago — O Herói do Link (Up)** (supervisor do NOC parodiando *Zelda* com Master-Fiber Sword, Escudo SLA e Ocarina do Plantão), **Filipe — O Cavaleiro do Prompt** (paródia do *Batman* com Vibe Code, Bot-arangues e Subagentes autônomos de IA), **Bruno — O Ceifador Tier 8.4** (paródia de *Albion Online* com Cajado Amaldiçoado, Full-Loot e Atropelo do Boi T8) e **Paulo — O Jounin da OLT** (paródia do *Asuma* especialista em OLT/GPON com Crimpagem Hien, Fumaça na OLT e Guardião do GPON), enfrentando surtos de **Botnet DDoS** e **Loops de Switch** dentro da sala de servidores.
 
+> **Para IAs e Colaboradores (Onboarding Rápido):**
+> Antes de alterar qualquer código a partir deste repositório, leia na ordem:
+> 1. [`AGENTS.md`](./AGENTS.md) *(governança obrigatória, ECS puro e invariantes anti-regressão)* e [`CLAUDE.md`](./CLAUDE.md)
+> 2. [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) *(ordem dos 13 sistemas ECS e contratos do `EventBus`)*
+> 3. [`docs/ASSETS_GUIDE.md`](./docs/ASSETS_GUIDE.md) *(Bíblia de Arte 2D HQ e pipeline `process_sprites.py`)*
+> 4. [`docs/HOW_TO_ADD_CONTENT.md`](./docs/HOW_TO_ADD_CONTENT.md) *(checklists para novos heróis, inimigos e upgrades)*
+> 5. [`docs/GDD.md`](./docs/GDD.md) *(Game Design e habilidades do elenco)*
+
 ---
 
 ## Principais Recursos
@@ -59,8 +67,10 @@ npm run build
 ---
 
 ## Documentação do Projeto
-- [Regras de Agentes e Arquitetura (AGENTS.md)](./AGENTS.md)
+- [Regras de Agentes e Governança Multi-IA (AGENTS.md)](./AGENTS.md)
+- [Ponto de Entrada para IAs (CLAUDE.md)](./CLAUDE.md)
 - [Game Design Document (docs/GDD.md)](./docs/GDD.md)
-- [Arquitetura ECS & Loops (docs/ARCHITECTURE.md)](./docs/ARCHITECTURE.md)
-- [Guia de Assets HQ & Sprite Sheets (docs/ASSETS_GUIDE.md)](./docs/ASSETS_GUIDE.md)
+- [Arquitetura ECS, EventBus & Armadilhas (docs/ARCHITECTURE.md)](./docs/ARCHITECTURE.md)
+- [Bíblia de Arte HQ & Sprite Sheets (docs/ASSETS_GUIDE.md)](./docs/ASSETS_GUIDE.md)
+- [Checklists de Extensão: Heróis, Inimigos & Upgrades (docs/HOW_TO_ADD_CONTENT.md)](./docs/HOW_TO_ADD_CONTENT.md)
 - [Guia de Empacotamento Android APK/AAB (docs/ANDROID_BUILD.md)](./docs/ANDROID_BUILD.md)

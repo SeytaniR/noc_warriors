@@ -1,42 +1,110 @@
-# Guia de Assets HQ & Pipeline de Sprites — NOC Warriors
+# Bíblia de Arte HQ & Pipeline de Sprites — NOC Warriors
 
-## 1. Identidade Visual
-- **Estilo:** HQ / Quadrinhos 2D estilizado (*Shank*, *Guacamelee*).
-- **Características:** Contornos pretos marcantes, cel shading com 2–3 tons, luz de recorte dramática (ciano/vermelho do NOC) e fundos escuros para máximo contraste dos personagens.
+> Este guia define o padrão visual oficial do projeto para que qualquer IA ou artista gere novos retratos e sprite sheets **100% compatíveis** com o elenco atual.
 
-## 2. Padrão Oficial de Sprite Sheets
-Todos os sprite sheets de personagens e VFX em `assets/` seguem estritamente:
-- **Dimensão final:** `512x512` pixels (RGBA PNG transparente).
-- **Grade:** `2x2` células uniformes de `256x256` pixels.
-- **Direção padrão:** Personagens sempre voltados para a **DIREITA** (o `RenderSystem` espelha horizontalmente quando `facing === -1`).
-- **Âncora:**
-  - Personagens: `bottom-center` (pés alinhados na base da célula `256x256` com 10px de margem inferior).
-  - VFX: `center` (efeito centralizado na célula `256x256`).
+---
 
-### Mapeamento dos 4 Quadros de Personagens (`2x2`)
-| Posição | Índice | Uso no `AnimationSystem` |
-| --- | --- | --- |
-| Superior Esquerdo | `0` | `idle` (pose de guarda) |
-| Superior Direito | `1` | `run` (corrida / avanço) |
-| Inferior Esquerdo | `2` | `attack` (golpe / ação) |
-| Inferior Direito | `3` | `air_or_hurt` (pulo nos heróis / impacto nos inimigos) |
+## 1. Identidade Visual Oficial
+- **Estilo:** **HQ / Quadrinhos 2D estilizado** (*Shank*, *Guacamelee*).
+- **Traço & Iluminação:**
+  - Contornos pretos espessos e marcantes (`bold black ink outlines`).
+  - *Cel shading* limpo com 2 a 3 níveis de sombra e brilho de recorte dramático.
+  - **Paleta RL NET NOC:** fundo azul-marinho profundo (`#0b0e18`), energia/fibra ciano (`#00e5ff`), destaque HQ amarelo (`#ffd400`), alerta crítico vermelho (`#e61e2a`), cordão/crachá azul-ciano RL NET nos personagens reais.
+- **Fidelidade às Fotos Reais:** Quando um personagem representar um membro real da equipe RL NET, o rosto (formato, corte de cabelo, óculos, barba/cavanhaque, expressão) **DEVE** preservar fielmente a foto de referência enviada pelo usuário.
+- **Proibições Estritas:**
+  - **PROIBIDO** texto, letras, nomes, balões de fala ou marcas d'água dentro das imagens geradas (retratos e sprite sheets).
+  - **PROIBIDO** pixel art, render 3D ou estética realista/fotográfica pura.
+  - **PROIBIDO** criar placeholders em SVG/canvas geométrico se a geração de imagens retornar erro `429`/`503` (registre na seção 6 abaixo e avise o usuário).
 
-## 3. Processamento com `scripts/process_sprites.py`
-Arquivos gerados em bruto ficam em `assets_raw/` (ignorados pelo Git):
-- Personagens gerados sobre fundo sólido `#FF00FF` (magenta puro).
-- VFX gerados sobre fundo sólido `#000000` (preto puro).
+---
 
-Execute o script de normalização para gerar os arquivos finais em `assets/`:
+## 2. Padrão Técnico de Saída (`assets/`)
+Todos os arquivos finais residem **exclusivamente na raiz `assets/`** (`./assets/*.png`):
+- **Retratos (`<id>_portrait.png`):** `256x256` RGBA PNG, quadro 1:1 de busto com fundo halftone temático.
+- **Sprite Sheets (`<id>_sheet.png`):** `512x512` pixels RGBA PNG transparente.
+  - **Grade:** `2x2` células uniformes de **`256x256` pixels**.
+  - **Direção padrão:** Todos os 4 quadros voltados para a **DIREITA** (`RenderSystem` espelha horizontalmente quando `facing === -1`).
+  - **Âncora:**
+    - Personagens (heróis, inimigos, NPCs): `bottom-center` (pés alinhados na base da célula `256x256` com `10px` de margem inferior).
+    - VFX: `center` (centralizado na célula `256x256`).
 
+### Mapeamento dos 4 Quadros (`2x2`)
+| Posição na Grade | Índice | Heróis Jogáveis | Inimigos (`AiSystem`) | NPC Mentor (`NpcSystem`) |
+| --- | --- | --- | --- | --- |
+| Superior Esquerdo | `0` | `idle` (guarda) | `idle` | `idle` calmo |
+| Superior Direito | `1` | `run` (corrida para direita) | `move` (avanço) | `idle` levitação/variação |
+| Inferior Esquerdo | `2` | `attack` (golpe principal) | `attack` (golpe) | `talking` (gesto sábio) |
+| Inferior Direito | `3` | `jump / dash` (pulo aéreo) | `hurt / stunned` | `vanishing` (sumiço mágico) |
+
+---
+
+## 3. Templates Exatos de Prompt (Para Manter Consistência Entre IAs)
+
+### Template 1 — Retrato HQ (`<id>_portrait_raw`, 1:1)
+```text
+Generate a 1:1 square 2D stylized comic-book / HQ bust portrait named `<id>_portrait_raw` based faithfully on the real person in this reference photo: <PATH_DA_FOTO_REAL>.
+
+Art style & strict requirements:
+- Match the stylized 2D HQ comic-book game art style (Shank / Guacamelee bold black ink outlines, crisp cel-shading, dynamic <TEMA_CORES> halftone comic background).
+- Faithfully preserve the person's exact facial likeness: <CABELO, OCULOS, BARBA, EXPRESSAO>.
+- Parody costume (<INSPIRACAO_PARODIA> fused with RL NET NOC): <TRAJE, CORDAO CIANO NO PESCOCO, ARMA/PROPS>.
+- Framing: chest-up bust portrait centered inside the 1:1 square frame.
+- NO text, NO letters, NO speech bubbles, NO watermarks.
+```
+
+### Template 2 — Sprite Sheet `2x2` (`<id>_sheet_raw`, 1:1 sobre `#FF00FF`)
+Sempre passe **AMBAS** as referências (foto real + retrato HQ recém-aprovado):
+```text
+Generate a 1:1 square 2D comic-book sprite sheet named `<id>_sheet_raw` featuring the exact same character shown in BOTH reference images:
+1) Real photo: <PATH_DA_FOTO_REAL>
+2) Official HQ portrait: <PATH_DO_RETRATO_HQ>
+
+Strict layout & chroma-key requirements:
+- Pure solid flat #FF00FF bright magenta background across the ENTIRE 1:1 canvas (NO gradients, NO purple/pink/blue glow halos touching the magenta background, NO floor shadows, NO grid divider lines, NO text, NO numbers).
+- Styled in bold black ink outlines & crisp cel-shading (Shank / Guacamelee 2D comic-book game art).
+- Clean 2x2 layout of 4 FULL-BODY character sprites facing RIGHT, well-centered inside each quadrant with generous empty magenta margin around every sprite so none touch the quadrant edges or center lines:
+  - Top-Left (frame 0): Idle fighting stance facing right.
+  - Top-Right (frame 1): Forward running/sprinting pose facing right.
+  - Bottom-Left (frame 2): Heavy weapon/skill attack pose swinging right.
+  - Bottom-Right (frame 3): Dynamic mid-air jump / dodge pose facing right.
+```
+
+---
+
+## 4. Pipeline `scripts/process_sprites.py`
+Arquivos gerados em bruto ficam em `assets_raw/` (ignorados pelo Git no `.gitignore`), enquanto os PNGs processados vão para `assets/` (commitados no Git).
+
+O script executa automaticamente:
+1. **Remoção de fundo magenta (`#FF00FF`) por flood-fill + bolsões fechados** usando checagem de balanceamento `abs(r - b) < 45` (remove magenta puro sem corroer efeitos roxos/azulados nem brilho ciano).
+2. **Descontaminação anti-halo de 1px** nas bordas encostadas no transparente.
+3. **Agrupamento por 8-componentes conectados nos 4 quadrantes:** cada ilha de pixels (incluindo cabos, armas longas ou faíscas soltas) é atribuída ao quadrante âncora mais próximo para **nunca cortar armas** que ultrapassem ligeiramente os 50% do meio.
+4. **Redimensionamento proporcional (`LANCZOS`)** e alinhamento `bottom-center` em cada célula `256x256` da folha final `512x512`.
+
+Execução:
 ```bash
 python scripts/process_sprites.py
 ```
 
-O script realiza flood-fill a partir das bordas dos quadrantes, remove halo de cor residual (descontaminação de borda 1px), recorta a caixa delimitadora de cada quadro, redimensiona proporcionalmente e alinha na grade perfeita `512x512`.
+---
+
+## 5. Inventário Oficial de Assets (`assets/` — 16 PNGs)
+
+| Arquivo | Dimensão | Tipo | Personagem / Uso |
+| --- | --- | --- | --- |
+| `cledenir_portrait.png` / `cledenir_sheet.png` | `256x256` / `512x512` | Herói 1 | Cledenir — O Fantasma do PABX |
+| `thiago_portrait.png` / `thiago_sheet.png` | `256x256` / `512x512` | Herói 2 | Thiago — O Herói do Link (Up) |
+| `filipe_portrait.png` / `filipe_sheet.png` | `256x256` / `512x512` | Herói 3 | Filipe — O Cavaleiro do Prompt |
+| `bruno_portrait.png` / `bruno_sheet.png` | `256x256` / `512x512` | Herói 4 | Bruno — O Ceifador Tier 8.4 |
+| `paulo_portrait.png` / `paulo_sheet.png` | `256x256` / `512x512` | Herói 5 | Paulo — O Jounin da OLT |
+| `fernando_portrait.png` / `fernando_sheet.png` | `256x256` / `512x512` | NPC Mentor | Mestre Fernando — O Arquimago do NOC |
+| `enemy_drone_sheet.png` | `512x512` | Inimigo 1 | Botnet DDoS Gremlin |
+| `enemy_switch_sheet.png` | `512x512` | Inimigo 2 | Loop de Switch Brute |
+| `vfx_sheet.png` | `512x512` | VFX | Impactos, cortes e explosões HQ |
+| `noc_arena_bg.png` | `1280x720` | Cenário | Sala de Servidores do NOC (RL NET) |
 
 ---
 
-## 4. Tarefas Pendentes de Assets
-- [x] **Thiago — Sprite sheet `2x2` HQ (`assets/thiago_sheet.png`) + liberação na tela de seleção de herói** *(concluído com sprite sheet 2D HQ gerado em `512x512` RGBA).*
-- [x] **Mestre Fernando — Retrato HQ (`assets/fernando_portrait.png`)** *(concluído em `256x256` RGBA).*
-- [x] **Mestre Fernando — Sprite sheet `2x2` HQ (`assets/fernando_sheet.png`)** *(concluído em `512x512` RGBA).*
+## 6. Tarefas Pendentes de Assets
+- [x] **Thiago — Sprite sheet `2x2` HQ (`assets/thiago_sheet.png`)** *(concluído).*
+- [x] **Mestre Fernando — Retrato HQ & Sprite sheet `2x2` (`assets/fernando_*.png`)** *(concluído).*
+- [x] **Paulo — Retrato HQ & Sprite sheet `2x2` (`assets/paulo_*.png`)** *(concluído).*

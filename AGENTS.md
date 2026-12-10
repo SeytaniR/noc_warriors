@@ -57,3 +57,27 @@ Este documento define as regras obrigatórias para qualquer agente de IA ou dese
   3. Faça commit seguindo **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`).
   4. Execute `git push origin main` para manter o repositório no GitHub da conta `seytanir` **sempre atualizado**.
   5. Todo push para `main` dispara automaticamente o deploy para o **GitHub Pages** via `.github/workflows/deploy-pages.yml`; por isso, **nunca** dê push sem garantir `npm test` e `npm run build` verdes.
+
+---
+
+## 9. Protocolo de Cooperação Multi-IA & Anti-Regressão
+
+Este repositório é mantido em colaboração entre o proprietário e múltiplas IAs. Qualquer agente que assuma uma tarefa a partir da URL do GitHub **DEVE** seguir este protocolo:
+
+### 9.1 Ordem Obrigatória de Leitura Antes de Alterar Código
+1. `AGENTS.md` *(este arquivo — regras e invariantes)*
+2. `docs/ARCHITECTURE.md` *(mapa do ECS, contrato de eventos no `EventBus` e armadilhas conhecidas)*
+3. `docs/ASSETS_GUIDE.md` *(Bíblia de Arte 2D HQ, prompts padrão e pipeline `process_sprites.py`)*
+4. `docs/HOW_TO_ADD_CONTENT.md` *(checklists passo a passo para heróis, inimigos e upgrades)*
+5. `docs/GDD.md` *(design do jogo e elenco atual)*
+6. Execute `git pull --rebase origin main` e `git log -n 10 --oneline` para alinhar com os commits mais recentes.
+
+### 9.2 Invariantes Protegidos (Proibido Desfazer, Sobrescrever ou Quebrar)
+1. **Elenco & Assets Existentes:** Nunca remova, renomeie ou sobrescreva os 5 heróis jogáveis (`cledenir`, `thiago`, `filipe`, `bruno`, `paulo`), o NPC mentor (`fernando`), os 2 inimigos (`botnet_ddos`, `switch_loop`) ou os 16 PNGs finais em `assets/`.
+2. **Filipe (Nome & Tema Estrito):** O herói `filipe` é estritamente uma paródia **Batman + Vibe Code / Automação IA** (sem menções ou referências a CJ/GTA), com nome exibido curto **`FILIPE`** (sem sobrenome).
+3. **Rótulo Próprio na Barra de Especial:** Cada herói tem seu próprio nome de recurso especial via `furyLabelKey` em `src/data/heroes.js` (`FÚRIA SIP`, `ENERGIA SLA`, `TOKENS IA`, `FÚRIA T8.4`, `CHAKRA OLT`). Nunca reverta `#hud-fury-label` para um texto único fixo.
+4. **Raiz `assets/` Obrigatória:** Todas as imagens finais ficam na raiz `assets/` (nunca mova para `public/assets/`). O GitHub Pages pode servir a raiz da `main`, e `vite.config.js` copia `assets/` -> `dist/assets/` via plugin `copyStaticGameAssets()`.
+5. **Estilo Visual & Proibição de Placeholder SVG:** Nunca altere o estilo visual (*Shank* / *Guacamelee* 2D HQ estilizado) para pixel art, 3D ou vetores/SVG improvisados quando houver erro `429`/`503` na geração de imagem.
+6. **`World.addComponent` não encadeia:** `World.addComponent(id, name, data)` retorna o ID numérico `id`, nunca `this` ou a entidade. Sempre chame como statements separados.
+7. **Navegador Estritamente Headless:** Toda inspeção ou teste automatizado em navegador deve rodar em modo oculto (`--headless=new`); é proibido abrir janelas visíveis na tela do usuário.
+8. **Portão de Qualidade:** Nunca faça `push` para `main` se `npm test` (atualmente 24 testes em `tests/*.test.js`) ou `npm run build` falhar.
