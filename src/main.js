@@ -182,10 +182,13 @@ async function bootstrap() {
     gameState = 'gameover';
     gameLoop.setPaused(true);
     music.stop();
+    const runSummary = scene.getRunSummary();
+    eventBus.emit('ranking:runCompleted', runSummary);
     modals.showGameOver({
       wave: scene.waveSystem.wave,
       score,
-      bestCombo
+      bestCombo,
+      runSummary
     });
   });
 

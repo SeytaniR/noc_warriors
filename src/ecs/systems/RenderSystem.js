@@ -362,7 +362,19 @@ export class RenderSystem {
           ctx.restore();
         }
 
-        if (health.current < health.max) {
+        if (ai.isBoss) {
+          const barW = 110;
+          const barH = 10;
+          const bx = tr.x - barW * 0.5;
+          const by = tr.y - sprite.drawHeight - 10;
+          ctx.fillStyle = '#06080f';
+          ctx.fillRect(bx - 3, by - 3, barW + 6, barH + 6);
+          ctx.strokeStyle = '#ffd400';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(bx - 2, by - 2, barW + 4, barH + 4);
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(bx, by, barW * Math.max(0, health.current / health.max), barH);
+        } else if (health.current < health.max) {
           const barW = 54;
           const barH = 7;
           const bx = tr.x - barW * 0.5;

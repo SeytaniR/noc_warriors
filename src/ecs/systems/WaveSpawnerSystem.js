@@ -1,12 +1,20 @@
 /**
  * @file WaveSpawnerSystem.js
- * @description Manages escalating NOC incident waves (chamados críticos).
- * Spawns Field Technicians (`field_tech`) equipped with EPIs & orange ladders on
- * floor and rack spawn points, summons Mestre Fernando between cleared waves,
- * and emits wave lifecycle events.
+ * @description Manages procedural NOC incident stages (fases procedurais).
+ * Drafts escalating enemy compositions from eligible `ENEMIES` archetypes,
+ * triggers end-of-stage bosses from the `BOSSES` pool when populated,
+ * summons Mestre Fernando between cleared stages for roguelite progression,
+ * and emits stage/wave lifecycle events.
  */
 
-import { spawnEnemy } from '../../factories/EnemyFactory.js';
+import {
+  BOSSES,
+  ENEMIES,
+  getEligibleBossPool,
+  getEligibleEnemyPool
+} from '../../data/enemies.js';
+import { generateStagePlan } from '../../data/stages.js';
+import { spawnBoss, spawnEnemy } from '../../factories/EnemyFactory.js';
 import { spawnMentorFernando } from '../../factories/NpcFactory.js';
 import { spawnComicPopup, spawnShockRing, spawnSparks } from '../../factories/VfxFactory.js';
 
@@ -18,15 +26,31 @@ export class WaveSpawnerSystem {
    * @param {object} arenaConfig - Arena layout with spawn points.
    * @param {import('../../i18n/I18nManager.js').I18nManager} i18n - Localized wave banners.
    * @param {import('../../core/EventBus.js').EventBus | null} [eventBus=null] - Shared event bus.
+   * @param {object} [options={}] - Optional custom pools / deterministic RNG injection.
+   * @param {Record<string, object>} [options.enemyRegistry=ENEMIES] - Enemy pool registry.
+   * @param {Record<string, object>} [options.bossRegistry=BOSSES] - End-of-stage boss pool registry.
+   * @param {() => number} [options.rng=Math.random] - Random source in [0, 1).
    */
-  constructor(arenaConfig, i18n, eventBus = null) {
+  constructor(arenaConfig, i18n, eventBus = null, options = {}) {
     this.arena = arenaConfig;
     this.i18n = i18n;
     this.eventBus = eventBus;
+    this.enemyRegistry = options.enemyRegistry ?? ENEMIES;
+    this.bossRegistry = options.bossRegistry ?? BOSSES;
+    this.rng = options.rng ?? Math.random;
+
     this.wave = 0;
     this.spawnQueue = [];
     this.spawnCooldown = 0;
     this.betweenWaveTimer = 0.6;
+    /** @type {object | null} Current procedural stage blueprint */
+    this.currentStagePlan = null;
+    /** @type {'idle' | 'enemies' | 'boss' | 'mentor'} Active phase within the stage */
+    this.stagePhase = 'idle';
+    /** @type {string | null} Boss ID queued to spawn when stage regular enemies clear */
+    this.pendingBossId = null;
+    /** @type {number} Last stage number for which an end-of-stage boss spawned */
+    this.bossSpawnedForWave = 0;
     /** @type {boolean} True while Mestre Fernando is awaiting player interaction */
     this.awaitingMentor = false;
     /** @type {number} Last wave for which Mestre Fernando already spawned */
@@ -41,13 +65,17 @@ export class WaveSpawnerSystem {
   }
 
   /**
-   * Reset wave and mentor progression state when restarting a run.
+   * Reset procedural stage, boss, and mentor progression state when restarting a run.
    */
   reset() {
     this.wave = 0;
     this.spawnQueue = [];
     this.spawnCooldown = 0;
     this.betweenWaveTimer = 0.5;
+    this.currentStagePlan = null;
+    this.stagePhase = 'idle';
+    this.pendingBossId = null;
+    this.bossSpawnedForWave = 0;
     this.awaitingMentor = false;
     this.mentorSpawnedForWave = 0;
   }
@@ -70,23 +98,32 @@ export class WaveSpawnerSystem {
     });
 
     if (this.spawnQueue.length > 0) {
+      const diff = this.currentStagePlan?.difficulty;
+      const maxConcurrent = diff?.maxConcurrent ?? 7;
       this.spawnCooldown -= dt;
-      if (this.spawnCooldown <= 0 && aliveEnemies.length < 7) {
+      if (this.spawnCooldown <= 0 && aliveEnemies.length < maxConcurrent) {
         const nextType = this.spawnQueue.shift();
         const pt = this._pickSpawnPoint(pTr.x);
-        spawnEnemy(world, nextType, pt.x, pt.y, this.wave);
-        this.spawnCooldown = Math.max(0.55, 1.35 - this.wave * 0.08);
+        spawnEnemy(world, nextType, pt.x, pt.y, diff ?? this.wave, this.enemyRegistry);
+        this.spawnCooldown = diff?.spawnInterval ?? Math.max(0.55, 1.35 - this.wave * 0.08);
       }
       return;
     }
 
     if (aliveEnemies.length === 0) {
-      // Summon Mestre Fernando at the end of every cleared wave until dismissed
+      // Spawn queued end-of-stage Boss (when BOSSES pool is populated) before Mestre Fernando
+      if (this.wave > 0 && this.pendingBossId && this.bossSpawnedForWave < this.wave) {
+        this._spawnStageBoss(world, pTr);
+        return;
+      }
+
+      // Summon Mestre Fernando at the end of every cleared stage until dismissed
       if (this.wave > 0) {
         if (this.awaitingMentor) {
           return;
         }
         if (this.mentorSpawnedForWave < this.wave) {
+          this.stagePhase = 'mentor';
           this._summonMentorFernando(world, pHealth, pTr);
           return;
         }
@@ -139,28 +176,75 @@ export class WaveSpawnerSystem {
   }
 
   /**
-   * Build the next NOC incident wave composition.
+   * Spawn the drafted end-of-stage Boss from `BOSSES` once regular stage enemies are defeated.
+   */
+  _spawnStageBoss(world, pTr) {
+    const bossId = this.pendingBossId;
+    this.pendingBossId = null;
+    this.bossSpawnedForWave = this.wave;
+    this.stagePhase = 'boss';
+
+    if (!bossId) return;
+
+    const halfWidth = this.arena.width * 0.5;
+    const rawX = pTr.x <= halfWidth ? this.arena.width - 260 : 260;
+    const spawnX = Math.max(180, Math.min(this.arena.width - 180, rawX));
+    const spawnY = this.arena.floorY;
+
+    const bossEntityId = spawnBoss(
+      world,
+      bossId,
+      spawnX,
+      spawnY,
+      this.currentStagePlan?.difficulty ?? this.wave,
+      this.bossRegistry
+    );
+    if (bossEntityId === null) return;
+
+    world.eventBus.emit('stage:bossSpawn', {
+      wave: this.wave,
+      stage: this.wave,
+      bossId,
+      entityId: bossEntityId
+    });
+    world.eventBus.emit('sfx:npcAppear');
+    spawnShockRing(world, spawnX, spawnY - 70, 180, '#ff3b30', 0.5);
+    spawnSparks(world, spawnX, spawnY - 70, '#ffd400', 18);
+    spawnComicPopup(
+      world,
+      spawnX,
+      spawnY - 185,
+      this.i18n.t('callouts.bossIncoming'),
+      '#ff3b30',
+      30
+    );
+  }
+
+  /**
+   * Procedurally generate and start the next NOC incident stage.
    */
   _startNextWave(world, pHealth, pTr) {
     this.wave += 1;
-    const techCount = 1 + Math.ceil(this.wave * 0.75);
-    const salesCount = Math.max(1, Math.floor((this.wave + 1) * 0.65));
+    const plan = generateStagePlan(this.wave, {
+      enemyPool: getEligibleEnemyPool(this.wave, this.enemyRegistry),
+      bossPool: getEligibleBossPool(this.wave, this.bossRegistry),
+      rng: this.rng
+    });
 
-    const queue = [];
-    for (let i = 0; i < techCount; i++) queue.push('field_tech');
-    for (let i = 0; i < salesCount; i++) queue.push('sales_rep');
-
-    // Shuffle wave mix cleanly
-    for (let i = queue.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [queue[i], queue[j]] = [queue[j], queue[i]];
-    }
-
-    this.spawnQueue = queue;
+    this.currentStagePlan = plan;
+    this.spawnQueue = [...plan.enemyQueue];
+    this.pendingBossId = plan.bossId;
+    this.stagePhase = 'enemies';
     this.spawnCooldown = 0.2;
     this.betweenWaveTimer = 1.8;
 
-    world.eventBus.emit('wave:start', { wave: this.wave });
+    world.eventBus.emit('wave:start', {
+      wave: this.wave,
+      stage: this.wave,
+      difficulty: plan.difficulty,
+      hasBoss: plan.hasBoss,
+      bossId: plan.bossId
+    });
     spawnComicPopup(
       world,
       pTr.x,

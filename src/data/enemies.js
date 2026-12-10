@@ -1,15 +1,44 @@
 /**
  * @file enemies.js
- * @description Pure gameplay data & balancing table for NOC incident enemy archetypes.
+ * @description Pure gameplay data & balancing table for NOC incident enemy and boss pools.
  */
 
 /**
- * Enemy definitions keyed by archetype ID.
+ * @typedef {object} BossDefinition
+ * @property {string} id - Unique boss archetype ID (e.g., `'firewall_titan'`).
+ * @property {string} sheetKey - Registered sprite sheet asset key (`2x2` `512x512` RGBA PNG).
+ * @property {true} isBoss - Marks entity as end-of-stage boss (`ai.isBoss = true`).
+ * @property {number} minStage - Earliest procedural stage where this boss can be drafted.
+ * @property {number} spawnWeight - Relative draft weight in the eligible boss pool.
+ * @property {number} maxHp - Base max HP before `computeStageDifficulty` scaling.
+ * @property {number} moveSpeed - Base horizontal chase speed (px/s).
+ * @property {number} damage - Base attack damage before stage scaling.
+ * @property {number} attackRange - Engagement range in world pixels.
+ * @property {number} telegraphDuration - Attack telegraph windup in seconds.
+ * @property {number} attackDuration - Active strike duration in seconds.
+ * @property {number} recoverDuration - Post-attack vulnerability window in seconds.
+ * @property {number} scoreValue - Base SLA points awarded on boss defeat (multiplied by `scoreMult` + combo).
+ * @property {{ width: number, height: number }} collider - Physics/hurtbox dimensions.
+ * @property {{ drawWidth: number, drawHeight: number }} sprite - Canvas draw dimensions.
+ * @property {boolean} [ranged] - Optional ranged attack flag.
+ * @property {number} [projectileSpeed] - Projectile speed if ranged.
+ * @property {number} [projectileLife] - Projectile lifetime in seconds if ranged.
+ * @property {Array<object>} [phases] - Optional HP-threshold boss phase overrides for future AiSystem behaviors.
+ * @property {string} [calloutKey] - Optional localized comic callout key.
+ * @property {string} [titleKey] - Optional localized boss nameplate key (`enemies.<id>`).
+ */
+
+/**
+ * Enemy pool definitions keyed by archetype ID.
  */
 export const ENEMIES = {
   field_tech: {
     id: 'field_tech',
     sheetKey: 'field_tech_sheet',
+    role: 'melee',
+    spawnWeight: 1.15,
+    minStage: 1,
+    isBoss: false,
     maxHp: 96,
     moveSpeed: 168,
     damage: 16,
@@ -24,6 +53,10 @@ export const ENEMIES = {
   sales_rep: {
     id: 'sales_rep',
     sheetKey: 'sales_rep_sheet',
+    role: 'ranged',
+    spawnWeight: 0.95,
+    minStage: 1,
+    isBoss: false,
     maxHp: 68,
     moveSpeed: 185,
     damage: 12,
@@ -39,3 +72,36 @@ export const ENEMIES = {
     sprite: { drawWidth: 142, drawHeight: 142 }
   }
 };
+
+/**
+ * End-of-stage Boss Pool keyed by boss ID.
+ * Currently empty while future HQ bosses are designed; `WaveSpawnerSystem`
+ * and `generateStagePlan` automatically draft & spawn eligible bosses here
+ * at the end of a stage once entries matching {@link BossDefinition} are registered.
+ * @type {Record<string, BossDefinition>}
+ */
+export const BOSSES = {};
+
+/**
+ * Return all non-boss enemies unlocked for `stageNumber`.
+ * @param {number} [stageNumber=1] - Current procedural stage number.
+ * @param {Record<string, object>} [registry=ENEMIES] - Enemy definition map.
+ * @returns {Array<object>} Eligible enemy definitions.
+ */
+export function getEligibleEnemyPool(stageNumber = 1, registry = ENEMIES) {
+  return Object.values(registry).filter(
+    (entry) => !entry.isBoss && (entry.minStage ?? 1) <= stageNumber
+  );
+}
+
+/**
+ * Return all end-of-stage bosses unlocked for `stageNumber`.
+ * @param {number} [stageNumber=1] - Current procedural stage number.
+ * @param {Record<string, BossDefinition>} [registry=BOSSES] - Boss definition map.
+ * @returns {Array<BossDefinition>} Eligible boss definitions.
+ */
+export function getEligibleBossPool(stageNumber = 1, registry = BOSSES) {
+  return Object.values(registry).filter(
+    (entry) => (entry.minStage ?? 1) <= stageNumber
+  );
+}

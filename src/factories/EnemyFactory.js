@@ -1,9 +1,11 @@
 /**
  * @file EnemyFactory.js
- * @description Entity factory assembling NOC incident enemy entities from data tables.
+ * @description Entity factory assembling NOC incident enemy and end-of-stage boss
+ * entities from data tables with procedural stage difficulty scaling.
  */
 
-import { ENEMIES } from '../data/enemies.js';
+import { BOSSES, ENEMIES } from '../data/enemies.js';
+import { computeStageDifficulty } from '../data/stages.js';
 import { createTransform } from '../ecs/components/TransformComponent.js';
 import { createPhysics } from '../ecs/components/PhysicsComponent.js';
 import { createCollider } from '../ecs/components/ColliderComponent.js';
@@ -13,19 +15,43 @@ import { createSprite } from '../ecs/components/SpriteComponent.js';
 import { createAi } from '../ecs/components/AiComponent.js';
 
 /**
- * Spawn an enemy entity into the given ECS World with optional wave scaling.
+ * Shared ECS assembly helper for regular enemies and end-of-stage bosses.
  * @param {import('../ecs/World.js').World} world - Active ECS World.
- * @param {string} archetype - Enemy key (`'field_tech'`).
+ * @param {object} cfg - Enemy or boss configuration entry.
  * @param {number} x - Spawn X coordinate.
  * @param {number} y - Spawn Y coordinate.
- * @param {number} [wave=1] - Current wave number for gentle HP scaling.
- * @returns {number} Newly created enemy entity ID.
+ * @param {number | import('../data/stages.js').StageDifficulty} [stageOrDifficulty=1] - Stage number or precomputed difficulty object.
+ * @param {boolean} [isBossOverride=false] - Force boss flag when spawned via `spawnBoss`.
+ * @returns {number} Newly created entity ID.
  */
-export function spawnEnemy(world, archetype, x, y, wave = 1) {
-  const cfg = ENEMIES[archetype] ?? ENEMIES.field_tech;
-  // Scale HP gently (+12% per wave after Wave 1) so late waves feel heroic yet fair
-  const hpScale = 1 + Math.max(0, wave - 1) * 0.12;
-  const maxHp = Math.round(cfg.maxHp * hpScale);
+function assembleHostileEntity(
+  world,
+  cfg,
+  x,
+  y,
+  stageOrDifficulty = 1,
+  isBossOverride = false
+) {
+  const diff =
+    typeof stageOrDifficulty === 'number'
+      ? computeStageDifficulty(stageOrDifficulty)
+      : stageOrDifficulty ?? computeStageDifficulty(1);
+
+  const maxHp = Math.max(1, Math.round(cfg.maxHp * (diff.hpMult ?? 1)));
+  const damage = Math.max(1, Math.round(cfg.damage * (diff.damageMult ?? 1)));
+  const moveSpeed = Math.max(40, Math.round(cfg.moveSpeed * (diff.speedMult ?? 1)));
+  const telegraphDuration = Number(
+    (cfg.telegraphDuration * (diff.telegraphMult ?? 1)).toFixed(3)
+  );
+  const recoverDuration = Number(
+    (cfg.recoverDuration * (diff.recoverMult ?? 1)).toFixed(3)
+  );
+  const scoreValue = Math.max(
+    1,
+    Math.round(cfg.scoreValue * (diff.scoreMult ?? 1))
+  );
+  const isBoss = Boolean(isBossOverride || cfg.isBoss);
+
   const id = world.createEntity();
 
   world.addComponent(id, 'transform', createTransform({ x, y, facing: -1 }));
@@ -43,7 +69,7 @@ export function spawnEnemy(world, archetype, x, y, wave = 1) {
   world.addComponent(
     id,
     'combat',
-    createCombat({ team: 'enemy', baseDamage: cfg.damage })
+    createCombat({ team: 'enemy', baseDamage: damage })
   );
   world.addComponent(
     id,
@@ -60,14 +86,61 @@ export function spawnEnemy(world, archetype, x, y, wave = 1) {
     'ai',
     createAi({
       archetype: cfg.id,
-      moveSpeed: cfg.moveSpeed,
+      isBoss,
+      moveSpeed,
       attackRange: cfg.attackRange,
-      telegraphDuration: cfg.telegraphDuration,
+      telegraphDuration,
       attackDuration: cfg.attackDuration,
-      recoverDuration: cfg.recoverDuration,
-      scoreValue: cfg.scoreValue
+      recoverDuration,
+      scoreValue
     })
   );
 
   return id;
+}
+
+/**
+ * Spawn an enemy entity into the given ECS World with progressive stage scaling.
+ * @param {import('../ecs/World.js').World} world - Active ECS World.
+ * @param {string} archetype - Enemy key from `ENEMIES`.
+ * @param {number} x - Spawn X coordinate.
+ * @param {number} y - Spawn Y coordinate.
+ * @param {number | import('../data/stages.js').StageDifficulty} [stageOrDifficulty=1] - Current stage number or difficulty snapshot.
+ * @param {Record<string, object>} [registry=ENEMIES] - Enemy definition map.
+ * @returns {number} Newly created enemy entity ID.
+ */
+export function spawnEnemy(
+  world,
+  archetype,
+  x,
+  y,
+  stageOrDifficulty = 1,
+  registry = ENEMIES
+) {
+  const cfg = registry[archetype] ?? ENEMIES[archetype] ?? ENEMIES.field_tech;
+  return assembleHostileEntity(world, cfg, x, y, stageOrDifficulty, false);
+}
+
+/**
+ * Spawn an end-of-stage Boss entity from `BOSSES` (or an injected boss registry).
+ * Returns `null` safely if `bossId` is missing from the registry.
+ * @param {import('../ecs/World.js').World} world - Active ECS World.
+ * @param {string} bossId - Boss key from `BOSSES`.
+ * @param {number} x - Spawn X coordinate.
+ * @param {number} y - Spawn Y coordinate.
+ * @param {number | import('../data/stages.js').StageDifficulty} [stageOrDifficulty=1] - Current stage number or difficulty snapshot.
+ * @param {Record<string, import('../data/enemies.js').BossDefinition>} [bossRegistry=BOSSES] - Boss definition map.
+ * @returns {number | null} Newly created boss entity ID, or null if unavailable.
+ */
+export function spawnBoss(
+  world,
+  bossId,
+  x,
+  y,
+  stageOrDifficulty = 1,
+  bossRegistry = BOSSES
+) {
+  const cfg = bossRegistry?.[bossId];
+  if (!cfg) return null;
+  return assembleHostileEntity(world, cfg, x, y, stageOrDifficulty, true);
 }

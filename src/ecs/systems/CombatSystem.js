@@ -298,10 +298,12 @@ export class CombatSystem {
             );
           }
           aPc.score += points;
+          aPc.enemiesDefeated = (aPc.enemiesDefeated ?? 0) + 1;
         }
         spawnSparks(world, tTr.x, tTr.y - 55, '#ff6b4a', 14);
         this.eventBus.emit('combat:enemyDefeated', {
           archetype: tAi.archetype,
+          isBoss: Boolean(tAi.isBoss),
           points
         });
         world.destroyEntity(targetId);
@@ -316,7 +318,8 @@ export class CombatSystem {
         tHealth.dead = true;
         this.eventBus.emit('game:over', {
           score: tPc.score,
-          bestCombo: tCombat.bestCombo
+          bestCombo: tCombat.bestCombo,
+          enemiesDefeated: tPc.enemiesDefeated ?? 0
         });
       }
     }

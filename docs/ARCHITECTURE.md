@@ -55,12 +55,13 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
   - `heroes.js`: Stats, combos, cooldowns, `furyLabelKey`, `skillKeys`, `touchKeys` dos 5 heróis.
   - `pets.js`: Stats e buffs dos 2 estagiários-pet (`gilbert`, `joao`).
   - `voices.js`: Manifesto dos 28 clipes de voz em inglês (`assets/voices/*.mp3`) e das trilhas sonoras de Menu/Batalha (`assets/music/*.mp3`).
-  - `enemies.js`: Arquétipos `field_tech` (Técnico de Campo com EPIs e escada laranja) e `sales_rep` (Vendedor de Internet ranged de curto alcance com folhas de O.S).
+  - `enemies.js`: Pools `ENEMIES` (`field_tech`, `sales_rep` com pesos/roles/`minStage`) e `BOSSES` (vazia e documentada via `BossDefinition`, pronta para chefes futuros), mais helpers `getEligibleEnemyPool` e `getEligibleBossPool`.
+  - `stages.js`: Gerador procedural de fases (`computeStageDifficulty`, `rollEnemiesFromPool`, `rollBossFromPool`, `generateStagePlan`), escalando HP, dano, velocidade, telégrafo, recuperação, simultaneidade e pontuação por fase.
   - `arenaLayout.js`: Dimensões `1680x760`, piso `floorY: 660`, plataformas one-way, spawn points e `mentorSpawn`.
   - `upgrades.js`: Catálogo de 8 Upgrades de Conhecimento roguelite + `FERNANDO_QUOTE_KEYS`.
 
 - **`src/factories/`**
-  - `HeroFactory.js` (`spawnHero`), `PetFactory.js` (`spawnPet`), `EnemyFactory.js` (`spawnEnemy`), `NpcFactory.js` (`spawnMentorFernando`), `VfxFactory.js` (`spawnVfxBurst`, `spawnSparks`, `spawnShockRing`, `spawnComicPopup`).
+  - `HeroFactory.js` (`spawnHero`), `PetFactory.js` (`spawnPet`), `EnemyFactory.js` (`spawnEnemy`, `spawnBoss` com escala de fase), `NpcFactory.js` (`spawnMentorFernando`), `VfxFactory.js` (`spawnVfxBurst`, `spawnSparks`, `spawnShockRing`, `spawnComicPopup`).
 
 - **`src/audio/` (Web Audio API + Vozes & Trilhas MP3)**
   - `AudioEngine.js`, `SfxSynth.js` (SFX 100% procedurais), `VoiceManager.js` (28 falas em inglês sem sobreposição), `MusicSynth.js` (trilhas `menu_theme.mp3` / `battle_theme.mp3` com ducking + chimes procedurais de Hold Music).
@@ -84,15 +85,17 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
 | `ui:pauseGame` / `ui:resumeGame` / `ui:mainMenu` | `ModalController` | `main.js` | `void` |
 | `ui:interactNpc` | `HudController` | `NpcSystem` | `void` |
 | `ui:pickUpgrade` | `ModalController` | `main.js` | `{ upgradeId }` |
-| `hud:update` | `NocArenaScene` | `HudController` | snapshot HP/Fury/wave/score/combo/knowledgeLevel/shieldCharges/cooldowns |
+| `hud:update` | `NocArenaScene` | `HudController` | snapshot HP/Fury/wave/stagePhase/difficultyTier/score/combo/knowledgeLevel/shieldCharges/cooldowns |
 | `npc:proximity` | `NpcSystem`, `main.js` | `HudController` | `{ inRange, npcId }` |
 | `npc:openDialogue` | `NpcSystem` | `main.js` -> `ModalController` | `{ npcId, waveCleared, quoteKey, upgrades }` |
 | `mentor:selectUpgrade` | `main.js` | `NpcSystem` | `{ upgradeId }` |
 | `mentor:dismissed` | `NpcSystem` | `WaveSpawnerSystem` | `{ waveCleared }` |
 | `combat:applyDirectHit` | Skills / `ProjectileSystem` | `CombatSystem` | `{ attackerId, targetId, damage, knockbackX, knockbackY, heavy }` |
-| `combat:hit` / `combat:playerHurt` / `combat:enemyDefeated` | `CombatSystem` | `SfxSynth` | `{ heavy, damage, targetId }` / `{ damage }` / `{ archetype, points }` |
-| `wave:start` | `WaveSpawnerSystem` | `SfxSynth` | `{ wave }` |
-| `game:over` | `CombatSystem` | `main.js` | `{ score, bestCombo }` |
+| `combat:hit` / `combat:playerHurt` / `combat:enemyDefeated` | `CombatSystem` | `SfxSynth` | `{ heavy, damage, targetId }` / `{ damage }` / `{ archetype, isBoss, points }` |
+| `wave:start` | `WaveSpawnerSystem` | `SfxSynth` | `{ wave, stage, difficulty, hasBoss, bossId }` |
+| `stage:bossSpawn` | `WaveSpawnerSystem` | Futuro HUD/VFX de Chefe | `{ wave, stage, bossId, entityId }` |
+| `game:over` | `CombatSystem` | `main.js` | `{ score, bestCombo, enemiesDefeated }` |
+| `ranking:runCompleted` | `main.js` | Futuro Ranking Online | `{ heroId, petId, stage, stagesCleared, score, bestCombo, enemiesDefeated, knowledgeLevel, difficultyTier, timestamp }` |
 | `camera:shake` | `CombatSystem` / Skills / `ProjectileSystem` | `CameraSystem` | `{ amount }` |
 | `music:holdMode` | Skills / `PlayerInputSystem` | `MusicSynth` | `{ active }` |
 | `i18n:changed` | `I18nManager` | `ModalController`, `HudController` | `{ locale }` |

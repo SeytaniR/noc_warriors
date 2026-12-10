@@ -28,6 +28,7 @@ export function createPlayerControl({
     attackBufferTimer: 0,
     dashTimer: 0,
     dashDir: 1,
-    score: 0
+    score: 0,
+    enemiesDefeated: 0
   };
 }

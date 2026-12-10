@@ -44,11 +44,23 @@ Suponha que o novo herói tenha ID `<id>` (ex.: `marcos`). Siga **todos** os pas
 
 ## 2. Como Adicionar um Novo Inimigo ou Chefe
 
+### A) Novo Inimigo Regular (`ENEMIES` em `src/data/enemies.js`)
 1. **Arte HQ:** Gere `<enemy>_sheet_raw.jpg` (`2x2` sobre `#FF00FF`: `0` idle, `1` move, `2` attack, `3` hurt) e processe com `scripts/process_sprites.py` para `assets/<enemy>_sheet.png`.
-2. **Dados (`src/data/enemies.js`):** Defina HP, velocidade, alcance de ataque, dano, `telegraphDuration`, `scoreValue`, `collider` e `sprite`.
-3. **IA & Spawn:**
-   - Adicione comportamento específico (ou chefe periódico a cada X waves) em `src/ecs/systems/AiSystem.js` e `src/ecs/systems/WaveSpawnerSystem.js`.
-   - Registre o nome localizado em `enemies.<key>` nos 3 JSONs de `src/i18n/locales/` e o sprite sheet no `ASSET_MANIFEST` em `src/main.js`.
+2. **Dados (`src/data/enemies.js`):** Defina `role`, `spawnWeight`, `minStage`, `isBoss: false`, `maxHp`, `moveSpeed`, `damage`, `attackRange`, `telegraphDuration`, `attackDuration`, `recoverDuration`, `scoreValue`, `collider` e `sprite`. O gerador procedural `generateStagePlan` (`src/data/stages.js`) passa a sortear o inimigo automaticamente ao atingir `minStage`.
+3. **IA, Manifesto & Locales:** Adicione qualquer comportamento especial em `src/ecs/systems/AiSystem.js`, registre `<enemy>_sheet` em `ASSET_MANIFEST` (`src/main.js`) e adicione `enemies.<key>` nos 3 JSONs de `src/i18n/locales/`.
+
+### B) Como Adicionar um Novo Chefe na Pool (`BOSSES` em `src/data/enemies.js`)
+A arquitetura já sorteia e invoca um chefe ao final da fase sempre que `BOSSES` tiver entradas elegíveis para `stageNumber`:
+1. **Arte HQ (`512x512`):** Crie `assets/<boss>_sheet.png` (`2x2`: `0` idle, `1` move, `2` attack, `3` hurt) com proporções maiores (`drawWidth` / `drawHeight` tipicamente `190`–`240`) e registre em `ASSET_MANIFEST` (`src/main.js`).
+2. **Contrato `BossDefinition` em `BOSSES` (`src/data/enemies.js`):**
+   - Campos obrigatórios: `id`, `sheetKey`, `isBoss: true`, `minStage` (ex.: `2` ou `3`), `spawnWeight`, `maxHp`, `moveSpeed`, `damage`, `attackRange`, `telegraphDuration`, `attackDuration`, `recoverDuration`, `scoreValue`, `collider`, `sprite`.
+   - Campos opcionais: `ranged`, `projectileSpeed`, `projectileLife`, `phases`, `calloutKey`, `titleKey`.
+3. **Ciclo Automático na Arena:**
+   - `WaveSpawnerSystem._startNextWave` chama `generateStagePlan` -> `rollBossFromPool(wave)` e armazena `pendingBossId`.
+   - Assim que todos os inimigos regulares da fase caírem, `WaveSpawnerSystem._spawnStageBoss` chama `spawnBoss(world, bossId, ...)` aplicando o multiplicador da fase (`computeStageDifficulty`), emitindo `stage:bossSpawn` e exibindo barra de HP dourada (`ai.isBoss === true`) no `RenderSystem`.
+   - Mestre Fernando só aparece (`stagePhase = 'mentor'`) **após** a derrota do chefe.
+4. **IA & Pontuação:** Use `CombatSystem` (combo + `scoreValue * diff.scoreMult` + `isBoss: true` no evento `combat:enemyDefeated`) e adicione comportamentos/fases especiais do chefe em `AiSystem.js` verificando `ai.isBoss` ou `ai.archetype === '<boss>'`.
+5. **Localização & Testes:** Traduza `enemies.<boss>` (e eventual `calloutKey`) nos 3 idiomas e valide no `tests/stages.test.js` (já existe cobertura para fluxo completo de chefe injetado).
 
 ---
 

@@ -169,6 +169,8 @@ export class NocArenaScene {
       holdMusicActive: c.holdMusicTimer > 0,
       parryActive: c.parryTimer > 0,
       wave: this.waveSystem.wave,
+      stagePhase: this.waveSystem.stagePhase,
+      difficultyTier: this.waveSystem.currentStagePlan?.difficulty?.tier ?? 'normal',
       score: pc.score,
       combo: c.comboCount,
       bestCombo: c.bestCombo,
@@ -180,6 +182,46 @@ export class NocArenaScene {
       petDamageBuffTimer: c.petDamageBuffTimer ?? 0,
       cooldowns: { ...c.cooldowns }
     });
+  }
+
+  /**
+   * Build a serializable run-summary payload ready for future online ranking/leaderboards.
+   * Preserves SLA score, max combo, stage reached, stages cleared, and Fernando upgrade depth.
+   * @returns {{
+   *   heroId: string,
+   *   petId: string,
+   *   stage: number,
+   *   stagesCleared: number,
+   *   score: number,
+   *   bestCombo: number,
+   *   enemiesDefeated: number,
+   *   knowledgeLevel: number,
+   *   difficultyTier: string,
+   *   timestamp: number
+   * }} Serializable run summary record.
+   */
+  getRunSummary() {
+    const c = this.heroId !== null ? this.world.getComponent(this.heroId, 'combat') : null;
+    const pc = this.heroId !== null ? this.world.getComponent(this.heroId, 'playerControl') : null;
+    const upg = this.heroId !== null ? this.world.getComponent(this.heroId, 'upgradeStats') : null;
+    const currentStage = this.waveSystem.wave;
+    const stagesCleared =
+      this.waveSystem.mentorSpawnedForWave >= currentStage && currentStage > 0
+        ? currentStage
+        : Math.max(0, currentStage - 1);
+
+    return {
+      heroId: pc?.heroId ?? this.selectedHeroId,
+      petId: this.selectedPetId,
+      stage: currentStage,
+      stagesCleared,
+      score: pc?.score ?? 0,
+      bestCombo: c?.bestCombo ?? 0,
+      enemiesDefeated: pc?.enemiesDefeated ?? 0,
+      knowledgeLevel: upg?.level ?? 0,
+      difficultyTier: this.waveSystem.currentStagePlan?.difficulty?.tier ?? 'normal',
+      timestamp: Date.now()
+    };
   }
 
   /**

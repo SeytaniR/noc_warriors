@@ -6,7 +6,8 @@
 /**
  * Create an Ai component.
  * @param {object} [opts={}] - Enemy archetype AI settings.
- * @param {string} [opts.archetype='botnet_ddos'] - Archetype key ('botnet_ddos' | 'switch_loop').
+ * @param {string} [opts.archetype='field_tech'] - Archetype key ('field_tech' | 'sales_rep' | future boss ID).
+ * @param {boolean} [opts.isBoss=false] - True when spawned from the end-of-stage BOSSES pool.
  * @param {number} [opts.moveSpeed=170] - Patrol/chase speed (px/s).
  * @param {number} [opts.attackRange=75] - Horizontal range to trigger attack telegraph.
  * @param {number} [opts.telegraphDuration=0.35] - Windup time before strike.
@@ -16,7 +17,8 @@
  * @returns {object} Plain Ai component object.
  */
 export function createAi({
-  archetype = 'botnet_ddos',
+  archetype = 'field_tech',
+  isBoss = false,
   moveSpeed = 170,
   attackRange = 75,
   telegraphDuration = 0.35,
@@ -26,6 +28,7 @@ export function createAi({
 } = {}) {
   return {
     archetype,
+    isBoss,
     moveSpeed,
     attackRange,
     telegraphDuration,

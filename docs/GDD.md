@@ -84,7 +84,11 @@ O jogador escolhe **1 Herói + 1 Estagiário-Pet** antes de iniciar a partida (a
 
 ## 5. Arena Atual: Sala de Servidores do NOC (RL NET)
 - Espaço `1680x760` com piso principal e 3 plataformas de racks de servidores (plataformas *one-way* atravessáveis por baixo e com drop-through).
-- Sistema de ondas progressivas (`WaveSpawnerSystem`): cada onda representa um novo chamado crítico de incidente, aumentando contagem e variedade de inimigos e invocando o Mestre Fernando entre as ondas.
+- **Fases Procedurais (`stages.js` + `WaveSpawnerSystem`):**
+  1. Cada fase sorteia inimigos elegíveis da pool `ENEMIES` com pesos e viés procedural para variar a composição de combate.
+  2. Quando todos os inimigos comuns da fase caem e há chefes elegíveis na pool `BOSSES`, o chefe sorteado é invocado ao final da fase (`stagePhase = 'boss'`), recebendo escala progressiva e barra de HP destacada.
+  3. Após concluir a fase (e derrotar o chefe, quando houver), **Mestre Fernando** surge com os **Upgrades de Conhecimento** para equilibrar a progressão dos heróis contra o escalonamento de HP, dano, velocidade e cadência das fases seguintes.
+- **Pontuação SLA, Combos & Base para Ranking Online:** `CombatSystem` calcula pontos por inimigo/chefe multiplicados pela dificuldade da fase e pelo contador de combo ativo, enquanto `NocArenaScene.getRunSummary()` + evento `ranking:runCompleted` consolidam o resumo da run (`score`, `bestCombo`, `stage`, `stagesCleared`, `enemiesDefeated`, `knowledgeLevel`) para o futuro ranking online entre jogadores.
 
 ---
 

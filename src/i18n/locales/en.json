@@ -290,7 +290,8 @@
     "petBonkGilbert": "BONK!",
     "petBonkJoao": "FOR THE SLA!",
     "ladderBash": "LADDER SMASH!",
-    "osThrow": "SIGN THIS O.S!"
+    "osThrow": "SIGN THIS O.S!",
+    "bossIncoming": "BOSS DETECTED!"
   },
   "pets": {
     "gilbert": {

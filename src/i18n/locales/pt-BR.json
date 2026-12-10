@@ -290,7 +290,8 @@
     "petBonkGilbert": "PICARETADA!",
     "petBonkJoao": "PELO SLA!",
     "ladderBash": "ESCADADA!",
-    "osThrow": "ASSINA A O.S!"
+    "osThrow": "ASSINA A O.S!",
+    "bossIncoming": "CHEFE DETECTADO!"
   },
   "pets": {
     "gilbert": {
