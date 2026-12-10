@@ -25,6 +25,7 @@ export function createPlayerControl({
     maxJumps: 2,
     coyoteTimer: 0,
     jumpBufferTimer: 0,
+    attackBufferTimer: 0,
     dashTimer: 0,
     dashDir: 1,
     score: 0

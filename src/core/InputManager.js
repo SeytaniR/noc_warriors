@@ -21,11 +21,16 @@ const DEFAULT_KEY_BINDINGS = {
   KeyZ: ['attack'],
   KeyK: ['grapple'],
   KeyX: ['grapple'],
+  Digit1: ['grapple'],
   KeyL: ['shock90v'],
   KeyC: ['shock90v'],
+  Digit2: ['shock90v'],
   KeyU: ['holdMusic'],
   KeyV: ['holdMusic'],
+  Digit3: ['holdMusic'],
   KeyI: ['sipFury'],
+  KeyR: ['sipFury'],
+  Digit4: ['sipFury'],
   ShiftLeft: ['sipFury'],
   ShiftRight: ['sipFury'],
   KeyQ: ['dash'],
@@ -54,6 +59,10 @@ export class InputManager {
     this.currentActions = new Set();
     /** @type {Set<string>} Action states from previous simulation tick */
     this.previousActions = new Set();
+    /** @type {Array<() => void>} Cleanup callbacks for optional DOM bindings */
+    this._mouseCleanup = [];
+    /** @type {Map<string, ReturnType<typeof setTimeout>>} */
+    this._pulseTimers = new Map();
 
     this._onKeyDown = this._handleKeyDown.bind(this);
     this._onKeyUp = this._handleKeyUp.bind(this);
@@ -82,6 +91,71 @@ export class InputManager {
     } else {
       sources.delete(sourceId);
     }
+  }
+
+  /**
+   * Pulse a logical action briefly (e.g., clicking a clickable desktop HUD skill chip).
+   * @param {string} action - Logical action name.
+   * @param {number} [durationMs=90] - Hold pulse duration in milliseconds.
+   */
+  pulseVirtualAction(action, durationMs = 90) {
+    const prevTimer = this._pulseTimers.get(action);
+    if (prevTimer) clearTimeout(prevTimer);
+
+    this.setVirtualAction(action, true, 'hud_click');
+    const timer = setTimeout(() => {
+      this._pulseTimers.delete(action);
+      this.setVirtualAction(action, false, 'hud_click');
+    }, durationMs);
+    this._pulseTimers.set(action, timer);
+  }
+
+  /**
+   * Bind Desktop mouse combat controls onto the gameplay canvas:
+   * Left Click -> Attack (hold-to-combo), Right Click -> Dash.
+   * @param {HTMLCanvasElement | null} canvas - Stage canvas element.
+   * @param {() => boolean} [isActiveFn=() => true] - Guard returning true only during active play.
+   */
+  bindCanvasMouse(canvas, isActiveFn = () => true) {
+    if (!canvas || typeof window === 'undefined') return;
+    for (const fn of this._mouseCleanup) fn();
+    this._mouseCleanup = [];
+
+    const onDown = (e) => {
+      if (e.pointerType !== 'mouse' || !isActiveFn()) return;
+      if (e.button === 0) {
+        this.setVirtualAction('attack', true, 'mouse_l');
+      } else if (e.button === 2) {
+        e.preventDefault();
+        this.setVirtualAction('dash', true, 'mouse_r');
+      }
+    };
+
+    const onUp = (e) => {
+      if (e.pointerType !== 'mouse') return;
+      if (e.button === 0) {
+        this.setVirtualAction('attack', false, 'mouse_l');
+      } else if (e.button === 2) {
+        this.setVirtualAction('dash', false, 'mouse_r');
+      } else {
+        this.setVirtualAction('attack', false, 'mouse_l');
+        this.setVirtualAction('dash', false, 'mouse_r');
+      }
+    };
+
+    const onContext = (e) => e.preventDefault();
+
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('contextmenu', onContext);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+
+    this._mouseCleanup.push(() => {
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('contextmenu', onContext);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    });
   }
 
   /**
@@ -208,5 +282,9 @@ export class InputManager {
     window.removeEventListener('keydown', this._onKeyDown);
     window.removeEventListener('keyup', this._onKeyUp);
     window.removeEventListener('blur', this._onBlur);
+    for (const timer of this._pulseTimers.values()) clearTimeout(timer);
+    this._pulseTimers.clear();
+    for (const fn of this._mouseCleanup) fn();
+    this._mouseCleanup = [];
   }
 }

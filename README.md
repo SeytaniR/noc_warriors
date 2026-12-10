@@ -55,15 +55,14 @@ npm run build
 
 ---
 
-## Controles (Desktop)
-- **Mover:** `A` / `D` ou `←` / `→`
-- **Pular / Pulo Duplo:** `W`, `↑` ou `Espaço` (`S`/`↓` + `Espaço` desce de plataformas)
-- **Combo de Badisco:** `J` ou `Z`
-- **Esquiva com Cabo (Dash):** `Q` ou `E`
-- **Garra Jacaré (Grapple):** `K` ou `X`
-- **Choque 90V AC:** `L` ou `C`
-- **Música de Espera:** `U` ou `V`
-- **Fúria do SIP Trunk:** `I` ou `Shift`
+## Controles (Desktop & Mobile)
+- **Mover:** `A` / `D` ou `←` / `→` *(Mobile: Slide-Pad contínuo na esquerda)*
+- **Pular / Pulo Duplo:** `W`, `↑` ou `Espaço` *(Mobile: botão `PULO ▲` na direita)*
+- **Descer de Plataformas:** 1 toque em `S` / `↓` ou botão `▼ DESCER`
+- **Combo (segurar ou clicar):** Clique Esquerdo no palco, `J` ou `Z` *(Mobile: botão amarelo `ATQ`)*
+- **Dash / Esquiva:** Clique Direito no palco, `Q` ou `E` *(ou botão clicável no HUD)*
+- **Skills 1 / 2 / 3:** `1` / `2` / `3` *(ou `K` / `L` / `U` e `X` / `C` / `V`, ou clicando nos chips do HUD)*
+- **Ultimate (Fúria / Ocarina / Swarm / Boi T8 / Guardião):** `R`, `4`, `I` ou `Shift`
 - **Interagir (Mestre Fernando):** `F` ou `Enter`
 - **Pausar:** `Esc` ou `P`
 

@@ -118,8 +118,7 @@ export class ViewportManager {
     const showTouch =
       this.forceTouch ||
       this.mode === 'mobile-portrait' ||
-      this.mode === 'mobile-landscape' ||
-      this.isTouchDevice;
+      this.mode === 'mobile-landscape';
     document.documentElement.dataset.showTouch = showTouch ? 'true' : 'false';
   }
 

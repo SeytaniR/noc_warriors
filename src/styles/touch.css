@@ -1,8 +1,9 @@
 /**
  * @file touch.css
- * @description Responsive virtual gamepad styling. Hidden on desktop unless toggled,
- * overlaid translucently in Mobile Landscape, and docked ergonomically below the
- * stage in Mobile Portrait.
+ * @description Ergonomic virtual gamepad styling across all 3 layout modes:
+ * - Desktop: hidden unless forced via Settings (corner translucent overlay).
+ * - Mobile Landscape: translucent corner clusters (Slide-Pad left + Action Arc right).
+ * - Mobile Portrait: docked comfortably in the 36dvh bottom controller panel.
  */
 
 #touch-deck {
@@ -17,103 +18,300 @@ html[data-show-touch='true'] #touch-deck {
   display: flex;
 }
 
-/* Mobile Landscape / Touch Desktop overlay */
+/* Mobile Landscape & Touch Desktop: translucent floating corner clusters */
 html[data-layout-mode='desktop'][data-show-touch='true'] #touch-deck,
 html[data-layout-mode='mobile-landscape'][data-show-touch='true'] #touch-deck {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: clamp(8px, 2vmin, 16px) clamp(12px, 3vw, 24px);
+  padding: clamp(6px, 1.8dvh, 14px) clamp(10px, 2.4vw, 22px);
   pointer-events: none;
 }
 
-html[data-layout-mode='desktop'][data-show-touch='true'] .touch-dpad,
+html[data-layout-mode='desktop'][data-show-touch='true'] .touch-left-zone,
 html[data-layout-mode='desktop'][data-show-touch='true'] .touch-actions,
-html[data-layout-mode='mobile-landscape'][data-show-touch='true'] .touch-dpad,
+html[data-layout-mode='mobile-landscape'][data-show-touch='true'] .touch-left-zone,
 html[data-layout-mode='mobile-landscape'][data-show-touch='true'] .touch-actions {
   pointer-events: auto;
 }
 
-.touch-dpad {
-  display: flex;
-  align-items: center;
-  gap: clamp(6px, 1.4vmin, 10px);
-}
-
-.touch-mid-col {
+/* Left Thumb Zone: Continuous Horizontal Slide-Pad + One-Tap Platform Drop */
+.touch-left-zone {
   display: flex;
   flex-direction: column;
-  gap: clamp(6px, 1.4vmin, 10px);
+  align-items: center;
+  gap: clamp(6px, 1.4dvh, 10px);
 }
 
+.touch-move-pad {
+  position: relative;
+  width: clamp(128px, 32vw, 176px);
+  height: clamp(50px, 12dvh, 66px);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.84);
+  border: 2.5px solid var(--ink-black);
+  box-shadow: 3px 3px 0 var(--ink-black), inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(12px, 3vw, 18px);
+  touch-action: none;
+  cursor: grab;
+  transition: border-color 0.1s ease;
+}
+
+.touch-move-pad.is-active {
+  border-color: var(--accent-cyan);
+}
+
+.move-arrow {
+  font-size: clamp(0.85rem, 2.6vmin, 1.15rem);
+  color: var(--text-muted);
+  z-index: 1;
+  transition: color 0.08s ease, transform 0.08s ease;
+}
+
+.touch-move-pad.dir-left .move-arrow-left,
+.touch-move-pad.dir-right .move-arrow-right {
+  color: var(--accent-yellow);
+  transform: scale(1.2);
+}
+
+.touch-move-puck {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(36px, 8.5vmin, 48px);
+  height: clamp(36px, 8.5vmin, 48px);
+  margin-left: calc(clamp(36px, 8.5vmin, 48px) * -0.5);
+  margin-top: calc(clamp(36px, 8.5vmin, 48px) * -0.5);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #273558 0%, #16203a 100%);
+  border: 2.5px solid var(--accent-cyan);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+  transition: transform 0.04s linear, border-color 0.08s ease;
+}
+
+.touch-move-pad.is-active .touch-move-puck {
+  border-color: var(--accent-yellow);
+  box-shadow: 0 0 12px rgba(255, 212, 0, 0.65);
+}
+
+.touch-drop {
+  width: clamp(94px, 24vw, 130px);
+  min-height: clamp(32px, 6.8dvh, 42px) !important;
+  border-radius: 999px !important;
+  font-size: clamp(0.62rem, 1.8vmin, 0.78rem) !important;
+  color: var(--text-muted) !important;
+  background: rgba(20, 27, 46, 0.85) !important;
+}
+
+/* Right Thumb Zone: Skill Row + Primary Action Cluster (Dash, Jump, Attack) */
 .touch-actions {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: clamp(8px, 1.5vmin, 12px);
+  gap: clamp(6px, 1.4dvh, 10px);
 }
 
 .touch-skill-row,
 .touch-primary-row {
   display: flex;
   align-items: center;
-  gap: clamp(6px, 1.3vmin, 10px);
+  gap: clamp(5px, 1.2vw, 9px);
 }
 
 .touch-btn {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
   font-family: var(--font-display);
-  font-size: clamp(0.7rem, 2.2vmin, 0.95rem);
+  font-size: clamp(0.68rem, 2vmin, 0.9rem);
+  line-height: 1.05;
   color: var(--text-light);
-  background: rgba(24, 34, 58, 0.85);
+  background: rgba(24, 34, 58, 0.88);
   border: 2.5px solid var(--ink-black);
   border-radius: 12px;
   box-shadow: 3px 3px 0 var(--ink-black);
   cursor: pointer;
   touch-action: none;
-  min-width: clamp(44px, 10vmin, 56px);
-  min-height: clamp(42px, 9.5vmin, 54px);
-  padding: 4px 8px;
+  min-width: clamp(42px, 10vmin, 56px);
+  min-height: clamp(38px, 8.5vmin, 50px);
+  padding: 4px 6px;
 }
 
 .touch-btn.is-pressed,
 .touch-btn:active {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 var(--ink-black);
-  filter: brightness(1.25);
+  filter: brightness(1.22);
+}
+
+.touch-btn.on-cooldown {
+  opacity: 0.58;
+}
+
+.touch-label {
+  white-space: nowrap;
+}
+
+.touch-cd {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: clamp(0.54rem, 1.4vmin, 0.66rem);
+  font-weight: 900;
+  color: var(--accent-cyan);
+  line-height: 1;
+}
+
+.touch-cd:empty {
+  display: none;
+}
+
+/* Primary Buttons */
+.touch-attack {
+  min-width: clamp(62px, 15vw, 82px);
+  min-height: clamp(52px, 12.5vmin, 70px);
+  border-radius: 16px;
+  background: var(--accent-yellow);
+  color: var(--ink-black);
+  font-size: clamp(0.84rem, 2.5vmin, 1.08rem);
 }
 
 .touch-jump {
-  background: rgba(0, 229, 255, 0.28);
+  min-width: clamp(52px, 12.5vw, 68px);
+  min-height: clamp(48px, 11vmin, 62px);
+  background: rgba(14, 58, 78, 0.92);
+  border-color: var(--accent-cyan);
+  color: #e0f2fe;
 }
 
-.touch-attack {
-  min-width: clamp(64px, 14vmin, 82px);
-  min-height: clamp(54px, 12vmin, 72px);
-  background: var(--accent-yellow);
-  color: var(--ink-black);
-  font-size: clamp(0.85rem, 2.5vmin, 1.1rem);
+.touch-jump-arrow {
+  font-size: 0.65rem;
+  color: var(--accent-cyan);
+  line-height: 1;
 }
 
 .touch-dash {
-  background: rgba(0, 229, 255, 0.78);
+  min-width: clamp(48px, 11.5vw, 62px);
+  min-height: clamp(44px, 9.5vmin, 54px);
+  background: rgba(0, 229, 255, 0.82);
   color: var(--ink-black);
 }
 
+.touch-dash .touch-cd {
+  color: #090c16;
+}
+
 .touch-skill {
-  min-width: clamp(42px, 9vmin, 58px);
-  min-height: clamp(36px, 7.5vmin, 46px);
-  font-size: clamp(0.62rem, 1.8vmin, 0.8rem);
+  min-width: clamp(42px, 10.5vw, 58px);
+  min-height: clamp(34px, 7.5vmin, 44px);
+  font-size: clamp(0.58rem, 1.7vmin, 0.76rem);
+  border-color: #334155;
 }
 
 .touch-fury {
   background: #4b1d24;
-  min-width: clamp(46px, 9.5vmin, 62px);
-  min-height: clamp(36px, 7.5vmin, 46px);
-  font-size: clamp(0.62rem, 1.8vmin, 0.8rem);
+  min-width: clamp(46px, 11vw, 62px);
+  min-height: clamp(34px, 7.5vmin, 44px);
+  font-size: clamp(0.58rem, 1.7vmin, 0.76rem);
+}
+
+.touch-fury .touch-cd {
+  color: #fca5a5;
 }
 
 .touch-fury.ready {
   background: var(--accent-red);
-  box-shadow: 0 0 12px rgba(230, 30, 42, 0.8), 3px 3px 0 var(--ink-black);
+  border-color: var(--accent-yellow);
+  box-shadow: 0 0 12px rgba(230, 30, 42, 0.85), 3px 3px 0 var(--ink-black);
+}
+
+.touch-fury.ready .touch-cd {
+  color: var(--accent-yellow);
+}
+
+/* Mobile Portrait (36dvh bottom controller dock): crisp sizing even at 375px width */
+html[data-layout-mode='mobile-portrait'][data-show-touch='true'] #touch-deck {
+  padding: clamp(6px, 1.5dvh, 12px) clamp(8px, 2.2vw, 14px);
+  gap: 8px;
+}
+
+html[data-layout-mode='mobile-portrait'] .touch-move-pad {
+  width: clamp(114px, 31vw, 152px);
+  height: clamp(52px, 10dvh, 66px);
+}
+
+html[data-layout-mode='mobile-portrait'] .touch-drop {
+  width: clamp(92px, 24vw, 124px);
+  min-height: clamp(34px, 5.2dvh, 42px) !important;
+}
+
+html[data-layout-mode='mobile-portrait'] .touch-skill {
+  min-width: clamp(44px, 11.8vw, 56px);
+  min-height: clamp(38px, 6.2dvh, 46px);
+  font-size: clamp(0.56rem, 2.3vw, 0.7rem);
+  padding: 3px 3px;
+}
+
+html[data-layout-mode='mobile-portrait'] .touch-fury {
+  min-width: clamp(46px, 12.4vw, 60px);
+  min-height: clamp(38px, 6.2dvh, 46px);
+  font-size: clamp(0.56rem, 2.3vw, 0.7rem);
+}
+
+html[data-layout-mode='mobile-portrait'] .touch-dash {
+  min-width: clamp(48px, 13vw, 62px);
+  min-height: clamp(48px, 7.6dvh, 58px);
+}
+
+html[data-layout-mode='mobile-portrait'] .touch-jump {
+  min-width: clamp(56px, 15vw, 72px);
+  min-height: clamp(54px, 8.6dvh, 66px);
+}
+
+html[data-layout-mode='mobile-portrait'] .touch-attack {
+  min-width: clamp(68px, 18vw, 86px);
+  min-height: clamp(58px, 9.6dvh, 74px);
+}
+
+/* Mobile Landscape: lower alpha & compact height so combat stage stays open */
+html[data-layout-mode='mobile-landscape'] .touch-move-pad,
+html[data-layout-mode='mobile-landscape'] .touch-btn {
+  opacity: 0.86;
+}
+
+html[data-layout-mode='mobile-landscape'] .touch-move-pad {
+  width: clamp(120px, 22vw, 162px);
+  height: clamp(44px, 13dvh, 58px);
+}
+
+html[data-layout-mode='mobile-landscape'] .touch-drop {
+  width: clamp(88px, 16vw, 118px);
+  min-height: clamp(28px, 7.5dvh, 36px) !important;
+}
+
+html[data-layout-mode='mobile-landscape'] .touch-skill,
+html[data-layout-mode='mobile-landscape'] .touch-fury {
+  min-width: clamp(42px, 8.2vw, 56px);
+  min-height: clamp(32px, 9.2dvh, 42px);
+}
+
+html[data-layout-mode='mobile-landscape'] .touch-dash {
+  min-width: clamp(46px, 8.6vw, 60px);
+  min-height: clamp(38px, 11.2dvh, 50px);
+}
+
+html[data-layout-mode='mobile-landscape'] .touch-jump {
+  min-width: clamp(50px, 9.4vw, 64px);
+  min-height: clamp(42px, 12.2dvh, 54px);
+}
+
+html[data-layout-mode='mobile-landscape'] .touch-attack {
+  min-width: clamp(60px, 11vw, 78px);
+  min-height: clamp(46px, 13.5dvh, 62px);
 }

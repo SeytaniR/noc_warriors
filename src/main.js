@@ -68,6 +68,7 @@ async function bootstrap() {
   viewport.update();
 
   let gameState = 'menu'; // 'menu' | 'playing' | 'paused' | 'gameover'
+  input.bindCanvasMouse(canvas, () => gameState === 'playing');
 
   const gameLoop = new GameLoop({
     onUpdate: (dt) => {
@@ -149,6 +150,11 @@ async function bootstrap() {
   eventBus.on('ui:selectPet', ({ petId }) => {
     scene.setPet(petId);
     scene.reset();
+  });
+  eventBus.on('ui:triggerAction', ({ action }) => {
+    if (gameState === 'playing') {
+      input.pulseVirtualAction(action);
+    }
   });
   eventBus.on('ui:startGame', startNewGame);
   eventBus.on('ui:restartGame', startNewGame);

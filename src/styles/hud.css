@@ -222,6 +222,9 @@ html[data-show-touch='true'] #hud-skill-strip {
 
 .skill-chip {
   position: relative;
+  pointer-events: auto;
+  cursor: pointer;
+  color: var(--text-light);
   background: rgba(20, 27, 46, 0.92);
   border: 2.5px solid var(--ink-black);
   border-radius: 8px;
@@ -229,9 +232,21 @@ html[data-show-touch='true'] #hud-skill-strip {
   display: flex;
   align-items: center;
   gap: 6px;
+  font-family: inherit;
   font-size: var(--fs-xs);
   font-weight: 700;
   box-shadow: var(--comic-shadow-sm);
+  transition: transform 0.08s ease, filter 0.08s ease;
+}
+
+.skill-chip:hover {
+  filter: brightness(1.15);
+  border-color: var(--accent-cyan);
+}
+
+.skill-chip:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink-black);
 }
 
 .skill-chip kbd {
@@ -244,17 +259,26 @@ html[data-show-touch='true'] #hud-skill-strip {
 }
 
 .skill-chip.on-cooldown {
-  opacity: 0.65;
+  opacity: 0.62;
 }
 
 .skill-fury-chip.ready {
   background: var(--accent-red);
+  border-color: var(--accent-yellow);
   animation: furyPulse 0.7s infinite alternate;
+}
+
+.skill-fury-chip.ready .cd-badge {
+  color: var(--accent-yellow);
 }
 
 .cd-badge {
   color: var(--accent-cyan);
   font-weight: 900;
+}
+
+.cd-badge:empty {
+  display: none;
 }
 
 @keyframes furyPulse {

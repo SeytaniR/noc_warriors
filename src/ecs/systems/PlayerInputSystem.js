@@ -89,9 +89,14 @@ export class PlayerInputSystem {
         ph.vx *= Math.pow(0.92, dt * 60);
       }
 
-      // Drop through one-way server-rack platforms via Down + Jump
-      if (this.input.isDown('down') && this.input.justPressed('jump') && ph.grounded) {
-        ph.dropThroughTimer = 0.22;
+      // Drop through elevated one-way server-rack platforms via one-tap Down (or Down + Jump)
+      const floorY = world.meta?.arena?.floorY ?? 660;
+      if (
+        ph.grounded &&
+        ((this.input.justPressed('down') && tr.y < floorY - 12) ||
+          (this.input.isDown('down') && this.input.justPressed('jump')))
+      ) {
+        ph.dropThroughTimer = 0.24;
         ph.grounded = false;
         tr.y += 4;
         continue;
@@ -134,8 +139,12 @@ export class PlayerInputSystem {
         world.eventBus.emit('sfx:dash');
       }
 
-      // 3-Hit Combo Attack
-      if (this.input.justPressed('attack') && combat.attackTimer <= 0.04) {
+      // 3-Hit Combo Attack with responsive input buffer & hold-to-combo support
+      if (this.input.justPressed('attack')) {
+        pc.attackBufferTimer = 0.14;
+      }
+      if ((pc.attackBufferTimer > 0 || this.input.isDown('attack')) && combat.attackTimer <= 0.03) {
+        pc.attackBufferTimer = 0;
         this._startComboAttack(world, id, tr, ph, health, combat, chain, cfg, skillSet);
       }
 
@@ -182,6 +191,7 @@ export class PlayerInputSystem {
   _tickTimers(pc, combat, chain, world, dt) {
     if (pc.coyoteTimer > 0) pc.coyoteTimer = Math.max(0, pc.coyoteTimer - dt);
     if (pc.jumpBufferTimer > 0) pc.jumpBufferTimer = Math.max(0, pc.jumpBufferTimer - dt);
+    if (pc.attackBufferTimer > 0) pc.attackBufferTimer = Math.max(0, pc.attackBufferTimer - dt);
     if (pc.dashTimer > 0) pc.dashTimer = Math.max(0, pc.dashTimer - dt);
     if (combat.parryTimer > 0) combat.parryTimer = Math.max(0, combat.parryTimer - dt);
     if (combat.versatileBuffTimer > 0) {

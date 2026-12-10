@@ -150,7 +150,9 @@
     "left": "Izquierda",
     "right": "Derecha",
     "jump": "Saltar",
+    "jumpShort": "SALTO",
     "down": "Bajar",
+    "downShort": "▼ BAJAR",
     "attack": "ATQ",
     "dash": "DASH",
     "grapple": "PINZA",
@@ -181,7 +183,7 @@
     "finalScore": "Puntuación SLA",
     "bestCombo": "Mejor Combo",
     "controlsHintTitle": "CONTROLES RÁPIDOS",
-    "controlsHintBody": "Mover: A/D o Flechas • Saltar: W/Espacio • Ataque: J/Z • Dash: Q/E • Skill 1: K/X • Skill 2: L/C • Skill 3: U/V • Furia: I/Shift • Hablar: F/Enter"
+    "controlsHintBody": "Mover: A/D o Flechas • Saltar: W/Espacio • Bajar plataforma: S/↓ • Ataque (mantener): Clic Izq. o J/Z • Dash: Clic Der. o Q/E • Skills: 1/2/3 (K/L/U) • Furia: R/4/I • Hablar: F"
   },
   "mentor": {
     "name": "MAESTRO FERNANDO",

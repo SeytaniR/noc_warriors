@@ -43,18 +43,41 @@ export class HudController {
     this.interactBtn = document.getElementById('btn-interact-npc');
 
     this.cdEls = {
-      dash: document.getElementById('cd-dash'),
-      skill1: document.getElementById('cd-skill1'),
-      skill2: document.getElementById('cd-skill2'),
-      skill3: document.getElementById('cd-skill3')
+      dash: [
+        document.getElementById('cd-dash'),
+        document.getElementById('touch-cd-dash')
+      ],
+      skill1: [
+        document.getElementById('cd-skill1'),
+        document.getElementById('touch-cd-skill1')
+      ],
+      skill2: [
+        document.getElementById('cd-skill2'),
+        document.getElementById('touch-cd-skill2')
+      ],
+      skill3: [
+        document.getElementById('cd-skill3'),
+        document.getElementById('touch-cd-skill3')
+      ]
     };
     this.furyChip = document.querySelector('.skill-fury-chip');
+    this.cdUltimate = document.getElementById('cd-ultimate');
     this.touchFuryBtn = document.getElementById('btn-touch-fury');
+    this.touchFuryPct = document.getElementById('touch-fury-pct');
 
     this.interactBtn?.addEventListener('click', () => {
       this.eventBus.emit('input:gesture');
       this.eventBus.emit('ui:interactNpc');
     });
+
+    for (const chip of document.querySelectorAll('#hud-skill-strip [data-trigger-action]')) {
+      chip.addEventListener('click', () => {
+        const action = chip.getAttribute('data-trigger-action');
+        if (!action) return;
+        this.eventBus.emit('input:gesture');
+        this.eventBus.emit('ui:triggerAction', { action });
+      });
+    }
 
     this._unsubHud = this.eventBus.on('hud:update', (s) => this.render(s));
     this._unsubProximity = this.eventBus.on('npc:proximity', (payload) => {
@@ -146,18 +169,25 @@ export class HudController {
       }
     }
 
-    for (const [key, badge] of Object.entries(this.cdEls)) {
-      if (!badge) continue;
+    for (const [key, badges] of Object.entries(this.cdEls)) {
       const val = s.cooldowns?.[key] ?? 0;
-      const chip = badge.closest('.skill-chip');
-      if (val > 0.05) {
-        badge.textContent = `${val.toFixed(1)}s`;
-        chip?.classList.add('on-cooldown');
-      } else {
-        badge.textContent = '';
-        chip?.classList.remove('on-cooldown');
+      const onCd = val > 0.05;
+      for (const badge of badges) {
+        if (!badge) continue;
+        const container = badge.closest('.skill-chip, .touch-btn');
+        if (onCd) {
+          badge.textContent = `${val.toFixed(1)}s`;
+          container?.classList.add('on-cooldown');
+        } else {
+          badge.textContent = '';
+          container?.classList.remove('on-cooldown');
+        }
       }
     }
+
+    const ultText = s.furyActive ? 'MAX' : `${Math.floor(furyPct)}%`;
+    if (this.cdUltimate) this.cdUltimate.textContent = ultText;
+    if (this.touchFuryPct) this.touchFuryPct.textContent = ultText;
 
     this.furyChip?.classList.toggle('ready', furyReady);
     this.touchFuryBtn?.classList.toggle('ready', furyReady);
@@ -189,10 +219,10 @@ export class HudController {
       if (key) span.textContent = this.i18n.t(key);
     }
 
-    for (const btn of document.querySelectorAll('#touch-deck [data-skill-slot]')) {
-      const slot = btn.getAttribute('data-skill-slot');
+    for (const el of document.querySelectorAll('#touch-deck [data-skill-slot]')) {
+      const slot = el.getAttribute('data-skill-slot');
       const key = cfg.touchKeys?.[slot];
-      if (key) btn.textContent = this.i18n.t(key);
+      if (key) el.textContent = this.i18n.t(key);
     }
   }
 

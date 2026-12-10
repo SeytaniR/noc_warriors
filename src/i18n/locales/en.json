@@ -150,7 +150,9 @@
     "left": "Left",
     "right": "Right",
     "jump": "Jump",
+    "jumpShort": "JUMP",
     "down": "Drop",
+    "downShort": "▼ DROP",
     "attack": "ATK",
     "dash": "DASH",
     "grapple": "HOOK",
@@ -181,7 +183,7 @@
     "finalScore": "SLA Score",
     "bestCombo": "Max Combo",
     "controlsHintTitle": "QUICK CONTROLS",
-    "controlsHintBody": "Move: A/D or Arrows • Jump: W/Space • Attack: J/Z • Dash: Q/E • Skill 1: K/X • Skill 2: L/C • Skill 3: U/V • Fury: I/Shift • Talk: F/Enter"
+    "controlsHintBody": "Move: A/D or Arrows • Jump: W/Space • Drop platform: S/↓ • Attack (hold): Left-Click or J/Z • Dash: Right-Click or Q/E • Skills: 1/2/3 (K/L/U) • Fury: R/4/I • Talk: F"
   },
   "mentor": {
     "name": "MASTER FERNANDO",
