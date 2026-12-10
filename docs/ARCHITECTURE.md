@@ -54,6 +54,7 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
 - **`src/data/` (Tabelas de Balanceamento Puras)**
   - `heroes.js`: Stats, combos, cooldowns, `furyLabelKey`, `skillKeys`, `touchKeys` dos 5 heróis.
   - `pets.js`: Stats e buffs dos 2 estagiários-pet (`gilbert`, `joao`).
+  - `voices.js`: Manifesto dos 28 clipes de voz em inglês (`assets/voices/*.mp3`) e das trilhas sonoras de Menu/Batalha (`assets/music/*.mp3`).
   - `enemies.js`: Arquétipos `botnet_ddos` e `switch_loop`.
   - `arenaLayout.js`: Dimensões `1680x760`, piso `floorY: 660`, plataformas one-way, spawn points e `mentorSpawn`.
   - `upgrades.js`: Catálogo de 8 Upgrades de Conhecimento roguelite + `FERNANDO_QUOTE_KEYS`.
@@ -61,8 +62,8 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
 - **`src/factories/`**
   - `HeroFactory.js` (`spawnHero`), `PetFactory.js` (`spawnPet`), `EnemyFactory.js` (`spawnEnemy`), `NpcFactory.js` (`spawnMentorFernando`), `VfxFactory.js` (`spawnVfxBurst`, `spawnSparks`, `spawnShockRing`, `spawnComicPopup`).
 
-- **`src/audio/` (100% Procedural via Web Audio API)**
-  - `AudioEngine.js`, `SfxSynth.js`, `MusicSynth.js` (zero arquivos `.mp3`/`.wav`).
+- **`src/audio/` (Web Audio API + Vozes & Trilhas MP3)**
+  - `AudioEngine.js`, `SfxSynth.js` (SFX 100% procedurais), `VoiceManager.js` (28 falas em inglês sem sobreposição), `MusicSynth.js` (trilhas `menu_theme.mp3` / `battle_theme.mp3` com ducking + chimes procedurais de Hold Music).
 
 - **`src/i18n/`**
   - `I18nManager.js` + `locales/{pt-BR,en,es}.json`.

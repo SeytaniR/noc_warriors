@@ -13,6 +13,7 @@ import { I18nManager } from './i18n/I18nManager.js';
 import { AudioEngine } from './audio/AudioEngine.js';
 import { SfxSynth } from './audio/SfxSynth.js';
 import { MusicSynth } from './audio/MusicSynth.js';
+import { VoiceManager } from './audio/VoiceManager.js';
 import { NocArenaScene } from './scenes/NocArenaScene.js';
 import { HudController } from './ui/HudController.js';
 import { ModalController } from './ui/ModalController.js';
@@ -60,6 +61,8 @@ async function bootstrap() {
   const audioEngine = new AudioEngine(eventBus);
   new SfxSynth(audioEngine, eventBus);
   const music = new MusicSynth(audioEngine, eventBus);
+  const voices = new VoiceManager(audioEngine, eventBus);
+  voices.preloadSelectClips();
 
   await assets.loadAll(ASSET_MANIFEST);
   viewport.update();
@@ -104,7 +107,8 @@ async function bootstrap() {
     gameLoop.setPaused(false);
     hud.setVisible(true);
     modals.show('none');
-    music.start();
+    music.setDuck('pause', false);
+    music.playTrack('battle', { restart: true });
   }
 
   /** Pause gameplay and show Pause modal. */
@@ -113,6 +117,7 @@ async function bootstrap() {
     gameState = 'paused';
     gameLoop.setPaused(true);
     input.clearAll();
+    music.setDuck('pause', true);
     modals.show('pause');
   }
 
@@ -121,6 +126,7 @@ async function bootstrap() {
     if (gameState !== 'paused') return;
     gameState = 'playing';
     gameLoop.setPaused(false);
+    music.setDuck('pause', false);
     modals.show('none');
   }
 
@@ -131,7 +137,8 @@ async function bootstrap() {
     gameState = 'menu';
     gameLoop.setPaused(true);
     hud.setVisible(false);
-    music.stop();
+    music.setDuck('pause', false);
+    music.playTrack('menu');
     modals.show('title');
   }
 
@@ -176,11 +183,12 @@ async function bootstrap() {
     });
   });
 
-  // Render initial backdrop frame behind the Title Screen
+  // Render initial backdrop frame behind the Title Screen and queue Menu soundtrack
   scene.reset();
   gameLoop.setPaused(true);
   hud.setVisible(false);
   modals.show('title');
+  music.playTrack('menu');
   gameLoop.start();
 }
 

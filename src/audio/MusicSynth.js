@@ -1,16 +1,14 @@
 /**
  * @file MusicSynth.js
- * @description Procedural Web Audio step-sequencer soundtrack.
- * Plays an energetic synth-rock NOC action loop during combat, and dynamically
- * morphs into a comical cheesy elevator "Hold Music" bossa/chime progression
- * whenever Cledenir's Hold Music aura is active!
+ * @description Soundtrack player & adaptive music manager.
+ * Plays the official Menu theme (`Locked_In_Position` — `./assets/music/menu_theme.mp3`)
+ * and Battle theme (`./assets/music/battle_theme.mp3`) with smooth volume ducking
+ * for pause/voice-lines, while preserving Cledenir's comical procedural Web Audio
+ * elevator "Hold Music" chimes whenever `music:holdMode` is active!
  */
 
-/** Minor pentatonic / synth-rock bass & lead pattern (MIDI note numbers) */
-const ACTION_BASS = [40, 40, 43, 40, 45, 45, 43, 38];
-const ACTION_LEAD = [64, 0, 67, 71, 72, 0, 71, 67];
+import { MUSIC_TRACKS } from '../data/voices.js';
 
-/** Cheesy elevator bossa/URA hold music chords (MIDI notes) */
 const HOLD_MELODY = [72, 76, 79, 76, 74, 77, 81, 77];
 const HOLD_BASS = [48, 0, 55, 0, 50, 0, 55, 0];
 
@@ -24,7 +22,7 @@ function midiToHz(midi) {
 }
 
 /**
- * Lightweight procedural step sequencer for adaptive combat/hold music.
+ * Coordinates Menu & Battle soundtrack tracks plus Hold Music elevator chimes.
  */
 export class MusicSynth {
   /**
@@ -37,87 +35,173 @@ export class MusicSynth {
 
     /** @type {boolean} */
     this.isPlaying = false;
+    /** @type {'menu' | 'battle' | null} */
+    this.currentTrack = null;
     /** @type {boolean} */
     this.holdMode = false;
+    /** @type {Set<string>} Active ducking sources ('pause' | 'voice' | 'hold') */
+    this.ducks = new Set();
     /** @type {number} */
     this.stepIndex = 0;
     /** @type {number | null} */
     this.timerId = null;
 
+    /** @type {Record<string, HTMLAudioElement>} */
+    this.tracks = {};
+    if (typeof Audio !== 'undefined') {
+      for (const [id, src] of Object.entries(MUSIC_TRACKS)) {
+        const el = new Audio(src);
+        el.loop = true;
+        el.preload = 'auto';
+        this.tracks[id] = el;
+      }
+    }
+
     this._unsubs = [
       this.eventBus.on('music:holdMode', (p) => {
-        this.holdMode = Boolean(p?.active);
+        const active = Boolean(p?.active);
+        this.holdMode = active;
+        this.setDuck('hold', active);
+        this._syncHoldLoop();
+      }),
+      this.eventBus.on('music:duck', (p) => {
+        if (p?.source) {
+          this.setDuck(p.source, Boolean(p.active));
+        }
+      }),
+      this.eventBus.on('audio:volumeChanged', () => this._applyTrackVolume()),
+      this.eventBus.on('input:gesture', () => {
+        if (this.isPlaying && this.currentTrack) {
+          this._tryPlayTrack(this.currentTrack);
+        }
       })
     ];
   }
 
   /**
-   * Start or resume the procedural soundtrack loop.
+   * Start or resume the Battle soundtrack (backwards-compatible default).
    */
   start() {
-    if (this.isPlaying) return;
-    this.isPlaying = true;
-    this._scheduleLoop();
+    this.playTrack('battle', { restart: true });
   }
 
   /**
-   * Stop the soundtrack loop cleanly.
+   * Switch to and loop either the `'menu'` or `'battle'` soundtrack.
+   * @param {'menu' | 'battle'} trackId - Target soundtrack key.
+   * @param {object} [opts={}] - Playback options.
+   * @param {boolean} [opts.restart=false] - Restart playback from `0s`.
+   */
+  playTrack(trackId, { restart = false } = {}) {
+    if (!MUSIC_TRACKS[trackId]) return;
+    this.isPlaying = true;
+
+    for (const [id, el] of Object.entries(this.tracks)) {
+      if (id !== trackId) {
+        el.pause();
+        el.currentTime = 0;
+      }
+    }
+
+    const switching = this.currentTrack !== trackId;
+    this.currentTrack = trackId;
+    const activeEl = this.tracks[trackId];
+    if (activeEl && (restart || switching)) {
+      try {
+        activeEl.currentTime = 0;
+      } catch {
+        // Ignore seek errors before metadata loads
+      }
+    }
+
+    this._applyTrackVolume();
+    this._tryPlayTrack(trackId);
+    this._syncHoldLoop();
+  }
+
+  /**
+   * Enable or disable a named volume-ducking layer (`'pause'`, `'voice'`, `'hold'`).
+   * @param {string} source - Ducking reason key.
+   * @param {boolean} active - True to duck volume, false to release.
+   */
+  setDuck(source, active) {
+    if (active) {
+      this.ducks.add(source);
+    } else {
+      this.ducks.delete(source);
+    }
+    this._applyTrackVolume();
+  }
+
+  /**
+   * Stop all soundtrack playback and elevator hold timers cleanly.
    */
   stop() {
     this.isPlaying = false;
-    if (this.timerId !== null) {
-      clearInterval(this.timerId);
-      this.timerId = null;
+    this.currentTrack = null;
+    this.holdMode = false;
+    this.ducks.clear();
+
+    for (const el of Object.values(this.tracks)) {
+      el.pause();
+      try {
+        el.currentTime = 0;
+      } catch {
+        // Ignore seek errors
+      }
+    }
+    this._syncHoldLoop();
+  }
+
+  /** Compute effective track volume factoring Master, Music, and active ducks. */
+  _applyTrackVolume() {
+    const vols = this.engine.getVolumes();
+    let duckMult = 1;
+    if (this.ducks.has('hold')) duckMult *= 0.14;
+    else if (this.ducks.has('pause')) duckMult *= 0.35;
+    else if (this.ducks.has('voice')) duckMult *= 0.58;
+
+    const vol = Math.max(0, Math.min(1, vols.master * vols.music * duckMult));
+    for (const el of Object.values(this.tracks)) {
+      el.volume = vol;
     }
   }
 
-  /**
-   * Drive a 16th-note / 8th-note interval timer that schedules short self-stopping notes.
-   */
-  _scheduleLoop() {
-    if (this.timerId !== null) clearInterval(this.timerId);
-    // 145 BPM eighth-note grid (~206ms per step)
+  /** Attempt playback on the active `<audio>` element, safely ignoring autoplay blocks. */
+  _tryPlayTrack(trackId) {
+    const el = this.tracks[trackId];
+    if (!el) return;
+    if (el.paused) {
+      const p = el.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {});
+      }
+    }
+  }
+
+  /** Start or stop Cledenir's procedural elevator Hold Music chime overlay. */
+  _syncHoldLoop() {
+    const shouldRun = this.isPlaying && this.holdMode;
+    if (!shouldRun) {
+      if (this.timerId !== null) {
+        clearInterval(this.timerId);
+        this.timerId = null;
+      }
+      return;
+    }
+
+    if (this.timerId !== null) return;
     this.timerId = setInterval(() => {
-      if (!this.isPlaying) return;
+      if (!this.isPlaying || !this.holdMode) return;
       const ctx = this.engine.ctx;
       if (!ctx || ctx.state !== 'running' || !this.engine.musicGain) return;
 
       const idx = this.stepIndex % 8;
       this.stepIndex += 1;
-
-      if (this.holdMode) {
-        this._playHoldStep(ctx, this.engine.musicGain, idx);
-      } else {
-        this._playActionStep(ctx, this.engine.musicGain, idx);
-      }
+      this._playHoldStep(ctx, this.engine.musicGain, idx);
     }, 205);
   }
 
-  /**
-   * Synthesize one step of driving NOC synth-rock groove.
-   * @param {AudioContext} ctx - Active audio context.
-   * @param {GainNode} out - Music gain bus.
-   * @param {number} idx - Step index 0..7.
-   */
-  _playActionStep(ctx, out, idx) {
-    const t = ctx.currentTime;
-    const bassMidi = ACTION_BASS[idx];
-    if (bassMidi > 0) {
-      this._triggerTone(ctx, out, midiToHz(bassMidi), 'sawtooth', t, 0.16, 0.14, 480);
-    }
-
-    const leadMidi = ACTION_LEAD[idx];
-    if (leadMidi > 0) {
-      this._triggerTone(ctx, out, midiToHz(leadMidi), 'square', t, 0.12, 0.06, 1600);
-    }
-  }
-
-  /**
-   * Synthesize one step of comical elevator "Hold Music" chimes.
-   * @param {AudioContext} ctx - Active audio context.
-   * @param {GainNode} out - Music gain bus.
-   * @param {number} idx - Step index 0..7.
-   */
+  /** Synthesize one step of comical elevator "Hold Music" chimes. */
   _playHoldStep(ctx, out, idx) {
     const t = ctx.currentTime;
     const bassMidi = HOLD_BASS[idx];
@@ -130,17 +214,7 @@ export class MusicSynth {
     }
   }
 
-  /**
-   * Play a single filtered oscillator note with clean attack/release envelope.
-   * @param {AudioContext} ctx - AudioContext.
-   * @param {GainNode} out - Output bus.
-   * @param {number} freq - Note frequency in Hz.
-   * @param {OscillatorType} type - Oscillator waveform.
-   * @param {number} start - Start timestamp.
-   * @param {number} duration - Note duration in seconds.
-   * @param {number} volume - Peak gain.
-   * @param {number} cutoff - Lowpass cutoff frequency in Hz.
-   */
+  /** Play a single filtered oscillator note with clean attack/release envelope. */
   _triggerTone(ctx, out, freq, type, start, duration, volume, cutoff) {
     const osc = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
@@ -161,9 +235,7 @@ export class MusicSynth {
     osc.stop(start + duration + 0.02);
   }
 
-  /**
-   * Clean up timers and EventBus subscriptions.
-   */
+  /** Clean up tracks, timers, and EventBus subscriptions. */
   destroy() {
     this.stop();
     for (const unsub of this._unsubs) unsub();

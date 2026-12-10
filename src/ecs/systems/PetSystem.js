@@ -80,7 +80,7 @@ export class PetSystem {
     if (!pet.announcedLeave) {
       pet.announcedLeave = true;
       pet.exitDir = tr.x < this.arena.width * 0.5 ? -1 : 1;
-      this.eventBus?.emit('sfx:petRun');
+      this.eventBus?.emit('sfx:petRun', { petId: cfg.id });
       spawnComicPopup(
         world,
         Math.max(120, Math.min(this.arena.width - 120, tr.x)),
@@ -185,7 +185,7 @@ export class PetSystem {
 
   /** Apply João's HP recovery or Gilbert's temporary damage boost on delivery. */
   _deliverEnergyDrink(world, cfg, heroTr, heroHealth, heroCombat) {
-    this.eventBus?.emit('sfx:petDeliver');
+    this.eventBus?.emit('sfx:petDeliver', { petId: cfg.id });
     spawnShockRing(world, heroTr.x, heroTr.y - 54, 125, cfg.accentColor, 0.35);
     spawnSparks(world, heroTr.x, heroTr.y - 54, cfg.drinkColor, 12);
 

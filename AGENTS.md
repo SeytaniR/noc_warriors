@@ -39,9 +39,9 @@ Este documento define as regras obrigatórias para qualquer agente de IA ou dese
   - **Mobile Vertical** (`data-layout-mode="mobile-portrait"`, com divisão ergonômica palco no topo + deck de controles na base)
 - Utilize unidades fluidas (`clamp()`, `dvw`, `dvh`, `env(safe-area-inset-*)`) e ajuste dinâmico de câmera/zoom no `ViewportManager` + `CameraSystem` sem distorcer o aspect ratio.
 
-## 6. Áudio 100% Procedural (Web Audio API)
-- Não utilize arquivos `.mp3`, `.wav` ou `.ogg` externos.
-- Todo efeito sonoro (`src/audio/SfxSynth.js`) e trilha dinâmica (`src/audio/MusicSynth.js`) deve ser sintetizado em tempo real via Web Audio API, respeitando a política de autoplay (retomar `AudioContext` na primeira interação do usuário).
+## 6. Áudio Híbrido (Web Audio API + Vozes & Trilhas MP3)
+- Efeitos sonoros de combate (`src/audio/SfxSynth.js`) e os acordes cômicos de "Música de Espera" (`Hold Music`) são sintetizados em tempo real via Web Audio API.
+- As falas em inglês dos personagens (`assets/voices/*.mp3`, geradas via `scripts/generate_voices.py` e tocadas por `src/audio/VoiceManager.js`) e as trilhas sonoras de Menu e Batalha (`assets/music/{menu_theme,battle_theme}.mp3` gerenciadas por `src/audio/MusicSynth.js`) respeitam a política de autoplay (desbloqueando na primeira interação via `AudioEngine`) e os sliders de volume do painel.
 
 ## 7. Pipeline de Assets 2D HQ Estilizado
 - Estilo visual oficial: **HQ / Quadrinhos 2D estilizado** (traço preto marcado, cel shading, alto contraste).
@@ -80,4 +80,4 @@ Este repositório é mantido em colaboração entre o proprietário e múltiplas
 5. **Estilo Visual & Proibição de Placeholder SVG:** Nunca altere o estilo visual (*Shank* / *Guacamelee* 2D HQ estilizado) para pixel art, 3D ou vetores/SVG improvisados quando houver erro `429`/`503` na geração de imagem.
 6. **`World.addComponent` não encadeia:** `World.addComponent(id, name, data)` retorna o ID numérico `id`, nunca `this` ou a entidade. Sempre chame como statements separados.
 7. **Navegador Estritamente Headless:** Toda inspeção ou teste automatizado em navegador deve rodar em modo oculto (`--headless=new`); é proibido abrir janelas visíveis na tela do usuário.
-8. **Portão de Qualidade:** Nunca faça `push` para `main` se `npm test` (atualmente 27 testes em `tests/*.test.js`) ou `npm run build` falhar.
+8. **Portão de Qualidade:** Nunca faça `push` para `main` se `npm test` (atualmente 31 testes em `tests/*.test.js`) ou `npm run build` falhar.

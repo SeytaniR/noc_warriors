@@ -27,7 +27,7 @@ Estrelando **Cledenir — O Fantasma do PABX** (paródia de *God of War* com doi
   - **João (Mini Space Marine de Warhammer 40K):** Sai correndo do mapa e volta com um energético que **recupera +32 de Sinal (HP)** (substituindo a antiga cura automática de fim de wave).
 - **Mestre Fernando (NPC Mentor Roguelite):** Aparece em animação idle no mapa ao final de cada wave concluída; aproxime-se e pressione `F`/`Enter` (ou toque no botão contextual) para receber frases clássicas do NOC e escolher 1 entre 3 **Upgrades de Conhecimento** permanentes na partida!
 - **Arquitetura ECS Pura em ES6:** Modular, sem God Objects, orientada a eventos (`EventBus`).
-- **Áudio 100% Procedural:** Todos os efeitos sonoros e trilha interativa gerados em tempo real via Web Audio API.
+- **Áudio & Vozes:** Efeitos sonoros 100% procedurais via Web Audio API (`SfxSynth`), **28 falas em inglês** para heróis, pets e Mestre Fernando (`VoiceManager` / `assets/voices/*.mp3`) e **trilhas sonoras dedicadas** para Menu e Batalha (`assets/music/*.mp3` via `MusicSynth`).
 - **i18n Nativo:** Português (`pt-BR`), Inglês (`en`) e Espanhol (`es`).
 - **Responsivo de Verdade:** Layouts dedicados para Desktop, Mobile Horizontal e Mobile Vertical (pronto para virar APK via Capacitor).
 

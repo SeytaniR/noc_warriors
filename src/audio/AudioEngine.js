@@ -23,6 +23,8 @@ export class AudioEngine {
     /** @type {GainNode | null} */
     this.sfxGain = null;
     /** @type {GainNode | null} */
+    this.voiceGain = null;
+    /** @type {GainNode | null} */
     this.musicGain = null;
 
     this.prefs = this._loadPrefs();
@@ -48,9 +50,11 @@ export class AudioEngine {
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
       this.sfxGain = this.ctx.createGain();
+      this.voiceGain = this.ctx.createGain();
       this.musicGain = this.ctx.createGain();
 
       this.sfxGain.connect(this.masterGain);
+      this.voiceGain.connect(this.masterGain);
       this.musicGain.connect(this.masterGain);
       this.masterGain.connect(this.ctx.destination);
 
@@ -74,6 +78,7 @@ export class AudioEngine {
     this.prefs[channel] = clamped;
     this._applyGains();
     this._savePrefs();
+    this.eventBus.emit('audio:volumeChanged', this.getVolumes());
   }
 
   /**
@@ -96,10 +101,13 @@ export class AudioEngine {
    * Apply stored volume curves onto live GainNodes without clicking.
    */
   _applyGains() {
-    if (!this.ctx || !this.masterGain || !this.sfxGain || !this.musicGain) return;
+    if (!this.ctx || !this.masterGain || !this.sfxGain || !this.voiceGain || !this.musicGain) {
+      return;
+    }
     const t = this.ctx.currentTime;
     this.masterGain.gain.setTargetAtTime(this.prefs.master, t, 0.015);
     this.sfxGain.gain.setTargetAtTime(this.prefs.sfx, t, 0.015);
+    this.voiceGain.gain.setTargetAtTime(Math.min(1.35, this.prefs.sfx * 1.25), t, 0.015);
     this.musicGain.gain.setTargetAtTime(this.prefs.music, t, 0.015);
   }
 
