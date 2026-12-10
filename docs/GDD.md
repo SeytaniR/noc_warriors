@@ -48,6 +48,16 @@
   4. **Gank na Zona Preta (`U`/`V`):** Avanço sombrio com invulnerabilidade que corta inimigos no caminho e rouba Fúria.
   5. **Atropelo do Boi T8 (`I`/`Shift` — Ultimate):** Invoca um Boi de Transporte Tier 8 espectral carregado de tickets que atravessa a arena atropelando todos os inimigos.
 
+### Herói 5: Paulo — O Jounin da OLT
+- **Inspiração:** Paródia do **Asuma Sarutobi** (*Naruto*) aplicada ao especialista polivalente em OLT e GPON da RL NET.
+- **Visual:** Cabelo ondulado, bigode e cavanhaque fiéis à foto, cigarro aceso soltando fumaça HQ, colete tático Jounin do NOC, cordão ciano, faixa branca na cintura e alicates-lâmina de chakra Estilo Vento.
+- **Habilidades:**
+  1. **Passiva Atenuação -30 dBm + Crimpagem Hien (`J`/`Z`):** Marca os inimigos com cinza/atenuação (lentos e vulneráveis a detonação térmica).
+  2. **Fūton: Corte GPON (`K`/`X`):** Dispara duas ondas cortantes de vento ciano perfurantes.
+  3. **Katon: Fumaça na OLT (`L`/`C`):** Sopra nuvem inflamável que marca/desacelera e detona causando 1.5x de dano em marcados.
+  4. **Pausa pro Cigarro (`U`/`V`):** Repele inimigos com fumaça atordoante, gera Fúria e estende o alcance das lâminas de chakra por 5s.
+  5. **Guardião da OLT — Mil Braços do GPON (`I`/`Shift` — Ultimate):** Invoca a silhueta dourada do Guardião atrás de Paulo, restaurando Sinal, atordoando e causando dano massivo em área.
+
 ---
 
 ## 3. Inimigos Atuais (Onda de Incidentes NOC)

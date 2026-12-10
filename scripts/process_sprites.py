@@ -36,6 +36,8 @@ RAW_SOURCES = {
     "filipe_sheet_raw.jpg": ARTIFACT_DIR / "filipe_sheet_raw_1796675848530.jpg",
     "bruno_portrait_raw.jpg": ARTIFACT_DIR / "bruno_portrait_raw_1796677771014.jpg",
     "bruno_sheet_raw.jpg": ARTIFACT_DIR / "bruno_sheet_raw_1796678077115.jpg",
+    "paulo_portrait_raw.jpg": ARTIFACT_DIR / "paulo_portrait_raw_1796846057122.jpg",
+    "paulo_sheet_raw.jpg": ARTIFACT_DIR / "paulo_sheet_raw_1796846167108.jpg",
     "fernando_portrait_raw.jpg": ARTIFACT_DIR / "fernando_portrait_raw_1796748048092.jpg",
     "fernando_sheet_raw.jpg": ARTIFACT_DIR / "fernando_sheet_raw_v2_1796845354838.jpg",
     "enemy_drone_sheet_raw.jpg": ARTIFACT_DIR / "enemy_drone_sheet_raw_v2_1796419275898.jpg",
@@ -351,6 +353,8 @@ def main() -> None:
         pack_magenta_sheet(RAW_DIR / "filipe_sheet_raw.jpg", OUT_DIR / "filipe_sheet.png")
     if (RAW_DIR / "bruno_sheet_raw.jpg").exists():
         pack_magenta_sheet(RAW_DIR / "bruno_sheet_raw.jpg", OUT_DIR / "bruno_sheet.png")
+    if (RAW_DIR / "paulo_sheet_raw.jpg").exists():
+        pack_magenta_sheet(RAW_DIR / "paulo_sheet_raw.jpg", OUT_DIR / "paulo_sheet.png")
     if (RAW_DIR / "fernando_sheet_raw.jpg").exists():
         pack_magenta_sheet(RAW_DIR / "fernando_sheet_raw.jpg", OUT_DIR / "fernando_sheet.png")
     pack_magenta_sheet(RAW_DIR / "enemy_drone_sheet_raw.jpg", OUT_DIR / "enemy_drone_sheet.png")
@@ -363,6 +367,8 @@ def main() -> None:
         process_simple_image(RAW_DIR / "filipe_portrait_raw.jpg", OUT_DIR / "filipe_portrait.png", (256, 256))
     if (RAW_DIR / "bruno_portrait_raw.jpg").exists():
         process_simple_image(RAW_DIR / "bruno_portrait_raw.jpg", OUT_DIR / "bruno_portrait.png", (256, 256))
+    if (RAW_DIR / "paulo_portrait_raw.jpg").exists():
+        process_simple_image(RAW_DIR / "paulo_portrait_raw.jpg", OUT_DIR / "paulo_portrait.png", (256, 256))
     if (RAW_DIR / "fernando_portrait_raw.jpg").exists():
         process_simple_image(RAW_DIR / "fernando_portrait_raw.jpg", OUT_DIR / "fernando_portrait.png", (256, 256))
     process_simple_image(RAW_DIR / "noc_arena_bg_raw.jpg", OUT_DIR / "noc_arena_bg.png", (1280, 720))

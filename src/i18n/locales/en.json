@@ -93,6 +93,27 @@
         "skill3": "GANK",
         "ultimate": "T8 OX"
       }
+    },
+    "paulo": {
+      "name": "PAULO",
+      "epithet": "The OLT Jounin",
+      "bio": "All-around NOC specialist and OLT/GPON veteran! Wielding chakra crimper blades, he slices routes with Wind Style, ignites ash clouds, and summons the Golden OLT Guardian!",
+      "skills": {
+        "attack": "Hien Crimper",
+        "dash": "Smoke Step",
+        "skill1": "GPON Slash",
+        "skill2": "OLT Ash Cloud",
+        "skill3": "Smoke Focus",
+        "ultimate": "OLT Guardian"
+      },
+      "touch": {
+        "attack": "ATK",
+        "dash": "STEP",
+        "skill1": "GPON",
+        "skill2": "ASH",
+        "skill3": "FOCUS",
+        "ultimate": "OLT"
+      }
     }
   },
   "hud": {
@@ -243,7 +264,13 @@
     "fernandoAppear": "MASTER FERNANDO!",
     "fernandoVanish": "ZIIIIIIIP!",
     "critHit": "CERTIFIED!",
-    "failoverShield": "FAILOVER!"
+    "failoverShield": "FAILOVER!",
+    "crimpPerfect": "CRIMPED!",
+    "windBlade": "ROUTE SLICED!",
+    "ashCloud": "OLT SMOKE!",
+    "oltFlames": "OLT IGNITION!",
+    "smokeBreak": "LINK COMING UP!",
+    "guardianUlt": "OLT STABILIZED!"
   },
   "enemies": {
     "botnet_ddos": "Botnet DDoS",

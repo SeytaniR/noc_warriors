@@ -42,6 +42,11 @@ export class SfxSynth {
       this.eventBus.on('sfx:versatileBuff', () => this.playHoldMusicChime()),
       this.eventBus.on('sfx:gankSlash', () => this.playBatarang()),
       this.eventBus.on('sfx:oxStampede', () => this.playOxStampede()),
+      this.eventBus.on('sfx:windBlade', () => this.playSwordSlash(1)),
+      this.eventBus.on('sfx:ashCloud', () => this.playSmokeBomb()),
+      this.eventBus.on('sfx:ashIgnite', () => this.playBombExplode()),
+      this.eventBus.on('sfx:smokeBreak', () => this.playHoldMusicChime()),
+      this.eventBus.on('sfx:guardianUlt', () => this.playGuardianUlt()),
       this.eventBus.on('sfx:npcAppear', () => this.playNpcAppear()),
       this.eventBus.on('sfx:upgradePick', () => this.playUpgradePick()),
       this.eventBus.on('sfx:npcVanish', () => this.playNpcVanish()),
@@ -667,6 +672,26 @@ export class SfxSynth {
     osc.connect(gain).connect(out);
     osc.start(t);
     osc.stop(t + 0.46);
+  }
+
+  /** Deep resonant brass + chime war-cry for Paulo's Guardião da OLT Ultimate B. */
+  playGuardianUlt() {
+    const h = this._ready();
+    if (!h) return;
+    const { ctx, out } = h;
+    const t = ctx.currentTime;
+    [130.81, 196, 261.63, 392].forEach((freq, idx) => {
+      const s = t + idx * 0.04;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = idx < 2 ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(freq, s);
+      gain.gain.setValueAtTime(0.16, s);
+      gain.gain.exponentialRampToValueAtTime(0.001, s + 0.58);
+      osc.connect(gain).connect(out);
+      osc.start(s);
+      osc.stop(s + 0.6);
+    });
   }
 
   /** High crystalline spark for critical certification hits. */

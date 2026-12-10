@@ -176,5 +176,48 @@ export const HEROES = {
       skill3: 'heroes.bruno.touch.skill3',
       ultimate: 'heroes.bruno.touch.ultimate'
     }
+  },
+  paulo: {
+    id: 'paulo',
+    sheetKey: 'paulo_sheet',
+    portraitKey: 'paulo_portrait',
+    hasCables: false,
+    hasNavi: false,
+    hasBatAgent: false,
+    ashPassive: true,
+    maxHp: 145,
+    moveSpeed: 430,
+    jumpVelocity: 760,
+    baseDamage: 22,
+    collider: { width: 58, height: 108 },
+    sprite: { drawWidth: 142, drawHeight: 142 },
+    combo: [
+      { duration: 0.18, reach: 96, height: 84, damageMult: 1.0, knockbackX: 180, knockbackY: -100, heavy: false },
+      { duration: 0.18, reach: 108, height: 88, damageMult: 1.15, knockbackX: 220, knockbackY: -130, heavy: false },
+      { duration: 0.27, reach: 136, height: 100, damageMult: 1.7, knockbackX: 410, knockbackY: -245, heavy: true }
+    ],
+    skills: {
+      dash: { cooldown: 0.78, duration: 0.18, speed: 890 },
+      skill1: { cooldown: 2.9, damage: 20, speed: 820, waveCount: 2 },
+      skill2: { cooldown: 5.8, damage: 44, markedMult: 1.5, cloudRadius: 145, explosionRadius: 175, fuseSeconds: 0.95 },
+      skill3: { cooldown: 6.0, buffDuration: 5.0, speedMult: 1.22, reachMult: 1.22, furyGain: 24, radius: 155, stunSeconds: 1.0 },
+      ultimate: { duration: 6.5, guardianVisualSeconds: 1.8, heal: 30, radius: 420, damage: 68, stunSeconds: 1.6, speedMult: 1.38, damageMult: 1.75 }
+    },
+    skillKeys: {
+      attack: 'heroes.paulo.skills.attack',
+      dash: 'heroes.paulo.skills.dash',
+      skill1: 'heroes.paulo.skills.skill1',
+      skill2: 'heroes.paulo.skills.skill2',
+      skill3: 'heroes.paulo.skills.skill3',
+      ultimate: 'heroes.paulo.skills.ultimate'
+    },
+    touchKeys: {
+      attack: 'heroes.paulo.touch.attack',
+      dash: 'heroes.paulo.touch.dash',
+      skill1: 'heroes.paulo.touch.skill1',
+      skill2: 'heroes.paulo.touch.skill2',
+      skill3: 'heroes.paulo.touch.skill3',
+      ultimate: 'heroes.paulo.touch.ultimate'
+    }
   }
 };

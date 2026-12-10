@@ -93,6 +93,27 @@
         "skill3": "GANK",
         "ultimate": "BOI T8"
       }
+    },
+    "paulo": {
+      "name": "PAULO",
+      "epithet": "O Jounin da OLT",
+      "bio": "Mestre polivalente de OLT e GPON no NOC! Armado com alicates-lâmina de chakra e cigarro de plantão, corta rotas com Estilo Vento, incendeia OLT em cinzas e invoca o Guardião do GPON!",
+      "skills": {
+        "attack": "Crimpagem Hien",
+        "dash": "Shunshin",
+        "skill1": "Corte GPON",
+        "skill2": "Fumaça OLT",
+        "skill3": "Pausa Foco",
+        "ultimate": "Guardião OLT"
+      },
+      "touch": {
+        "attack": "ATQ",
+        "dash": "FUGA",
+        "skill1": "GPON",
+        "skill2": "CINZA",
+        "skill3": "PAUSA",
+        "ultimate": "OLT"
+      }
     }
   },
   "hud": {
@@ -243,7 +264,13 @@
     "fernandoAppear": "MESTRE FERNANDO!",
     "fernandoVanish": "ZIIIIIIIP!",
     "critHit": "CERTIFICADO!",
-    "failoverShield": "FAILOVER!"
+    "failoverShield": "FAILOVER!",
+    "crimpPerfect": "CRIMPAGEM!",
+    "windBlade": "SINAL CORTADO!",
+    "ashCloud": "FUMAÇA NA OLT!",
+    "oltFlames": "OLT EM CHAMAS!",
+    "smokeBreak": "JÁ VAI SUBIR!",
+    "guardianUlt": "OLT ESTABILIZADA!"
   },
   "enemies": {
     "botnet_ddos": "Botnet DDoS",

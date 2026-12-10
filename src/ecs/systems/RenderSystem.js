@@ -292,7 +292,9 @@ export class RenderSystem {
               ? '#00e5ff'
               : pc?.heroId === 'bruno'
                 ? '#c084fc'
-                : '#ff3b30';
+                : pc?.heroId === 'paulo'
+                  ? '#10b981'
+                  : '#ff3b30';
         ctx.shadowBlur = 24;
       } else if (combat && combat.versatileBuffTimer > 0) {
         ctx.shadowColor = '#ffd400';
@@ -338,6 +340,20 @@ export class RenderSystem {
           ctx.fillStyle = '#ff3b30';
           ctx.strokeText('!', tr.x, tr.y - sprite.drawHeight - 10);
           ctx.fillText('!', tr.x, tr.y - sprite.drawHeight - 10);
+          ctx.restore();
+        }
+
+        if (combat && combat.ashMarkTimer > 0) {
+          ctx.save();
+          ctx.fillStyle = '#f97316';
+          ctx.strokeStyle = '#06080f';
+          ctx.lineWidth = 2;
+          const emberX = tr.x + Math.sin(this.elapsed * 8) * 18;
+          const emberY = tr.y - sprite.drawHeight * 0.72 + Math.cos(this.elapsed * 6) * 8;
+          ctx.beginPath();
+          ctx.arc(emberX, emberY, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
           ctx.restore();
         }
 
@@ -423,6 +439,49 @@ export class RenderSystem {
         ctx.lineDashOffset = this.elapsed * 18;
         ctx.beginPath();
         ctx.arc(tr.x, tr.y - 54, 54, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Towering golden Guardião da OLT (Mil Braços do GPON) silhouette during Paulo's Ultimate B
+      if (combat.guardianTimer > 0) {
+        const fade = Math.min(1, combat.guardianTimer * 1.4);
+        ctx.save();
+        ctx.globalAlpha = 0.62 * fade;
+        ctx.translate(tr.x - tr.facing * 26, tr.y - 90);
+        ctx.shadowColor = '#ffd400';
+        ctx.shadowBlur = 26;
+
+        // Radiant fan of stylized golden guardian arms (Raigō Thousand-Armed motif)
+        ctx.strokeStyle = '#ffd400';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        for (let i = -3; i <= 3; i++) {
+          const ang = -Math.PI * 0.5 + i * 0.34 + Math.sin(this.elapsed * 14 + i) * 0.08;
+          const armLen = 96 - Math.abs(i) * 8;
+          ctx.beginPath();
+          ctx.moveTo(0, -10);
+          ctx.lineTo(Math.cos(ang) * armLen, -10 + Math.sin(ang) * armLen);
+          ctx.stroke();
+        }
+
+        // Stylized golden guardian torso & halo ring
+        ctx.strokeStyle = '#00e5ff';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, -32, 66, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.roundRect(-28, -52, 56, 78, 14);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -68, 18, 0, Math.PI * 2);
+        ctx.fill();
         ctx.stroke();
         ctx.restore();
       }
@@ -626,6 +685,46 @@ export class RenderSystem {
         ctx.fillStyle = '#1e1b4b';
         ctx.fillRect(-44 + stride, 24, 16, 20);
         ctx.fillRect(22 - stride, 24, 16, 20);
+      } else if (proj.kind === 'wind_blade') {
+        // Paulo's glowing cyan Futon Wind-Style GPON crescent blade
+        ctx.scale(tr.facing, 1);
+        ctx.shadowColor = '#00e5ff';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#67e8f9';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-10, -28);
+        ctx.quadraticCurveTo(28, 0, -10, 28);
+        ctx.quadraticCurveTo(4, 0, -10, -28);
+        ctx.fill();
+        ctx.stroke();
+      } else if (proj.kind === 'ash_cloud') {
+        // Paulo's Katon: Fumaça na OLT (combustible grey smoke cloud + flickering ignition embers)
+        const danger = proj.life < 0.35;
+        ctx.fillStyle = danger ? 'rgba(124, 45, 18, 0.65)' : 'rgba(71, 85, 105, 0.68)';
+        ctx.strokeStyle = danger ? '#f97316' : '#0f172a';
+        ctx.lineWidth = 3;
+        const puffs = [
+          [-38, 6, 42],
+          [0, -12, 50],
+          [38, 6, 42],
+          [0, 14, 38]
+        ];
+        for (const [px, py, r] of puffs) {
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.fillStyle = danger ? '#ffd400' : '#f97316';
+        for (let i = 0; i < 4; i++) {
+          const ex = Math.cos(this.elapsed * 9 + i * 1.7) * 44;
+          const ey = Math.sin(this.elapsed * 7 + i * 2.1) * 24;
+          ctx.beginPath();
+          ctx.arc(ex, ey, danger ? 5 : 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
       } else if (proj.kind === 'ping_bomb') {
         ctx.shadowColor = '#00e5ff';
         ctx.shadowBlur = 12;

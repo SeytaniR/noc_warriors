@@ -10,13 +10,15 @@ import { cledenirSkills } from '../skills/cledenirSkills.js';
 import { thiagoSkills } from '../skills/thiagoSkills.js';
 import { filipeSkills } from '../skills/filipeSkills.js';
 import { brunoSkills } from '../skills/brunoSkills.js';
+import { pauloSkills } from '../skills/pauloSkills.js';
 import { spawnSparks } from '../../factories/VfxFactory.js';
 
 const HERO_SKILLS = {
   cledenir: cledenirSkills,
   thiago: thiagoSkills,
   filipe: filipeSkills,
-  bruno: brunoSkills
+  bruno: brunoSkills,
+  paulo: pauloSkills
 };
 
 /**
@@ -185,6 +187,9 @@ export class PlayerInputSystem {
     if (combat.versatileBuffTimer > 0) {
       combat.versatileBuffTimer = Math.max(0, combat.versatileBuffTimer - dt);
     }
+    if (combat.guardianTimer > 0) {
+      combat.guardianTimer = Math.max(0, combat.guardianTimer - dt);
+    }
 
     for (const key of Object.keys(combat.cooldowns)) {
       if (combat.cooldowns[key] > 0) {
@@ -251,11 +256,17 @@ export class PlayerInputSystem {
       spec.damageMult *
       (combat.furyActiveTimer > 0 ? cfg.skills.ultimate.damageMult : 1);
 
+    const reachMult =
+      cfg.id === 'paulo' && combat.versatileBuffTimer > 0
+        ? (cfg.skills.skill3?.reachMult ?? 1.22)
+        : 1;
+    const reach = spec.reach * reachMult;
+
     combat.activeHitbox = {
       // 360-degree spin attacks center the hitbox on the hero instead of offsetting forward
-      offsetX: spec.spin360 ? 0 : tr.facing * (spec.reach * 0.55),
+      offsetX: spec.spin360 ? 0 : tr.facing * (reach * 0.55),
       offsetY: -54,
-      width: spec.reach,
+      width: reach,
       height: spec.height,
       damage: Math.round(combat.baseDamage * dmgMult),
       knockbackX: tr.facing * spec.knockbackX,

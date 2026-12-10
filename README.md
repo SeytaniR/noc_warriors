@@ -2,17 +2,18 @@
 
 **NOC Warriors** é um jogo de ação e plataforma 2D *hack-and-slash* em estilo **HQ / Quadrinhos estilizado**, criado como paródia bem-humorada do setor de **NOC (Network Operations Center) da RL NET**.
 
-Estrelando **Cledenir — O Fantasma do PABX** (paródia de *God of War* com dois badiscos de telefonia), **Thiago — O Herói do Link (Up)** (supervisor do NOC parodiando *Zelda* com Master-Fiber Sword, Escudo SLA e Ocarina do Plantão), **Filipe Cruz — O Cavaleiro do Prompt** (paródia do *Batman* com Vibe Code, Bot-arangues e Subagentes autônomos de IA) e **Bruno — O Ceifador Tier 8.4** (paródia de *Albion Online* com Cajado Amaldiçoado, Full-Loot e Atropelo do Boi T8), enfrentando surtos de **Botnet DDoS** e **Loops de Switch** dentro da sala de servidores.
+Estrelando **Cledenir — O Fantasma do PABX** (paródia de *God of War* com dois badiscos de telefonia), **Thiago — O Herói do Link (Up)** (supervisor do NOC parodiando *Zelda* com Master-Fiber Sword, Escudo SLA e Ocarina do Plantão), **Filipe Cruz — O Cavaleiro do Prompt** (paródia do *Batman* com Vibe Code, Bot-arangues e Subagentes autônomos de IA), **Bruno — O Ceifador Tier 8.4** (paródia de *Albion Online* com Cajado Amaldiçoado, Full-Loot e Atropelo do Boi T8) e **Paulo — O Jounin da OLT** (paródia do *Asuma* especialista em OLT/GPON com Crimpagem Hien, Fumaça na OLT e Guardião do GPON), enfrentando surtos de **Botnet DDoS** e **Loops de Switch** dentro da sala de servidores.
 
 ---
 
 ## Principais Recursos
 - **Estilo 2D HQ Estilizado:** Sprites customizados com traço de nanquim, cel shading, onomatopeias de quadrinhos nos impactos e cabos telefônicos dinâmicos.
-- **4 Heróis Jogáveis (Tela de Seleção na Capa):**
+- **5 Heróis Jogáveis (Tela de Seleção na Capa):**
   - **Cledenir:** Combo de Badiscos (`J`/`Z`), **Garra Jacaré** (`K`/`X`), **Choque 90V AC** (`L`/`C`), **Música de Espera** (`U`/`V`) e **Fúria do SIP Trunk** (`I`/`Shift`).
   - **Thiago:** Combo Master-Fiber + Escalonamento 360° + Feixe Óptico com HP >= 80% (`J`/`Z`), **Bumerangue de Crachá** (`K`/`X`), **Bomba de Ping** (`L`/`C`), **Escudo SLA Parry** (`U`/`V`) e **Ocarina do Plantão** (`I`/`Shift`).
   - **Filipe Cruz:** Combo Vibe Strike (`J`/`Z`), **Bot-arangue 3-vias** (`K`/`X`), **Subagente IA** (`L`/`C`), **Bomba de Fumaça / `git revert`** (`U`/`V`) e **Bat-Sinal `/swarm`** (`I`/`Shift`).
   - **Bruno:** Combo Cajado 8.4 + DoT + Passiva Full-Loot (`J`/`Z`), **Piada Ácida / Caveira 404** (`K`/`X`), **Build Versátil T8.4** (`L`/`C`), **Gank na Zona Preta** (`U`/`V`) e **Atropelo do Boi T8** (`I`/`Shift`).
+  - **Paulo:** Crimpagem Hien + Atenuação -30 dBm (`J`/`Z`), **Fūton: Corte GPON** (`K`/`X`), **Katon: Fumaça na OLT** (`L`/`C`), **Pausa pro Cigarro** (`U`/`V`) e **Guardião da OLT (Mil Braços do GPON)** (`I`/`Shift`).
 - **Mestre Fernando (NPC Mentor Roguelite):** Aparece em animação idle no mapa ao final de cada wave concluída; aproxime-se e pressione `F`/`Enter` (ou toque no botão contextual) para receber frases clássicas do NOC e escolher 1 entre 3 **Upgrades de Conhecimento** permanentes na partida!
 - **Arquitetura ECS Pura em ES6:** Modular, sem God Objects, orientada a eventos (`EventBus`).
 - **Áudio 100% Procedural:** Todos os efeitos sonoros e trilha interativa gerados em tempo real via Web Audio API.

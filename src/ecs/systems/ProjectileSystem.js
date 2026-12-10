@@ -40,6 +40,8 @@ export class ProjectileSystem {
         this._updateBoomerang(world, proj, tr, ph);
       } else if (proj.kind === 'cursed_skull') {
         this._steerTowardNearestEnemy(world, tr, ph, targets);
+      } else if (proj.kind === 'ash_cloud') {
+        ph.vx *= Math.pow(0.92, dt * 60);
       } else if (proj.kind === 'ping_bomb') {
         // Bounce smoothly on main floor
         if (tr.y >= this.arena.floorY - 12 && ph.vy > 0) {
@@ -68,14 +70,24 @@ export class ProjectileSystem {
             this._detonateCursedSkull(world, pid, proj, tr, targets);
             break;
           }
+          if (proj.kind === 'ash_cloud') {
+            // Smoke blankets enemies continuously with Atenuação ash mark & slow until fuse ignition
+            const ec = world.getComponent(eid, 'combat');
+            if (ec) {
+              ec.ashMarkTimer = Math.max(ec.ashMarkTimer, 4.5);
+              ec.slowTimer = Math.max(ec.slowTimer, 1.0);
+            }
+            continue;
+          }
 
           proj.hitIds.push(eid);
           const isOx = proj.kind === 'ox_t8';
+          const isWind = proj.kind === 'wind_blade';
           world.eventBus.emit('combat:applyDirectHit', {
             attackerId: proj.ownerId,
             targetId: eid,
             damage: proj.damage,
-            knockbackX: Math.sign(ph.vx || tr.facing) * (isOx ? 460 : 190),
+            knockbackX: Math.sign(ph.vx || tr.facing) * (isOx ? 460 : isWind ? 230 : 190),
             knockbackY: isOx ? -340 : -90,
             heavy: isOx
           });
@@ -93,9 +105,13 @@ export class ProjectileSystem {
         }
       }
 
-      // Detonate ping bomb on timer expiry if not yet exploded
+      // Detonate ping bomb or Katon ash cloud on fuse expiry
       if (proj.kind === 'ping_bomb' && !proj.exploded && proj.life <= 0) {
         this._detonatePingBomb(world, pid, proj, tr, targets);
+        continue;
+      }
+      if (proj.kind === 'ash_cloud' && !proj.exploded && proj.life <= 0) {
+        this._detonateAshCloud(world, pid, proj, tr, targets);
         continue;
       }
 
@@ -222,6 +238,50 @@ export class ProjectileSystem {
           knockbackX: (dx >= 0 ? 1 : -1) * 260,
           knockbackY: -170,
           heavy: false
+        });
+      }
+    }
+
+    world.destroyEntity(pid);
+  }
+
+  /**
+   * Ignite Paulo's Katon ash cloud (Haisekishō): deals 1.5x thermal damage to ash-marked enemies!
+   */
+  _detonateAshCloud(world, pid, proj, tr, targets) {
+    if (proj.exploded) return;
+    proj.exploded = true;
+
+    world.eventBus.emit('sfx:ashIgnite');
+    world.eventBus.emit('camera:shake', { amount: 0.5 });
+    spawnShockRing(world, tr.x, tr.y, proj.explosionRadius, '#f97316', 0.4);
+    spawnSparks(world, tr.x, tr.y, '#f97316', 18);
+    spawnSparks(world, tr.x, tr.y, '#ffd400', 10);
+    spawnComicPopup(
+      world,
+      tr.x,
+      tr.y - 54,
+      this.i18n.t('callouts.oltFlames'),
+      '#f97316',
+      26
+    );
+
+    for (const eid of targets) {
+      const eh = world.getComponent(eid, 'health');
+      if (eh.dead) continue;
+      const et = world.getComponent(eid, 'transform');
+      const dx = et.x - tr.x;
+      const dy = et.y - 45 - tr.y;
+      if (Math.hypot(dx, dy) <= proj.explosionRadius) {
+        const ec = world.getComponent(eid, 'combat');
+        const bonus = ec && ec.ashMarkTimer > 0 ? 1.5 : 1;
+        world.eventBus.emit('combat:applyDirectHit', {
+          attackerId: proj.ownerId,
+          targetId: eid,
+          damage: Math.round(proj.damage * bonus),
+          knockbackX: (dx >= 0 ? 1 : -1) * 390,
+          knockbackY: -260,
+          heavy: true
         });
       }
     }

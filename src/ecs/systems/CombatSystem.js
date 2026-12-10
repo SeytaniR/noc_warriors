@@ -51,11 +51,17 @@ export class CombatSystem {
       if (h.hitFlashTimer > 0) h.hitFlashTimer = Math.max(0, h.hitFlashTimer - dt);
     }
 
-    // Tick Bruno's Albion Cursed Staff DoT on afflicted enemies
+    // Tick Bruno's Albion Cursed Staff DoT and decay Paulo's GPON ash marks on enemies
     for (const eid of world.query('ai', 'combat', 'health', 'transform')) {
       const ec = world.getComponent(eid, 'combat');
       const eh = world.getComponent(eid, 'health');
-      if (eh.dead || ec.curseTimer <= 0) continue;
+      if (eh.dead) continue;
+
+      if (ec.ashMarkTimer > 0) {
+        ec.ashMarkTimer = Math.max(0, ec.ashMarkTimer - dt);
+      }
+
+      if (ec.curseTimer <= 0) continue;
 
       ec.curseTimer = Math.max(0, ec.curseTimer - dt);
       ec.curseTickTimer -= dt;
@@ -245,6 +251,12 @@ export class CombatSystem {
         tCombat.curseTimer = Math.max(tCombat.curseTimer, 3.5);
         tCombat.curseOwnerId = attackerId;
         if (tCombat.curseTickTimer <= 0) tCombat.curseTickTimer = 0.75;
+      }
+
+      // Apply Atenuação -30 dBm passive ash mark & slow whenever Paulo strikes an enemy
+      if (aPc && aPc.heroId === 'paulo') {
+        tCombat.ashMarkTimer = Math.max(tCombat.ashMarkTimer, 4.5);
+        tCombat.slowTimer = Math.max(tCombat.slowTimer, 1.4);
       }
 
       if (aCombat.furyActiveTimer <= 0) {

@@ -48,6 +48,8 @@ export function createCombat({
     curseTickTimer: 0,
     curseOwnerId: null,
     versatileBuffTimer: 0,
+    ashMarkTimer: 0,
+    guardianTimer: 0,
     comboCount: 0,
     comboDecayTimer: 0,
     bestCombo: 0
