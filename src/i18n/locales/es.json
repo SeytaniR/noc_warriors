@@ -299,7 +299,12 @@
     "salesBossFan": "¡LLUVIA DE O.S!",
     "salesBossRain": "¡CONTRATO FIRMADO!",
     "salesBossDash": "¡SLA DIRECTO!",
-    "salesBossEnrage": "¡META DEL MES!"
+    "salesBossEnrage": "¡META DEL MES!",
+    "hrMeeting": "¡DINÁMICA GRUPAL!",
+    "hrBossStamp": "¡ADVERTENCIA ESCRITA!",
+    "hrBossMeeting": "¡ALINEACIÓN OBLIGATORIA!",
+    "hrBossSummon": "¡PROCESO SELECTIVO!",
+    "hrBossEnrage": "¡EVALUACIÓN 360°!"
   },
   "pets": {
     "gilbert": {
@@ -318,8 +323,10 @@
   "enemies": {
     "field_tech": "Técnico de Campo",
     "sales_rep": "Vendedor de Internet",
+    "hr_analyst": "Analista de RRHH",
     "field_supervisor": "Valdir — Supervisor Técnico",
-    "sales_supervisor": "Gestor B2B — Jefe de Ventas"
+    "sales_supervisor": "Gestor B2B — Jefe de Ventas",
+    "hr_manager": "João Lopes — Gestor de RRHH"
   },
   "bossTaunts": {
     "field_supervisor": {
@@ -332,6 +339,12 @@
       "q1": "Este cliente me llamó, necesito que el NOC atienda",
       "q2": "Buen día, ángel",
       "q3": "Vendido: cliente SLA 4H, 900mb, IP fija, RB, Omada, todo por R$ 50"
+    },
+    "hr_manager": {
+      "q0": "¡Olvidaste fichar el punto otra vez!",
+      "q1": "¿Agendamos una reunión de alineación?",
+      "q2": "¡Hay encuesta de clima laboral hoy!",
+      "q3": "¡Hora de tu feedback 360° en RRHH!"
     }
   }
 }

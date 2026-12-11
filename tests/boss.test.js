@@ -254,7 +254,7 @@ test('End-of-stage spawns drafted boss from BOSSES pool after Stage 1 enemies cl
   // Start Stage 1 via WaveSpawnerSystem
   for (let i = 0; i < 25; i++) world.update(0.05);
   assert.equal(spawner.wave, 1);
-  assert.ok(['field_supervisor', 'sales_supervisor'].includes(spawner.pendingBossId));
+  assert.ok(['field_supervisor', 'sales_supervisor', 'hr_manager'].includes(spawner.pendingBossId));
 
   // Clear regular enemies -> drafted end-of-stage Boss spawns!
   spawner.spawnQueue = [];

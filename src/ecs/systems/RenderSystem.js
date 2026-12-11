@@ -308,7 +308,11 @@ export class RenderSystem {
         ctx.shadowColor = '#ff3b30';
         ctx.shadowBlur = ai.isBoss ? 26 : 16;
       } else if (ai && ai.isBoss) {
-        ctx.shadowColor = ai.bossPhase === 2 ? '#ff3b30' : '#ffd400';
+        if (ai.archetype === 'hr_manager') {
+          ctx.shadowColor = ai.bossPhase === 2 ? '#ec4899' : '#06b6d4';
+        } else {
+          ctx.shadowColor = ai.bossPhase === 2 ? '#ff3b30' : '#ffd400';
+        }
         ctx.shadowBlur = ai.bossPhase === 2 ? 24 : 16;
       }
 
@@ -358,7 +362,13 @@ export class RenderSystem {
                   ? '📄!'
                   : ai.attackPattern === 'os_rain'
                     ? '💸!'
-                    : '▲!';
+                    : ai.attackPattern === 'hr_stamp'
+                      ? '🔨!'
+                      : ai.attackPattern === 'hr_meeting'
+                        ? '📢!'
+                        : ai.attackPattern === 'hr_summon'
+                          ? '👥!'
+                          : '▲!';
           const warnY = tr.y - sprite.drawHeight - (ai.isBoss ? 34 : 10);
           ctx.strokeText(warnLabel, tr.x, warnY);
           ctx.fillText(warnLabel, tr.x, warnY);
@@ -847,6 +857,25 @@ export class RenderSystem {
         ctx.lineTo(8.5, 2);
         ctx.closePath();
         ctx.fill();
+      } else if (proj.kind === 'hr_memo') {
+        // Spinning HR feedback/warning memo card hurled by João Lopes
+        ctx.rotate(proj.spinAngle * 0.65);
+        ctx.fillStyle = '#fce7f3';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 2.8;
+        ctx.fillRect(-14, -17, 28, 34);
+        ctx.strokeRect(-14, -17, 28, 34);
+
+        // Turquoise header + magenta HR warning seal
+        ctx.fillStyle = '#06b6d4';
+        ctx.fillRect(-10, -13, 20, 5);
+        ctx.fillStyle = '#ec4899';
+        ctx.beginPath();
+        ctx.arc(0, 5, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
       }
 
       ctx.restore();

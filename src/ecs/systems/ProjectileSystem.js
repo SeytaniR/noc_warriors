@@ -80,7 +80,17 @@ export class ProjectileSystem {
               knockbackY: -120,
               heavy: false
             });
-            spawnSparks(world, pt.x, pt.y - 54, '#fef08a', 8);
+            if (proj.kind === 'hr_memo') {
+              const pCombat = world.getComponent(playerId, 'combat');
+              if (pCombat) pCombat.slowTimer = Math.max(pCombat.slowTimer, 1.6);
+            }
+            spawnSparks(
+              world,
+              pt.x,
+              pt.y - 54,
+              proj.kind === 'hr_memo' ? '#ec4899' : '#fef08a',
+              8
+            );
             proj.life = 0;
             break;
           }

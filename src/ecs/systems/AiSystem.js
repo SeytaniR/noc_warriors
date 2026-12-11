@@ -1,13 +1,15 @@
 /**
  * @file AiSystem.js
  * @description Enemy & Boss AI state machine driving ISP Field Technicians (`field_tech`),
- * short-range Internet Sales Reps (`sales_rep`), and multi-pattern Bosses (`field_supervisor`)
+ * short-range Internet Sales Reps (`sales_rep`), HR Analysts (`hr_analyst`),
+ * and multi-pattern Bosses (`field_supervisor`, `sales_supervisor`, `hr_manager`)
  * with periodic in-battle comic speech bubbles (`tauntKeys`).
  * Handles chase, attack telegraphing (for fair dodge/parry readability),
- * melee/ranged/boss attacks, stun/slow debuffs, and grapple pull resistance.
+ * melee/ranged/support/boss attacks, stun/slow debuffs, and grapple pull resistance.
  */
 
 import { ENEMIES } from '../../data/enemies.js';
+import { spawnEnemy } from '../../factories/EnemyFactory.js';
 import { spawnComicPopup, spawnShockRing, spawnSparks } from '../../factories/VfxFactory.js';
 import { createPhysics } from '../components/PhysicsComponent.js';
 import { createProjectile } from '../components/ProjectileComponent.js';
@@ -86,14 +88,22 @@ export class AiSystem {
       // Trigger Boss Phase 2 Enrage at <= 50% HP
       if (
         ai.isBoss &&
-        (ai.archetype === 'field_supervisor' || ai.archetype === 'sales_supervisor') &&
+        (ai.archetype === 'field_supervisor' ||
+          ai.archetype === 'sales_supervisor' ||
+          ai.archetype === 'hr_manager') &&
         ai.bossPhase === 1 &&
         health.current / Math.max(1, health.max) <= 0.5
       ) {
         ai.bossPhase = 2;
         ai.enragedAnnounced = true;
         const isSalesBoss = ai.archetype === 'sales_supervisor';
-        const enrageColor = isSalesBoss ? '#ffd400' : '#ff3b30';
+        const isHrBoss = ai.archetype === 'hr_manager';
+        const enrageColor = isSalesBoss ? '#ffd400' : isHrBoss ? '#ec4899' : '#ff3b30';
+        const enrageKey = isSalesBoss
+          ? 'callouts.salesBossEnrage'
+          : isHrBoss
+            ? 'callouts.hrBossEnrage'
+            : 'callouts.supervisorEnrage';
         world.eventBus.emit('camera:shake', { amount: 0.42 });
         world.eventBus.emit('sfx:npcAppear');
         spawnShockRing(world, tr.x, tr.y - 80, 210, enrageColor, 0.45);
@@ -101,14 +111,14 @@ export class AiSystem {
           world,
           tr.x,
           tr.y - 80,
-          isSalesBoss ? '#f97316' : '#ffd400',
+          isSalesBoss ? '#f97316' : isHrBoss ? '#06b6d4' : '#ffd400',
           18
         );
         spawnComicPopup(
           world,
           tr.x,
           tr.y - 210,
-          this.i18n.t(isSalesBoss ? 'callouts.salesBossEnrage' : 'callouts.supervisorEnrage'),
+          this.i18n.t(enrageKey),
           enrageColor,
           28
         );
@@ -160,11 +170,13 @@ export class AiSystem {
         const dyThreshold =
           ai.archetype === 'sales_supervisor'
             ? 150
-            : ai.isBoss
-              ? 140
-              : ai.archetype === 'sales_rep'
-                ? 115
-                : 95;
+            : ai.archetype === 'hr_manager'
+              ? 145
+              : ai.isBoss
+                ? 140
+                : ai.archetype === 'sales_rep' || ai.archetype === 'hr_analyst'
+                  ? 115
+                  : 95;
         if (absDx <= ai.attackRange && Math.abs(dy) < dyThreshold) {
           ai.state = 'telegraph';
           if (ai.isBoss && ai.archetype === 'field_supervisor') {
@@ -183,6 +195,14 @@ export class AiSystem {
               0.34,
               ai.telegraphDuration * (ai.bossPhase === 2 ? 0.84 : 1)
             );
+          } else if (ai.isBoss && ai.archetype === 'hr_manager') {
+            const patterns = ['hr_stamp', 'hr_meeting', 'hr_summon'];
+            ai.attackPattern = patterns[ai.patternIndex % patterns.length];
+            ai.patternIndex += 1;
+            ai.stateTimer = Math.max(
+              0.35,
+              ai.telegraphDuration * (ai.bossPhase === 2 ? 0.85 : 1)
+            );
           } else {
             ai.attackPattern = 'default';
             ai.stateTimer = ai.telegraphDuration;
@@ -200,7 +220,7 @@ export class AiSystem {
         ph.vx *= 0.7;
         ai.stateTimer -= dt * slowMult;
         if (ai.stateTimer <= 0) {
-          this._beginAttack(world, eid, ai, tr, ph, combat, pTr);
+          this._beginAttack(world, eid, ai, tr, ph, combat, pTr, playerId, pHealth);
         }
       } else if (ai.state === 'attack') {
         ai.stateTimer -= dt;
@@ -234,23 +254,21 @@ export class AiSystem {
 
     ai.tauntTimer -= dt;
     if (ai.tauntTimer <= 0) {
-      let idx = Math.floor(Math.random() * ai.tauntKeys.length);
-      if (ai.tauntKeys.length > 1 && idx === ai.lastTauntIdx) {
-        idx =
-          (idx + 1 + Math.floor(Math.random() * (ai.tauntKeys.length - 1))) %
-          ai.tauntKeys.length;
-      }
+      const idx =
+        ai.lastTauntIdx < 0
+          ? Math.floor(Math.random() * ai.tauntKeys.length)
+          : (ai.lastTauntIdx + 1) % ai.tauntKeys.length;
       ai.lastTauntIdx = idx;
       ai.activeTauntText = this.i18n.t(ai.tauntKeys[idx]);
       ai.activeTauntTimer = 3.2;
-      ai.tauntTimer = 5.0 + Math.random() * 2.2;
+      ai.tauntTimer = 4.2 + Math.random() * 1.8;
     }
   }
 
   /**
    * Transition enemy or boss from telegraph windup into active attack execution.
    */
-  _beginAttack(world, eid, ai, tr, ph, combat, pTr) {
+  _beginAttack(world, eid, ai, tr, ph, combat, pTr, playerId, pHealth) {
     ai.state = 'attack';
     ai.stateTimer = ai.attackDuration;
     combat.attackHitIds = [];
@@ -262,6 +280,16 @@ export class AiSystem {
 
     if (ai.isBoss && ai.archetype === 'sales_supervisor') {
       this._beginSalesBossAttack(world, eid, ai, tr, ph, combat, pTr);
+      return;
+    }
+
+    if (ai.isBoss && ai.archetype === 'hr_manager') {
+      this._beginHrBossAttack(world, eid, ai, tr, ph, combat, pTr, playerId, pHealth);
+      return;
+    }
+
+    if (ai.archetype === 'hr_analyst') {
+      this._beginHrAnalystAttack(world, eid, tr, ph, combat, pTr, playerId, pHealth);
       return;
     }
 
@@ -604,6 +632,185 @@ export class AiSystem {
       tr.y - 195,
       this.i18n.t('callouts.salesBossDash'),
       '#f97316',
+      26
+    );
+  }
+
+  /**
+   * Execute HR Analyst support/disruptor pulse ("Dinâmica de Grupo"):
+   * slows & pokes nearby heroes while motivating (healing) nearby hostile allies.
+   */
+  _beginHrAnalystAttack(world, eid, tr, ph, combat, pTr, playerId, pHealth) {
+    ph.vx *= 0.2;
+    const pulseRadius = 165;
+    const healRadius = 240;
+
+    world.eventBus.emit('sfx:npcAppear');
+    spawnShockRing(world, tr.x, tr.y - 54, pulseRadius, '#ec4899', 0.42);
+    spawnSparks(world, tr.x, tr.y - 54, '#06b6d4', 12);
+    spawnComicPopup(
+      world,
+      tr.x,
+      tr.y - 126,
+      this.i18n.t('callouts.hrMeeting'),
+      '#ec4899',
+      20
+    );
+
+    if (pHealth && !pHealth.dead && Math.hypot(pTr.x - tr.x, pTr.y - tr.y) <= pulseRadius) {
+      world.eventBus.emit('combat:applyDirectHit', {
+        attackerId: eid,
+        targetId: playerId,
+        damage: combat.baseDamage,
+        knockbackX: Math.sign(pTr.x - tr.x || tr.facing) * 160,
+        knockbackY: -90,
+        heavy: false
+      });
+      const pCombat = world.getComponent(playerId, 'combat');
+      if (pCombat) {
+        pCombat.slowTimer = Math.max(pCombat.slowTimer, 2.0);
+      }
+    }
+
+    // Motivate (heal) injured teammates nearby
+    for (const allyId of world.query('ai', 'health', 'transform')) {
+      if (allyId === eid) continue;
+      const allyHealth = world.getComponent(allyId, 'health');
+      if (allyHealth.dead || allyHealth.current >= allyHealth.max) continue;
+      const allyTr = world.getComponent(allyId, 'transform');
+      if (Math.hypot(allyTr.x - tr.x, allyTr.y - tr.y) <= healRadius) {
+        const before = allyHealth.current;
+        allyHealth.current = Math.min(allyHealth.max, allyHealth.current + 14);
+        const healed = allyHealth.current - before;
+        if (healed > 0) {
+          spawnSparks(world, allyTr.x, allyTr.y - 54, '#22c55e', 8);
+          spawnComicPopup(world, allyTr.x, allyTr.y - 108, `+${healed}`, '#22c55e', 18);
+        }
+      }
+    }
+  }
+
+  /**
+   * Execute João Lopes HR Manager Boss patterns (Giant Stamp Slam, Mandatory Sync Barrage, Onboarding Squad).
+   */
+  _beginHrBossAttack(world, eid, ai, tr, ph, combat, pTr) {
+    tr.facing = pTr.x >= tr.x ? 1 : -1;
+    const muzzleX = tr.x + tr.facing * 34;
+    const muzzleY = tr.y - 90;
+
+    if (ai.attackPattern === 'hr_stamp') {
+      ai.stateTimer = 0.4;
+      ph.vx = tr.facing * (ai.bossPhase === 2 ? 480 : 420);
+      combat.activeHitbox = {
+        offsetX: tr.facing * 62,
+        offsetY: -66,
+        width: 150,
+        height: 108,
+        damage: combat.baseDamage,
+        knockbackX: tr.facing * 360,
+        knockbackY: -220,
+        heavy: true
+      };
+      spawnShockRing(world, tr.x + tr.facing * 56, tr.y - 24, 165, '#ec4899', 0.36);
+      world.eventBus.emit('camera:shake', { amount: 0.26 });
+      spawnComicPopup(
+        world,
+        tr.x,
+        tr.y - 195,
+        this.i18n.t('callouts.hrBossStamp'),
+        '#ec4899',
+        26
+      );
+      return;
+    }
+
+    if (ai.attackPattern === 'hr_summon') {
+      ai.stateTimer = 0.36;
+      ph.vx = -tr.facing * 180;
+
+      const aliveAllies = world.query('ai', 'health').filter((otherId) => {
+        return otherId !== eid && !world.getComponent(otherId, 'health').dead;
+      });
+
+      const desiredAdds = ai.bossPhase === 2 ? 2 : 1;
+      const room = Math.max(0, 3 - aliveAllies.length);
+      const summonCount = Math.min(desiredAdds, room);
+
+      if (summonCount > 0) {
+        const floorY = world.meta?.arena?.floorY ?? tr.y;
+        const arenaW = world.meta?.arena?.width ?? 1680;
+        for (let i = 0; i < summonCount; i++) {
+          const offset = (i === 0 ? 1 : -1) * (120 + i * 45);
+          const sx = Math.max(140, Math.min(arenaW - 140, tr.x + offset));
+          spawnEnemy(world, 'hr_analyst', sx, floorY, 1);
+          spawnShockRing(world, sx, floorY - 50, 110, '#22c55e', 0.35);
+          spawnSparks(world, sx, floorY - 55, '#06b6d4', 10);
+        }
+        world.eventBus.emit('sfx:npcAppear');
+        spawnComicPopup(
+          world,
+          tr.x,
+          tr.y - 195,
+          this.i18n.t('callouts.hrBossSummon'),
+          '#22c55e',
+          26
+        );
+        return;
+      }
+      // Fall through to hr_meeting memo barrage if ally cap is reached
+    }
+
+    // Pattern 2 / fallback: hr_meeting (Mandated Alignment Sync firing slowing hr_memo sheets)
+    ai.stateTimer = 0.34;
+    ph.vx = -tr.facing * 100;
+    const aimX = pTr.x - muzzleX;
+    const aimY = pTr.y - 52 - muzzleY;
+    const baseAngle = Math.atan2(aimY, aimX || tr.facing);
+    const speed = 480;
+    const spreads =
+      ai.bossPhase === 2 ? [-0.34, -0.17, 0, 0.17, 0.34] : [-0.22, 0, 0.22];
+    const memoDmg = Math.round(combat.baseDamage * 0.82);
+
+    for (const offset of spreads) {
+      const ang = baseAngle + offset;
+      const projId = world.createEntity();
+      world.addComponent(
+        projId,
+        'transform',
+        createTransform({ x: muzzleX, y: muzzleY, facing: tr.facing })
+      );
+      world.addComponent(
+        projId,
+        'physics',
+        createPhysics({
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed,
+          drag: 1,
+          gravityScale: 0
+        })
+      );
+      world.addComponent(
+        projId,
+        'projectile',
+        createProjectile({
+          kind: 'hr_memo',
+          ownerId: eid,
+          team: 'enemy',
+          damage: memoDmg,
+          radius: 19,
+          life: 1.15
+        })
+      );
+    }
+
+    spawnShockRing(world, tr.x, tr.y - 70, 180, '#06b6d4', 0.4);
+    world.eventBus.emit('sfx:batarang');
+    spawnComicPopup(
+      world,
+      tr.x,
+      tr.y - 195,
+      this.i18n.t('callouts.hrBossMeeting'),
+      '#06b6d4',
       26
     );
   }

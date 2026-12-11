@@ -71,6 +71,24 @@ export const ENEMIES = {
     scoreValue: 160,
     collider: { width: 54, height: 108 },
     sprite: { drawWidth: 142, drawHeight: 142 }
+  },
+  hr_analyst: {
+    id: 'hr_analyst',
+    sheetKey: 'hr_analyst_sheet',
+    role: 'support',
+    spawnWeight: 0.85,
+    minStage: 1,
+    isBoss: false,
+    maxHp: 74,
+    moveSpeed: 162,
+    damage: 10,
+    attackRange: 230,
+    telegraphDuration: 0.48,
+    attackDuration: 0.30,
+    recoverDuration: 1.15,
+    scoreValue: 190,
+    collider: { width: 56, height: 108 },
+    sprite: { drawWidth: 142, drawHeight: 142 }
   }
 };
 
@@ -133,6 +151,32 @@ export const BOSSES = {
       'bossTaunts.sales_supervisor.q1',
       'bossTaunts.sales_supervisor.q2',
       'bossTaunts.sales_supervisor.q3'
+    ]
+  },
+  hr_manager: {
+    id: 'hr_manager',
+    sheetKey: 'hr_manager_sheet',
+    isBoss: true,
+    minStage: 1,
+    spawnWeight: 1,
+    maxHp: 330,
+    moveSpeed: 165,
+    damage: 22,
+    attackRange: 380,
+    telegraphDuration: 0.54,
+    attackDuration: 0.34,
+    recoverDuration: 0.90,
+    scoreValue: 900,
+    collider: { width: 86, height: 146 },
+    sprite: { drawWidth: 210, drawHeight: 210 },
+    phases: [{ hpRatio: 0.5, speedMult: 1.18, telegraphMult: 0.85, label: 'enraged' }],
+    calloutKey: 'callouts.hrBossStamp',
+    titleKey: 'enemies.hr_manager',
+    tauntKeys: [
+      'bossTaunts.hr_manager.q0',
+      'bossTaunts.hr_manager.q1',
+      'bossTaunts.hr_manager.q2',
+      'bossTaunts.hr_manager.q3'
     ]
   }
 };

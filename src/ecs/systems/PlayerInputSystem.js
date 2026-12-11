@@ -75,6 +75,7 @@ export class PlayerInputSystem {
       const versatileMult =
         combat.versatileBuffTimer > 0 ? (cfg.skills.skill2?.speedMult ?? 1.25) : 1;
       const upgradeSpeedMult = upg?.speedMult ?? 1;
+      const hrSlowMult = combat.slowTimer > 0 ? 0.65 : 1;
       const cdMult = upg?.cooldownMult ?? 1;
 
       if (pc.dashTimer > 0) {
@@ -84,7 +85,13 @@ export class PlayerInputSystem {
         tr.facing = moveDir > 0 ? 1 : -1;
         const swingFactor = combat.attackTimer > 0 ? 0.55 : 1;
         ph.vx =
-          moveDir * pc.moveSpeed * furySpeedMult * versatileMult * upgradeSpeedMult * swingFactor;
+          moveDir *
+          pc.moveSpeed *
+          furySpeedMult *
+          versatileMult *
+          upgradeSpeedMult *
+          hrSlowMult *
+          swingFactor;
       } else if (!ph.grounded) {
         ph.vx *= Math.pow(0.92, dt * 60);
       }
@@ -240,6 +247,10 @@ export class PlayerInputSystem {
       if (combat.holdMusicTimer === 0) {
         world.eventBus.emit('music:holdMode', { active: false });
       }
+    }
+
+    if (combat.slowTimer > 0) {
+      combat.slowTimer = Math.max(0, combat.slowTimer - dt);
     }
 
     if (chain) {

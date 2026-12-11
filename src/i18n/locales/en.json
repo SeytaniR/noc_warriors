@@ -299,7 +299,12 @@
     "salesBossFan": "WORK ORDER BARRAGE!",
     "salesBossRain": "CONTRACT SIGNED!",
     "salesBossDash": "SLA BLITZ!",
-    "salesBossEnrage": "END-OF-MONTH QUOTA!"
+    "salesBossEnrage": "END-OF-MONTH QUOTA!",
+    "hrMeeting": "TEAM BUILDING!",
+    "hrBossStamp": "WRITTEN WARNING!",
+    "hrBossMeeting": "MANDATORY SYNC!",
+    "hrBossSummon": "ONBOARDING SQUAD!",
+    "hrBossEnrage": "360° REVIEW!"
   },
   "pets": {
     "gilbert": {
@@ -318,8 +323,10 @@
   "enemies": {
     "field_tech": "Field Technician",
     "sales_rep": "Internet Sales Rep",
+    "hr_analyst": "HR Analyst",
     "field_supervisor": "Valdir — Field Supervisor",
-    "sales_supervisor": "B2B Manager — Sales Boss"
+    "sales_supervisor": "B2B Manager — Sales Boss",
+    "hr_manager": "João Lopes — HR Manager"
   },
   "bossTaunts": {
     "field_supervisor": {
@@ -332,6 +339,12 @@
       "q1": "This VIP client called me, NOC needs to handle it",
       "q2": "Good morning, angel",
       "q3": "Sold: 4H SLA, 900Mb, static IP, RB, Omada, all for R$ 50"
+    },
+    "hr_manager": {
+      "q0": "You forgot to clock in again!",
+      "q1": "Let's schedule a quick alignment sync!",
+      "q2": "Don't forget today's workplace climate survey!",
+      "q3": "Time for your 360° HR feedback!"
     }
   }
 }

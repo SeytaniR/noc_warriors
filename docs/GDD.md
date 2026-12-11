@@ -73,6 +73,12 @@
 4. **Gestor B2B — Supervisor de Vendas (`sales_supervisor` — Chefe 2 da Pool `BOSSES`):**
    - Inspirado no gestor B2B real de camisa social azul-marinho, gravata laranja, barba grisalha e prancheta dourada carregada de O.S (`208px`, HP `310`, dano `20`, `880` base).
    - **Padrões de Ataque:** alterna entre *Leque de O.S (`os_fan`)* (leque mirado de 3 ou 5 folhas de O.S), *Chuva de Contratos (`os_rain`)* (arco parabólico de 4 ou 6 folhas enquanto recua) e *SLA no Peito (`sales_dash`)* (avanço com hit + 2 folhas), além dos 4 balões em batalha (*"Valida essa O.S aqui"*, *"Esse cliente aqui me ligou, preciso que o NOC atenda"*, *"Bom dia, anjo"*, *"Vendido: cliente SLA 4H, 900mb, IP fixo, RB, Omada, tudo por R$ 50"*).
+5. **Colaborador do RH (`hr_analyst`):**
+   - Analista corporativo de blazer turquesa com megafone e carimbo gigante de RH na pool regular (`ENEMIES`).
+   - **Função de Suporte/Disruptor:** dispara pulsos de **Dinâmica de Grupo** (`165px`) que aplicam slow temporário (`-35%` de velocidade de movimento) e dano leve nos heróis enquanto motivam e curam aliados inimigos feridos por perto (`+14 HP`).
+6. **João Lopes — Gestor de RH (`hr_manager` — Chefe 3 da Pool `BOSSES`):**
+   - Inspirado na foto real de João Lopes com blazer naval, polo turquesa, óculos escuros retangulares e um **martelo-carimbo gigante de madeira e ouro** (`210px`, HP `330`, dano `22`, `900` base).
+   - **Padrões de Ataque:** alterna entre *Advertência por Escrito (`hr_stamp`)* (golpe pesado com onda de choque), *Alinhamento Obrigatório (`hr_meeting`)* (leque de 3 ou 5 comunicados `hr_memo` que causam lentidão no herói) e *Processo Seletivo (`hr_summon`)* (convoca reforços `hr_analyst`), entrando em **Fase 2 (Avaliação 360°!)** aos 50% de HP com balões de fala em batalha.
 
 ---
 
