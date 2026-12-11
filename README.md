@@ -28,14 +28,16 @@ Estrelando **Cledenir — O Fantasma do PABX** (paródia de *God of War* com doi
 - **Mestre Fernando (NPC Mentor Roguelite) & Fases Procedurais + Pool de Chefes:** Cada fase sorteia inimigos da pool `ENEMIES` (**Técnico de Campo**, **Vendedor de Internet** e **Colaborador do RH** com Dinâmica de Grupo/cura) com dificuldade progressiva e um chefe da pool `BOSSES` (**Valdir Nascimento — Supervisor Técnico**, **Gestor B2B — Supervisor de Vendas** e **João Lopes — Gestor de RH**, todos com tamanho ampliado, 3 padrões de ataque, Fase 2 e balões de diálogo em batalha) ao final da fase; ao vencê-lo, Mestre Fernando surge oferecendo 1 entre 3 **Upgrades de Conhecimento** enquanto pontuação SLA e combos alimentam o resumo de run (`ranking:runCompleted`).
 - **Arquitetura ECS Pura em ES6:** Modular, sem God Objects, orientada a eventos (`EventBus`).
 - **Áudio & Vozes:** Efeitos sonoros 100% procedurais via Web Audio API (`SfxSynth`), **28 falas em inglês** para heróis, pets e Mestre Fernando (`VoiceManager` / `assets/voices/*.mp3`) e **trilhas sonoras dedicadas** para Menu e Batalha (`assets/music/*.mp3` via `MusicSynth`).
+- **Modo Online (Contas, Ranking, Coop & PvP):** Autenticação rápida por **Nick + Senha**, **Ranking Global** persistente em SQLite (`node:sqlite`), salas **Coop (2–4 jogadores)** por código de 4 letras e duelos **PvP 1v1 (Melhor de 3)** via WebSocket (`/ws`).
 - **i18n Nativo:** Português (`pt-BR`), Inglês (`en`) e Espanhol (`es`).
 - **Responsivo de Verdade:** Layouts dedicados para Desktop, Mobile Horizontal e Mobile Vertical (pronto para virar APK via Capacitor).
 
 ---
 
-## Jogar Online (GitHub Pages)
-- URL pública: `https://seytanir.github.io/noc_warriors/`
-- Todo `git push` na branch `main` executa testes, gera o build de produção e publica automaticamente via `.github/workflows/deploy-pages.yml`.
+## Jogar Online (Servidor VPS Oracle & GitHub Pages)
+- **Servidor Completo (Contas + Ranking + Coop + PvP):** `https://noc-warriors.149.130.184.176.sslip.io/`
+- **GitHub Pages (Frontend conectado à API/WS da VPS):** `https://seytanir.github.io/noc_warriors/`
+- Todo `git push` na branch `main` executa testes, gera o build de produção e publica o frontend via `.github/workflows/deploy-pages.yml`.
 
 ---
 
@@ -45,6 +47,17 @@ Estrelando **Cledenir — O Fantasma do PABX** (paródia de *God of War* com doi
 npm install
 npm run dev
 ```
+
+### Servidor Completo Local (Frontend + API + WebSocket)
+
+```bash
+npm run build
+npm start
+```
+
+### Deploy Isolado na VPS Oracle (Docker + Caddy)
+- Arquivos de infraestrutura: `Dockerfile`, `docker-compose.yml` e `deploy/noc-warriors.caddy`.
+- Roda isolado em `/srv/apps/noc-warriors/` (container `noc-warriors-app`, volume `noc_warriors_data`, rede interna `noc_warriors_net` + `proxy_net`, limite `384m` / `0.5 CPU`, sem conflito com outros serviços da VPS).
 
 ### Testes & Build de Produção
 

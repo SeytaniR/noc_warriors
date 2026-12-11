@@ -69,6 +69,13 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
 - **`src/i18n/`**
   - `I18nManager.js` + `locales/{pt-BR,en,es}.json`.
 
+- **`src/net/` & `server/` (Online — Contas, Ranking, Coop & PvP)**
+  - `src/net/OnlineClient.js`: Cliente HTTP + WebSocket (`/api/*` e `/ws`) que resolve automaticamente a URL de produção (`https://noc-warriors.149.130.184.176.sslip.io` no GitHub Pages ou mesma origem quando servido na VPS).
+  - `server/auth.js`: Hashing `scrypt` com salt + `timingSafeEqual`, validação de Nick (`3–20` chars) e Senha (`4–64` chars), e tokens JWT HMAC-SHA256.
+  - `server/db.js`: Persistência SQLite nativa (`node:sqlite`, WAL) com tabelas `users` (high score, melhor combo, estágio máximo, `pvp_wins`, `pvp_losses`) e `runs`.
+  - `server/RoomManager.js`: Gerenciador de salas **Coop** (até 4 jogadores, host-authoritative para inimigos/hits) e **PvP 1v1 Melhor de 3** (rate-limit de hit 70ms, clamp de dano `1..95`, reset de rounds e contagem de vitórias).
+  - `server/index.js`: Servidor HTTP + WebSocket (`ws`) servindo `dist/`, CORS, `/health`, `/api/auth/{register,login,me}`, `/api/ranking`, `/api/ranking/submit`, `/api/rooms` e upgrade `/ws`.
+
 - **`src/ui/` & `src/styles/`**
   - `HudController.js`, `ModalController.js`, `TouchControlsController.js`.
   - CSS modular em `tokens.css`, `layout.css`, `hud.css`, `modals.css`, `touch.css`.
@@ -113,10 +120,20 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
 
 ---
 
-## 5. Armadilhas Conhecidas (Pitfalls para Novas IAs)
+## 5. Servidor Online, Docker & Reverse Proxy Isolado (Oracle VPS)
+
+- **Stack de Produção:** Container ARM64 multi-stage `node:24-alpine` (`Dockerfile` + `docker-compose.yml`), rodando como usuário não-root `node` na porta interna `3000`, com volume persistente `noc_warriors_data` (`/app/data/noc_warriors.db`), limite de recursos `mem_limit: 384m` / `cpus: "0.5"`, e rede privada `noc_warriors_net` + rede externa `proxy_net`.
+- **Reverse Proxy Caddy (`deploy/noc-warriors.caddy`):** Copia apenas o site `noc-warriors.149.130.184.176.sslip.io` para `/srv/infra/caddy/sites/noc-warriors.caddy` sem tocar nos arquivos de outros projetos (`/srv/apps/mmorpg/`, `/srv/apps/rotas/`) nem no `Caddyfile` central.
+- **Estado Compartilhado no ECS Multiplayer:** `NocArenaScene` registra configurações da partida online em `world.resources.multiplayer`, sincronizando jogadores remotos, inimigos coop (host-authoritative) e duelos PvP 1v1 a 20 Hz via `OnlineClient` enquanto `WaveSpawnerSystem.enabled` desativa o spawn local para convidados Coop e partidas PvP.
+
+---
+
+## 6. Armadilhas Conhecidas (Pitfalls para Novas IAs)
 
 1. **`World.addComponent` não encadeia:** Nunca escreva `world.addComponent(id, ...).addComponent(...)`; sempre invoque linha a linha.
 2. **Hit-Flash sem caixa opaca:** Em `RenderSystem._buildHitFlashFrame()`, o tint branco de impacto é desenhado em um canvas offscreen `256x256` (`flashCanvas`) com `source-atop` antes de blitar no canvas principal, evitando tingir o fundo da arena.
 3. **Ordem de atualização do `HudController` no `i18n:changed`:** `I18nManager.setLocale()` executa `translateDOM()` *antes* de emitir `i18n:changed`. Por isso, `HudController` re-aplica `furyLabelKey` ao ouvir `i18n:changed` e evita que `#hud-fury-label` seja sobrescrito pelo valor genérico `hud.fury`.
 4. **Entidades de NPC são puras (sem `physics`/`health`/`combat`):** `NpcFactory` não anexa `physics`, `health` ou `combat` em `fernando` para que gravidade, `AnimationSystem` e hitboxes inimigas não interfiram na animação idle ou interação do mentor.
 5. **Pausa de Wave entre chamados:** Após o último inimigo vivo da wave `>= 1` morrer, `WaveSpawnerSystem` trava em `awaitingMentor = true` até o `NpcSystem` emitir `mentor:dismissed`. Testes que simulam transição automática de waves precisam emitir `mentor:dismissed` ou seguir o fluxo completo de interação com o mentor.
+6. **`.dockerignore` e `tar` com `data/`:** Sempre use `/data` com barra inicial no `.dockerignore` (e evite `--exclude=data` sem âncora ao empacotar) para não excluir `src/data/` durante o build Docker do Vite.
+7. **Dados globais no `World`:** Armazene contexto da partida em `world.resources` (ex.: `world.resources.multiplayer`), nunca em uma propriedade inexistente `world.meta`.

@@ -9,6 +9,7 @@ import { HEROES } from '../data/heroes.js';
 import { PETS, DEFAULT_PET_ID } from '../data/pets.js';
 import { World } from '../ecs/World.js';
 import { createPlatform } from '../ecs/components/PlatformComponent.js';
+import { spawnComicPopup, spawnShockRing, spawnSparks } from '../factories/VfxFactory.js';
 import { spawnHero } from '../factories/HeroFactory.js';
 import { spawnPet } from '../factories/PetFactory.js';
 import { PlayerInputSystem } from '../ecs/systems/PlayerInputSystem.js';
@@ -47,6 +48,24 @@ export class NocArenaScene {
     this.heroId = null;
     this.petEntityId = null;
 
+    this.matchConfig = {
+      mode: 'solo',
+      localUserId: null,
+      localNick: '',
+      localSlot: 0,
+      roomCode: null,
+      round: 1,
+      players: []
+    };
+    this.remotePlayers = new Map();
+    this.remoteEnemies = new Map();
+    this.remoteWave = 1;
+    this.remoteStagePhase = 'enemies';
+    this._netSyncTimer = 0;
+    this._pvpKoSent = false;
+    this._lastMeleeHitStamp = '';
+    this._consumedProjIds = new Set();
+
     this.waveSystem = new WaveSpawnerSystem(NOC_ARENA, i18n, eventBus);
     this.npcSystem = new NpcSystem(input, eventBus, i18n);
     this.petSystem = new PetSystem(NOC_ARENA, i18n, eventBus);
@@ -69,6 +88,40 @@ export class NocArenaScene {
       .addSystem(new ParticleSystem())
       .addSystem(this.cameraSystem)
       .addSystem(this.renderSystem);
+
+    this._netUnsubs = [
+      this.eventBus.on('net:peerState', (msg) => this._onPeerState(msg)),
+      this.eventBus.on('net:peerVfx', (msg) => {
+        if (this.matchConfig.mode === 'solo') return;
+        spawnShockRing(this.world, msg.x, msg.y, msg.radius, msg.color, 0.32);
+      }),
+      this.eventBus.on('net:coopEnemies', (msg) => this._onCoopEnemies(msg)),
+      this.eventBus.on('net:coopHitEnemy', (msg) => this._onCoopHitEnemy(msg)),
+      this.eventBus.on('net:pvpTakeHit', (msg) => this._onPvpTakeHit(msg)),
+      this.eventBus.on('net:pvpRoundReset', (msg) => this._onPvpRoundReset(msg)),
+      this.eventBus.on('net:pvpRoundOver', (msg) => {
+        if (msg.room) {
+          this.matchConfig.round = msg.nextRound || this.matchConfig.round;
+          this.matchConfig.players = msg.room.players || this.matchConfig.players;
+        }
+      })
+    ];
+  }
+
+  /**
+   * Configure Solo, Coop Host, Coop Guest, or PvP 1v1 session settings.
+   * @param {object} config - Match role & lobby roster configuration.
+   */
+  setMatchConfig(config = {}) {
+    this.matchConfig = {
+      mode: config.mode || 'solo',
+      localUserId: config.localUserId ?? null,
+      localNick: config.localNick || '',
+      localSlot: config.localSlot ?? 0,
+      roomCode: config.roomCode || null,
+      round: config.round ?? 1,
+      players: Array.isArray(config.players) ? config.players : []
+    };
   }
 
   /**
@@ -100,37 +153,403 @@ export class NocArenaScene {
     this.npcSystem.reset();
     this.petSystem.reset();
 
+    const mode = this.matchConfig.mode || 'solo';
+    this.waveSystem.enabled = mode === 'solo' || mode === 'coop_host';
+
+    this.remotePlayers.clear();
+    this.remoteEnemies.clear();
+    this.remoteWave = 1;
+    this.remoteStagePhase = 'enemies';
+    this._netSyncTimer = 0;
+    this._pvpKoSent = false;
+    this._lastMeleeHitStamp = '';
+    this._consumedProjIds.clear();
+
     for (const plat of NOC_ARENA.platforms) {
       const pid = this.world.createEntity();
       this.world.addComponent(pid, 'platform', createPlatform(plat));
     }
 
+    const spawnX =
+      mode === 'pvp'
+        ? this.matchConfig.localSlot === 0
+          ? 340
+          : 1340
+        : mode === 'coop_host' || mode === 'coop_guest'
+          ? NOC_ARENA.playerSpawn.x + (this.matchConfig.localSlot - 0.5) * 90
+          : NOC_ARENA.playerSpawn.x;
+
     this.heroId = spawnHero(
       this.world,
       this.selectedHeroId,
-      NOC_ARENA.playerSpawn.x,
+      spawnX,
       NOC_ARENA.playerSpawn.y
     );
+
+    if (mode === 'pvp') {
+      const tr = this.world.getComponent(this.heroId, 'transform');
+      if (tr) tr.facing = this.matchConfig.localSlot === 0 ? 1 : -1;
+    }
 
     this.petEntityId = spawnPet(
       this.world,
       this.selectedPetId,
       this.heroId,
-      NOC_ARENA.playerSpawn.x - 78,
+      spawnX - 78,
       NOC_ARENA.playerSpawn.y
     );
 
-    this.cameraSystem.x = NOC_ARENA.playerSpawn.x;
+    // Pre-seed remote peer entries so allies/opponents appear immediately
+    for (const p of this.matchConfig.players) {
+      if (p.userId === this.matchConfig.localUserId) continue;
+      const peerX =
+        mode === 'pvp'
+          ? p.slot === 0
+            ? 340
+            : 1340
+          : NOC_ARENA.playerSpawn.x + (p.slot - 0.5) * 90;
+      const peerCfg = HEROES[p.heroId] ?? HEROES.cledenir;
+      this.remotePlayers.set(p.userId, {
+        userId: p.userId,
+        nick: p.nick,
+        slot: p.slot,
+        heroId: p.heroId,
+        x: peerX,
+        y: NOC_ARENA.playerSpawn.y,
+        targetX: peerX,
+        targetY: NOC_ARENA.playerSpawn.y,
+        facing: mode === 'pvp' ? (p.slot === 0 ? 1 : -1) : 1,
+        frame: 0,
+        hp: peerCfg.maxHp,
+        maxHp: peerCfg.maxHp,
+        furyActive: false,
+        dead: false
+      });
+    }
+
+    this.world.resources.multiplayer = this._buildMultiplayerView();
+    this.cameraSystem.x = spawnX;
     this.cameraSystem.y = NOC_ARENA.playerSpawn.y - 120;
     this.emitHudSnapshot();
   }
 
   /**
-   * Advance ECS simulation by fixed step `dt` and publish HUD state.
+   * Advance ECS simulation by fixed step `dt`, sync multiplayer peers, and publish HUD state.
    */
   update(dt) {
+    this._interpolateRemoteEntities(dt);
     this.world.update(dt);
+    this._tickMultiplayerSync(dt);
+    this.world.resources.multiplayer = this._buildMultiplayerView();
     this.emitHudSnapshot();
+  }
+
+  _buildMultiplayerView() {
+    return {
+      mode: this.matchConfig.mode,
+      round: this.matchConfig.round,
+      players: this.matchConfig.players,
+      remotePlayers: Array.from(this.remotePlayers.values()),
+      remoteEnemies: Array.from(this.remoteEnemies.values())
+    };
+  }
+
+  _interpolateRemoteEntities(dt) {
+    const blend = Math.min(1, dt * 16);
+    for (const peer of this.remotePlayers.values()) {
+      peer.x += (peer.targetX - peer.x) * blend;
+      peer.y += (peer.targetY - peer.y) * blend;
+    }
+    for (const enemy of this.remoteEnemies.values()) {
+      enemy.x += (enemy.targetX - enemy.x) * blend;
+      enemy.y += (enemy.targetY - enemy.y) * blend;
+    }
+  }
+
+  _onPeerState(msg) {
+    if (this.matchConfig.mode === 'solo') return;
+    if (msg.userId === this.matchConfig.localUserId) return;
+    const prev = this.remotePlayers.get(msg.userId);
+    if (prev) {
+      prev.nick = msg.nick || prev.nick;
+      prev.heroId = msg.heroId || prev.heroId;
+      prev.targetX = msg.x;
+      prev.targetY = msg.y;
+      prev.facing = msg.facing;
+      prev.frame = msg.frame;
+      prev.hp = msg.hp;
+      prev.maxHp = msg.maxHp;
+      prev.furyActive = msg.furyActive;
+      prev.dead = msg.dead;
+    } else {
+      this.remotePlayers.set(msg.userId, {
+        userId: msg.userId,
+        nick: msg.nick || 'PLAYER',
+        slot: msg.slot ?? 1,
+        heroId: msg.heroId || 'cledenir',
+        x: msg.x,
+        y: msg.y,
+        targetX: msg.x,
+        targetY: msg.y,
+        facing: msg.facing,
+        frame: msg.frame,
+        hp: msg.hp,
+        maxHp: msg.maxHp,
+        furyActive: msg.furyActive,
+        dead: msg.dead
+      });
+    }
+  }
+
+  _onCoopEnemies(msg) {
+    if (this.matchConfig.mode !== 'coop_guest') return;
+    this.remoteWave = msg.wave || 1;
+    this.remoteStagePhase = msg.stagePhase || 'enemies';
+    const seen = new Set();
+    for (const e of msg.enemies || []) {
+      seen.add(e.id);
+      const prev = this.remoteEnemies.get(e.id);
+      if (prev) {
+        prev.archetype = e.archetype;
+        prev.isBoss = e.isBoss;
+        prev.targetX = e.x;
+        prev.targetY = e.y;
+        prev.facing = e.facing;
+        prev.frame = e.frame;
+        prev.state = e.state;
+        prev.hp = e.hp;
+        prev.maxHp = e.maxHp;
+        prev.activeTauntText = e.activeTauntText || '';
+      } else {
+        this.remoteEnemies.set(e.id, {
+          ...e,
+          targetX: e.x,
+          targetY: e.y
+        });
+      }
+    }
+    for (const id of this.remoteEnemies.keys()) {
+      if (!seen.has(id)) this.remoteEnemies.delete(id);
+    }
+  }
+
+  _onCoopHitEnemy(msg) {
+    if (this.matchConfig.mode !== 'coop_host' || this.heroId === null) return;
+    if (!this.world.hasComponent(msg.targetEntityId, 'health')) return;
+    this.eventBus.emit('combat:applyDirectHit', {
+      attackerId: this.heroId,
+      targetId: msg.targetEntityId,
+      damage: msg.damage,
+      knockbackX: msg.knockbackX,
+      knockbackY: msg.knockbackY,
+      heavy: msg.heavy
+    });
+  }
+
+  _onPvpTakeHit(msg) {
+    if (this.matchConfig.mode !== 'pvp' || this.heroId === null) return;
+    const h = this.world.getComponent(this.heroId, 'health');
+    if (!h || h.dead) return;
+    this.eventBus.emit('combat:applyDirectHit', {
+      attackerId: 0,
+      targetId: this.heroId,
+      damage: msg.damage,
+      knockbackX: msg.knockbackX,
+      knockbackY: msg.knockbackY,
+      heavy: msg.heavy
+    });
+  }
+
+  _onPvpRoundReset(msg) {
+    if (this.matchConfig.mode !== 'pvp' || this.heroId === null) return;
+    if (msg.room) {
+      this.matchConfig.round = msg.round || this.matchConfig.round;
+      this.matchConfig.players = msg.room.players || this.matchConfig.players;
+    }
+    this._pvpKoSent = false;
+    const h = this.world.getComponent(this.heroId, 'health');
+    const tr = this.world.getComponent(this.heroId, 'transform');
+    const ph = this.world.getComponent(this.heroId, 'physics');
+    const c = this.world.getComponent(this.heroId, 'combat');
+    if (h) {
+      h.current = h.max;
+      h.dead = false;
+      h.invulnTimer = 1.0;
+    }
+    if (tr) {
+      tr.x = this.matchConfig.localSlot === 0 ? 340 : 1340;
+      tr.y = NOC_ARENA.playerSpawn.y;
+      tr.facing = this.matchConfig.localSlot === 0 ? 1 : -1;
+    }
+    if (ph) {
+      ph.vx = 0;
+      ph.vy = 0;
+    }
+    if (c) {
+      c.activeHitbox = null;
+      c.stunTimer = 0;
+    }
+    for (const pid of this.world.query('projectile')) {
+      this.world.destroyEntity(pid);
+    }
+    spawnShockRing(this.world, tr?.x ?? 840, (tr?.y ?? 660) - 54, 140, '#ffd400', 0.4);
+  }
+
+  _tickMultiplayerSync(dt) {
+    const mode = this.matchConfig.mode;
+    if (mode === 'solo' || this.heroId === null) return;
+
+    const tr = this.world.getComponent(this.heroId, 'transform');
+    const ph = this.world.getComponent(this.heroId, 'physics');
+    const sp = this.world.getComponent(this.heroId, 'sprite');
+    const h = this.world.getComponent(this.heroId, 'health');
+    const c = this.world.getComponent(this.heroId, 'combat');
+    const pc = this.world.getComponent(this.heroId, 'playerControl');
+    if (!tr || !ph || !sp || !h || !c || !pc) return;
+
+    // Report KO in PvP mode
+    if (mode === 'pvp' && h.dead && !this._pvpKoSent) {
+      this._pvpKoSent = true;
+      this.eventBus.emit('net:outPvpKo', {});
+    }
+
+    // Check outbound PvP melee & projectile hits against remote opponent
+    if (mode === 'pvp' && !h.dead) {
+      this._checkLocalAttacksAgainstRemotePeers(tr, c, pc);
+    } else if (mode === 'coop_guest' && !h.dead) {
+      this._checkLocalAttacksAgainstRemoteEnemies(tr, c);
+    }
+
+    // Throttle state broadcasts to ~20 Hz (50ms)
+    this._netSyncTimer -= dt;
+    if (this._netSyncTimer <= 0) {
+      this._netSyncTimer = 0.05;
+      this.eventBus.emit('net:outPlayerState', {
+        heroId: pc.heroId,
+        x: Math.round(tr.x),
+        y: Math.round(tr.y),
+        vx: Math.round(ph.vx),
+        vy: Math.round(ph.vy),
+        facing: tr.facing,
+        frame: sp.frame,
+        hp: Math.ceil(h.current),
+        maxHp: h.max,
+        furyActive: c.furyActiveTimer > 0,
+        dead: h.dead
+      });
+
+      if (mode === 'coop_host') {
+        const snapshots = [];
+        for (const eid of this.world.query('ai', 'transform', 'health', 'sprite')) {
+          const eh = this.world.getComponent(eid, 'health');
+          if (eh.dead) continue;
+          const ea = this.world.getComponent(eid, 'ai');
+          const et = this.world.getComponent(eid, 'transform');
+          const es = this.world.getComponent(eid, 'sprite');
+          snapshots.push({
+            id: eid,
+            archetype: ea.archetype,
+            isBoss: Boolean(ea.isBoss),
+            x: Math.round(et.x),
+            y: Math.round(et.y),
+            facing: et.facing,
+            frame: es.frame,
+            state: ea.state,
+            hp: Math.ceil(eh.current),
+            maxHp: eh.max,
+            activeTauntText: ea.activeTauntTimer > 0 ? ea.activeTauntText : ''
+          });
+        }
+        this.eventBus.emit('net:outCoopEnemies', {
+          wave: this.waveSystem.wave,
+          stagePhase: this.waveSystem.stagePhase,
+          difficultyTier: this.waveSystem.currentStagePlan?.difficulty?.tier ?? 'normal',
+          enemies: snapshots
+        });
+      }
+    }
+  }
+
+  _checkLocalAttacksAgainstRemotePeers(tr, c, pc) {
+    const hb = c.activeHitbox;
+    if (hb) {
+      const hitStamp = `${c.comboStep}:${Math.round(c.attackTimer * 20)}`;
+      if (this._lastMeleeHitStamp !== hitStamp) {
+        const hx = tr.x + hb.offsetX;
+        const hy = tr.y + hb.offsetY;
+        for (const peer of this.remotePlayers.values()) {
+          if (peer.dead) continue;
+          if (
+            Math.abs(hx - peer.x) * 2 < hb.width + 62 &&
+            Math.abs(hy - (peer.y - 54)) * 2 < hb.height + 108
+          ) {
+            this._lastMeleeHitStamp = hitStamp;
+            const mult = (c.petDamageBuffMult || 1) * (c.furyActiveTimer > 0 ? 1.4 : 1);
+            const dmg = Math.min(95, Math.round(hb.damage * mult));
+            spawnSparks(this.world, peer.x, peer.y - 56, '#ffd400', 10);
+            spawnComicPopup(this.world, peer.x, peer.y - 115, `-${dmg}`, '#ffd400', 24);
+            this.eventBus.emit('net:outPvpHit', {
+              damage: dmg,
+              knockbackX: hb.knockbackX,
+              knockbackY: hb.knockbackY,
+              heavy: Boolean(hb.heavy)
+            });
+            break;
+          }
+        }
+      }
+    }
+
+    for (const pid of this.world.query('projectile', 'transform')) {
+      const proj = this.world.getComponent(pid, 'projectile');
+      if (proj.team !== 'player' || this._consumedProjIds.has(pid)) continue;
+      const ptr = this.world.getComponent(pid, 'transform');
+      for (const peer of this.remotePlayers.values()) {
+        if (peer.dead) continue;
+        if (Math.hypot(ptr.x - peer.x, ptr.y - (peer.y - 54)) <= proj.radius + 34) {
+          this._consumedProjIds.add(pid);
+          const dmg = Math.min(95, Math.round(proj.damage));
+          spawnSparks(this.world, peer.x, peer.y - 56, '#00e5ff', 10);
+          spawnComicPopup(this.world, peer.x, peer.y - 115, `-${dmg}`, '#00e5ff', 24);
+          this.eventBus.emit('net:outPvpHit', {
+            damage: dmg,
+            knockbackX: ptr.facing * 220,
+            knockbackY: -120,
+            heavy: false
+          });
+          proj.life = 0;
+          break;
+        }
+      }
+    }
+  }
+
+  _checkLocalAttacksAgainstRemoteEnemies(tr, c) {
+    const hb = c.activeHitbox;
+    if (hb) {
+      const hitStamp = `${c.comboStep}:${Math.round(c.attackTimer * 20)}`;
+      if (this._lastMeleeHitStamp !== hitStamp) {
+        const hx = tr.x + hb.offsetX;
+        const hy = tr.y + hb.offsetY;
+        for (const enemy of this.remoteEnemies.values()) {
+          if (
+            Math.abs(hx - enemy.x) * 2 < hb.width + 64 &&
+            Math.abs(hy - (enemy.y - 56)) * 2 < hb.height + 110
+          ) {
+            this._lastMeleeHitStamp = hitStamp;
+            spawnSparks(this.world, enemy.x, enemy.y - 54, '#ffd400', 8);
+            this.eventBus.emit('net:outCoopHitEnemy', {
+              targetEntityId: enemy.id,
+              damage: Math.round(hb.damage * (c.petDamageBuffMult || 1)),
+              knockbackX: hb.knockbackX,
+              knockbackY: hb.knockbackY,
+              heavy: Boolean(hb.heavy)
+            });
+            break;
+          }
+        }
+      }
+    }
   }
 
   /**
@@ -168,8 +587,12 @@ export class NocArenaScene {
       furyActive: c.furyActiveTimer > 0,
       holdMusicActive: c.holdMusicTimer > 0,
       parryActive: c.parryTimer > 0,
-      wave: this.waveSystem.wave,
-      stagePhase: this.waveSystem.stagePhase,
+      wave:
+        this.matchConfig.mode === 'coop_guest' ? this.remoteWave : this.waveSystem.wave,
+      stagePhase:
+        this.matchConfig.mode === 'coop_guest'
+          ? this.remoteStagePhase
+          : this.waveSystem.stagePhase,
       difficultyTier: this.waveSystem.currentStagePlan?.difficulty?.tier ?? 'normal',
       score: pc.score,
       combo: c.comboCount,
@@ -228,6 +651,8 @@ export class NocArenaScene {
    * Clean up scene system listeners.
    */
   destroy() {
+    for (const unsub of this._netUnsubs || []) unsub();
+    this._netUnsubs = [];
     this.npcSystem.destroy();
     this.waveSystem.destroy();
     this.combatSystem.destroy();

@@ -108,6 +108,14 @@ export class I18nManager {
         el.setAttribute('aria-label', this.t(key));
       }
     }
+
+    const phNodes = root.querySelectorAll('[data-i18n-placeholder]');
+    for (const el of phNodes) {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (key) {
+        el.setAttribute('placeholder', this.t(key));
+      }
+    }
   }
 
   /**

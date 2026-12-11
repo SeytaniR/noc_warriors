@@ -146,7 +146,12 @@
         <section id="modal-title" class="comic-modal">
           <div class="modal-card title-card">
             <header class="title-header">
-              <p class="eyebrow" data-i18n="app.subtitle"></p>
+              <div class="title-top-bar">
+                <p class="eyebrow" data-i18n="app.subtitle"></p>
+                <button id="btn-open-auth" class="account-pill-btn" type="button">
+                  <span id="auth-pill-label" data-i18n="auth.pillSignIn"></span>
+                </button>
+              </div>
               <h1 class="game-logo" data-i18n="app.title"></h1>
             </header>
 
@@ -230,6 +235,7 @@
 
               <div class="modal-btn-row">
                 <button id="btn-play" class="comic-btn comic-btn-primary" type="button" data-i18n="modals.play"></button>
+                <button id="btn-open-online" class="comic-btn comic-btn-accent" type="button" data-i18n="online.btnOnline"></button>
                 <button id="btn-open-settings" class="comic-btn" type="button" data-i18n="modals.settings"></button>
               </div>
             </footer>
@@ -340,6 +346,146 @@
 
             <h3 class="mentor-choose-title" data-i18n="mentor.chooseTitle"></h3>
             <div id="mentor-upgrade-list" class="mentor-cards-grid"></div>
+          </div>
+        </section>
+
+        <!-- Account Modal (Nick + Password) -->
+        <section id="modal-auth" class="comic-modal hidden">
+          <div class="modal-card compact-card online-card">
+            <h2 data-i18n="auth.title"></h2>
+            <p class="online-subtitle" data-i18n="auth.subtitle"></p>
+
+            <div id="auth-logged-out-view">
+              <div class="online-tabs">
+                <button id="tab-auth-login" class="online-tab is-active" type="button" data-i18n="auth.tabLogin"></button>
+                <button id="tab-auth-register" class="online-tab" type="button" data-i18n="auth.tabRegister"></button>
+              </div>
+
+              <form id="auth-form" class="online-form">
+                <label class="online-field">
+                  <span data-i18n="auth.nickLabel"></span>
+                  <input id="input-auth-nick" type="text" minlength="3" maxlength="20" autocomplete="username" required />
+                </label>
+                <label class="online-field">
+                  <span data-i18n="auth.passwordLabel"></span>
+                  <input id="input-auth-password" type="password" minlength="4" maxlength="64" autocomplete="current-password" required />
+                </label>
+                <p id="auth-feedback" class="online-feedback hidden"></p>
+                <div class="modal-btn-row">
+                  <button id="btn-auth-submit" class="comic-btn comic-btn-primary" type="submit" data-i18n="auth.submitLogin"></button>
+                  <button id="btn-close-auth" class="comic-btn" type="button" data-i18n="modals.close"></button>
+                </div>
+              </form>
+            </div>
+
+            <div id="auth-logged-in-view" class="hidden">
+              <div class="profile-summary-box">
+                <strong id="profile-nick" class="profile-nick">-</strong>
+                <div class="profile-stats-grid">
+                  <div class="summary-box">
+                    <span data-i18n="auth.statBestScore"></span>
+                    <strong id="profile-best-score">0</strong>
+                  </div>
+                  <div class="summary-box">
+                    <span data-i18n="auth.statBestStage"></span>
+                    <strong id="profile-best-stage">0</strong>
+                  </div>
+                  <div class="summary-box">
+                    <span data-i18n="auth.statPvpRecord"></span>
+                    <strong id="profile-pvp-record">0 / 0</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-btn-row">
+                <button id="btn-auth-logout" class="comic-btn comic-btn-danger" type="button" data-i18n="auth.logout"></button>
+                <button id="btn-close-auth-in" class="comic-btn" type="button" data-i18n="modals.close"></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Online Coop / PvP Lobby & Ranking Modal -->
+        <section id="modal-online" class="comic-modal hidden">
+          <div class="modal-card online-card online-lobby-card">
+            <div class="online-header-row">
+              <h2 data-i18n="online.title"></h2>
+              <button id="btn-online-account" class="account-pill-btn" type="button">
+                <span id="online-account-label" data-i18n="auth.pillSignIn"></span>
+              </button>
+            </div>
+
+            <div class="online-tabs">
+              <button class="online-tab is-active" data-online-tab="coop" type="button" data-i18n="online.tabCoop"></button>
+              <button class="online-tab" data-online-tab="pvp" type="button" data-i18n="online.tabPvp"></button>
+              <button class="online-tab" data-online-tab="ranking" type="button" data-i18n="online.tabRanking"></button>
+            </div>
+
+            <p id="online-feedback" class="online-feedback hidden"></p>
+
+            <!-- Rooms View (Coop or PvP) -->
+            <div id="online-rooms-pane">
+              <p id="online-mode-desc" class="online-subtitle"></p>
+
+              <div id="online-no-room-controls">
+                <div class="online-join-bar">
+                  <button id="btn-create-room" class="comic-btn comic-btn-primary" type="button" data-i18n="online.createRoom"></button>
+                  <input id="input-room-code" type="text" maxlength="6" data-i18n-placeholder="online.codePlaceholder" />
+                  <button id="btn-join-room" class="comic-btn comic-btn-accent" type="button" data-i18n="online.joinRoom"></button>
+                  <button id="btn-refresh-rooms" class="comic-btn" type="button" data-i18n="online.refresh"></button>
+                </div>
+                <div id="online-rooms-list" class="online-list"></div>
+              </div>
+
+              <div id="online-waiting-room" class="hidden">
+                <div class="waiting-room-header">
+                  <span data-i18n="online.roomCodeLabel"></span>
+                  <strong id="waiting-room-code" class="room-code-badge">----</strong>
+                  <span id="waiting-room-mode" class="room-mode-badge">COOP</span>
+                </div>
+                <div id="waiting-room-players" class="waiting-players-list"></div>
+                <div class="modal-btn-row">
+                  <button id="btn-start-match" class="comic-btn comic-btn-primary" type="button" data-i18n="online.startMatch"></button>
+                  <button id="btn-leave-room" class="comic-btn comic-btn-danger" type="button" data-i18n="online.leaveRoom"></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Global Leaderboard View -->
+            <div id="online-ranking-pane" class="hidden">
+              <div class="online-join-bar">
+                <button id="btn-refresh-ranking" class="comic-btn" type="button" data-i18n="online.refresh"></button>
+              </div>
+              <div class="ranking-table-wrap">
+                <table class="ranking-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th data-i18n="online.colNick"></th>
+                      <th data-i18n="online.colScore"></th>
+                      <th data-i18n="online.colStage"></th>
+                      <th data-i18n="online.colPvp"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="ranking-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="modal-btn-row">
+              <button id="btn-close-online" class="comic-btn" type="button" data-i18n="modals.close"></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PvP Match Result Modal -->
+        <section id="modal-pvp-result" class="comic-modal hidden">
+          <div class="modal-card compact-card">
+            <h2 id="pvp-result-title">-</h2>
+            <p id="pvp-result-subtitle"></p>
+            <div class="modal-btn-row">
+              <button id="btn-pvp-rematch" class="comic-btn comic-btn-primary" type="button" data-i18n="pvp.rematch"></button>
+              <button id="btn-pvp-menu" class="comic-btn" type="button" data-i18n="modals.backToMenu"></button>
+            </div>
           </div>
         </section>
       </main>

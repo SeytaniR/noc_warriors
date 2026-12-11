@@ -1,0 +1,4 @@
+noc-warriors.149.130.184.176.sslip.io {
+    encode zstd gzip
+    reverse_proxy noc-warriors-app:3000
+}

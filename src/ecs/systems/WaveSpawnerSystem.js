@@ -38,6 +38,8 @@ export class WaveSpawnerSystem {
     this.enemyRegistry = options.enemyRegistry ?? ENEMIES;
     this.bossRegistry = options.bossRegistry ?? BOSSES;
     this.rng = options.rng ?? Math.random;
+    /** @type {boolean} Allows disabling local wave spawning in PvP and Coop-guest sessions */
+    this.enabled = true;
 
     this.wave = 0;
     this.spawnQueue = [];
@@ -86,6 +88,7 @@ export class WaveSpawnerSystem {
    * @param {number} dt - Fixed timestep in seconds.
    */
   update(world, dt) {
+    if (!this.enabled) return;
     const players = world.query('playerControl', 'health', 'transform');
     if (players.length === 0) return;
 

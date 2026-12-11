@@ -80,4 +80,8 @@ Este repositório é mantido em colaboração entre o proprietário e múltiplas
 5. **Estilo Visual & Proibição de Placeholder SVG:** Nunca altere o estilo visual (*Shank* / *Guacamelee* 2D HQ estilizado) para pixel art, 3D ou vetores/SVG improvisados quando houver erro `429`/`503` na geração de imagem.
 6. **`World.addComponent` não encadeia:** `World.addComponent(id, name, data)` retorna o ID numérico `id`, nunca `this` ou a entidade. Sempre chame como statements separados.
 7. **Navegador Estritamente Headless:** Toda inspeção ou teste automatizado em navegador deve rodar em modo oculto (`--headless=new`); é proibido abrir janelas visíveis na tela do usuário.
-8. **Portão de Qualidade:** Nunca faça `push` para `main` se `npm test` (atualmente 55 testes em `tests/*.test.js`) ou `npm run build` falhar.
+8. **Portão de Qualidade:** Nunca faça `push` para `main` se `npm test` (atualmente 59 testes em `tests/*.test.js`) ou `npm run build` falhar.
+9. **Servidor Online & Isolamento na VPS Oracle (`server/` + `deploy/`):**
+   - Backend em Node 24 (`server/auth.js`, `server/db.js` com `node:sqlite`, `server/RoomManager.js`, `server/index.js`) e cliente `src/net/OnlineClient.js`.
+   - Empacotado com `Dockerfile`, `docker-compose.yml`, `.dockerignore` (mantenha barras iniciais como `/data` para **não** excluir `src/data/`) e `deploy/noc-warriors.caddy`.
+   - Na VPS compartilhada Oracle (`149.130.184.176`), o projeto deve ficar **100% isolado** em `/srv/apps/noc-warriors/` (container `noc-warriors-app`, limites `384m` / `0.5 CPU`, rede interna `noc_warriors_net` + `proxy_net`, sem `ports:` expostas no host) e apenas `/srv/infra/caddy/sites/noc-warriors.caddy`. Nunca altere `/srv/apps/mmorpg/`, `/srv/apps/rotas/`, `/srv/infra/caddy/Caddyfile` ou `00-default.caddy`, nem comite `.env` ou bancos `.db` no Git.

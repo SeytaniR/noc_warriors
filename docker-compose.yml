@@ -1,0 +1,32 @@
+services:
+  noc-warriors-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: noc-warriors-app
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.5"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DB_PATH: /app/data/noc_warriors.db
+    volumes:
+      - noc_warriors_data:/app/data
+    networks:
+      - noc_warriors_net
+      - proxy_net
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  noc_warriors_data:
+    name: noc_warriors_data
+
+networks:
+  noc_warriors_net:
+    internal: true
+  proxy_net:
+    external: true

@@ -2,6 +2,9 @@
 node_modules/
 dist/
 .vite/
+data/
+.env
+.env.*
 
 # Raw unsegmented AI assets (processed RGBA sheets live in public/assets/)
 assets_raw/

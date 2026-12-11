@@ -100,10 +100,17 @@ O jogador escolhe **1 Herói + 1 Estagiário-Pet** antes de iniciar a partida (a
   1. Cada fase sorteia inimigos elegíveis da pool `ENEMIES` com pesos e viés procedural para variar a composição de combate.
   2. Quando todos os inimigos comuns da fase caem e há chefes elegíveis na pool `BOSSES`, o chefe sorteado é invocado ao final da fase (`stagePhase = 'boss'`), recebendo escala progressiva e barra de HP destacada.
   3. Após concluir a fase (e derrotar o chefe, quando houver), **Mestre Fernando** surge com os **Upgrades de Conhecimento** para equilibrar a progressão dos heróis contra o escalonamento de HP, dano, velocidade e cadência das fases seguintes.
-- **Pontuação SLA, Combos & Base para Ranking Online:** `CombatSystem` calcula pontos por inimigo/chefe multiplicados pela dificuldade da fase e pelo contador de combo ativo, enquanto `NocArenaScene.getRunSummary()` + evento `ranking:runCompleted` consolidam o resumo da run (`score`, `bestCombo`, `stage`, `stagesCleared`, `enemiesDefeated`, `knowledgeLevel`) para o futuro ranking online entre jogadores.
+- **Pontuação SLA, Combos & Ranking Global Online:** `CombatSystem` calcula pontos por inimigo/chefe multiplicados pela dificuldade da fase e pelo contador de combo ativo, enquanto `NocArenaScene.getRunSummary()` + evento `ranking:runCompleted` enviam automaticamente o resultado da run (`score`, `bestCombo`, `stage`, `stagesCleared`, `enemiesDefeated`, `knowledgeLevel`) para a tabela pública de Ranking no servidor.
 
 ---
 
-## 6. Roadmap Futuro (Próximos Heróis & Chefes)
+## 6. Modo Online: Contas, Coop (2–4 Jogadores) & PvP 1v1
+- **Contas Simples (Nick + Senha):** O jogador cria ou entra em uma conta diretamente pela tela inicial com apenas **Nick (`3–20` caracteres)** e **Senha (`4–64` caracteres)**, salvando sessão JWT local para registrar recordes no Ranking Global e entrar nas salas online.
+- **Modo Coop (2–4 Jogadores):** Equipe conectada em uma sala compartilhada por código de 4 letras enfrentando ondas procedurais e chefes juntos na mesma arena (o host controla o spawn e os acertos de inimigos sincronizados a 20 Hz para todo o grupo).
+- **Modo PvP 1v1 (Melhor de 3):** Dois jogadores se enfrentam diretamente na arena da sala de servidores em rounds **Best-of-3**; cada nocaute soma 1 ponto de round, reinicia as posições para o próximo round e contabiliza vitórias/derrotas (`pvp_wins` / `pvp_losses`) no perfil e Ranking do jogador.
+
+---
+
+## 7. Roadmap Futuro (Próximos Heróis & Chefes)
 - **Novos Heróis (Colegas do NOC):** Especialista em BGP/Roteamento, Guerreiro da Fusão Óptica (Clivador & Power Meter), Guardião do Zabbix/Grafana.
 - **Chefes:** Caminhão Baú Arrebentador de Fibra, Tempestade de Broadcast Nível 2, Cliente do "Já Reiniciei o Modem".

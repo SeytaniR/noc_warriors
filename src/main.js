@@ -18,6 +18,7 @@ import { NocArenaScene } from './scenes/NocArenaScene.js';
 import { HudController } from './ui/HudController.js';
 import { ModalController } from './ui/ModalController.js';
 import { TouchControlsController } from './ui/TouchControlsController.js';
+import { OnlineClient } from './net/OnlineClient.js';
 
 const ASSET_MANIFEST = {
   cledenir_sheet: './assets/cledenir_sheet.png',
@@ -100,8 +101,17 @@ async function bootstrap() {
     gameLoop
   });
 
+  const onlineClient = new OnlineClient(eventBus);
+  onlineClient.restoreSession();
+
   const hud = new HudController(eventBus, i18n);
-  const modals = new ModalController({ eventBus, i18n, audioEngine, viewport });
+  const modals = new ModalController({
+    eventBus,
+    i18n,
+    audioEngine,
+    viewport,
+    onlineClient
+  });
   new TouchControlsController(input);
 
   /** Transition into active gameplay. */
@@ -137,6 +147,8 @@ async function bootstrap() {
 
   /** Return cleanly to Title Screen. */
   function backToMenu() {
+    onlineClient.leaveRoom();
+    scene.setMatchConfig({ mode: 'solo' });
     scene.reset();
     eventBus.emit('npc:proximity', { inRange: false, npcId: null });
     gameState = 'menu';
@@ -150,21 +162,61 @@ async function bootstrap() {
   eventBus.on('ui:selectHero', ({ heroId }) => {
     scene.setHero(heroId);
     scene.reset();
+    if (onlineClient.room) {
+      onlineClient.selectLoadout(scene.selectedHeroId, scene.selectedPetId);
+    }
   });
   eventBus.on('ui:selectPet', ({ petId }) => {
     scene.setPet(petId);
     scene.reset();
+    if (onlineClient.room) {
+      onlineClient.selectLoadout(scene.selectedHeroId, scene.selectedPetId);
+    }
   });
   eventBus.on('ui:triggerAction', ({ action }) => {
     if (gameState === 'playing') {
       input.pulseVirtualAction(action);
     }
   });
-  eventBus.on('ui:startGame', startNewGame);
+  eventBus.on('ui:startGame', () => {
+    scene.setMatchConfig({ mode: 'solo' });
+    startNewGame();
+  });
   eventBus.on('ui:restartGame', startNewGame);
   eventBus.on('ui:pauseGame', pauseGame);
   eventBus.on('ui:resumeGame', resumeGame);
   eventBus.on('ui:mainMenu', backToMenu);
+
+  eventBus.on('net:matchStart', ({ room }) => {
+    if (!room) return;
+    const localPlayer = (room.players || []).find(
+      (p) => p.userId === onlineClient.user?.id
+    );
+    const mode =
+      room.mode === 'pvp'
+        ? 'pvp'
+        : room.hostUserId === onlineClient.user?.id
+          ? 'coop_host'
+          : 'coop_guest';
+    scene.setMatchConfig({
+      mode,
+      localUserId: onlineClient.user?.id ?? null,
+      localNick: onlineClient.user?.nick ?? '',
+      localSlot: localPlayer?.slot ?? 0,
+      roomCode: room.code,
+      round: room.round ?? 1,
+      players: room.players || []
+    });
+    startNewGame();
+  });
+
+  eventBus.on('net:pvpMatchEnd', (payload) => {
+    if (scene.matchConfig.mode !== 'pvp') return;
+    gameState = 'gameover';
+    gameLoop.setPaused(true);
+    music.stop();
+    modals.showPvpResult(payload);
+  });
 
   eventBus.on('npc:openDialogue', (payload) => {
     if (gameState !== 'playing') return;
@@ -183,11 +235,16 @@ async function bootstrap() {
   });
 
   eventBus.on('game:over', ({ score, bestCombo }) => {
+    if (scene.matchConfig.mode === 'pvp') return;
     gameState = 'gameover';
     gameLoop.setPaused(true);
     music.stop();
     const runSummary = scene.getRunSummary();
-    eventBus.emit('ranking:runCompleted', runSummary);
+    const onlineMode = scene.matchConfig.mode.startsWith('coop') ? 'coop' : 'solo';
+    eventBus.emit('ranking:runCompleted', { ...runSummary, mode: onlineMode });
+    if (onlineClient.token) {
+      onlineClient.submitRun({ ...runSummary, mode: onlineMode });
+    }
     modals.showGameOver({
       wave: scene.waveSystem.wave,
       score,

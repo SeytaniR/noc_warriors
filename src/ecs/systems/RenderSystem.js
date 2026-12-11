@@ -7,6 +7,7 @@
 
 import { HEROES } from '../../data/heroes.js';
 import { PETS, DEFAULT_PET_ID } from '../../data/pets.js';
+import { BOSSES, ENEMIES } from '../../data/enemies.js';
 
 const CELL_SIZE = 256;
 
@@ -57,6 +58,8 @@ export class RenderSystem {
     this._drawHoldMusicAura(world, ctx);
     this._drawNpcs(world, ctx);
     this._drawActors(world, ctx);
+    this._drawRemoteEnemies(world, ctx);
+    this._drawRemotePlayers(world, ctx);
     this._drawPets(world, ctx);
     this._drawHeroExtras(world, ctx);
     this._drawAgentDrones(world, ctx);
@@ -65,6 +68,8 @@ export class RenderSystem {
     this._drawParticles(world, ctx);
 
     ctx.restore();
+
+    this._drawMultiplayerOverlay(world, ctx, width);
   }
 
   /**
@@ -1152,5 +1157,179 @@ export class RenderSystem {
 
       ctx.restore();
     }
+  }
+
+  /**
+   * Render synced enemy & boss snapshots received by Coop Guest clients.
+   */
+  _drawRemoteEnemies(world, ctx) {
+    const mp = world.resources?.multiplayer ?? world.meta?.multiplayer;
+    if (!mp || mp.mode !== 'coop_guest' || !mp.remoteEnemies?.length) return;
+
+    for (const enemy of mp.remoteEnemies) {
+      const cfg = enemy.isBoss ? BOSSES[enemy.archetype] : ENEMIES[enemy.archetype];
+      if (!cfg) continue;
+      const sheet = this.assets.get(cfg.sheetKey);
+      if (!sheet) continue;
+
+      const drawW = cfg.sprite.drawWidth;
+      const drawH = cfg.sprite.drawHeight;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+      ctx.beginPath();
+      ctx.ellipse(enemy.x, enemy.y + 2, drawW * 0.28, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const sx = (enemy.frame % 2) * CELL_SIZE;
+      const sy = Math.floor(enemy.frame / 2) * CELL_SIZE;
+
+      ctx.save();
+      ctx.translate(enemy.x, enemy.y);
+      ctx.scale(enemy.facing || -1, 1);
+      if (enemy.state === 'telegraph') {
+        ctx.shadowColor = '#ff3b30';
+        ctx.shadowBlur = enemy.isBoss ? 24 : 14;
+      } else if (enemy.isBoss) {
+        ctx.shadowColor = '#ffd400';
+        ctx.shadowBlur = 16;
+      }
+      ctx.drawImage(sheet, sx, sy, CELL_SIZE, CELL_SIZE, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
+
+      if (enemy.isBoss) {
+        const barW = 128;
+        const barH = 11;
+        const bx = enemy.x - barW * 0.5;
+        const by = enemy.y - drawH - 12;
+        ctx.fillStyle = '#06080f';
+        ctx.fillRect(bx - 3, by - 3, barW + 6, barH + 6);
+        ctx.strokeStyle = '#ffd400';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx - 2, by - 2, barW + 4, barH + 4);
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(bx, by, barW * Math.max(0, enemy.hp / Math.max(1, enemy.maxHp)), barH);
+
+        if (enemy.activeTauntText) {
+          this._drawBossSpeechBubble(ctx, enemy.x, by - 34, enemy.activeTauntText, 1);
+        }
+      } else if (enemy.hp < enemy.maxHp) {
+        const barW = 54;
+        const barH = 7;
+        const bx = enemy.x - barW * 0.5;
+        const by = enemy.y - drawH - 4;
+        ctx.fillStyle = '#06080f';
+        ctx.fillRect(bx - 2, by - 2, barW + 4, barH + 4);
+        ctx.fillStyle = '#e61e2a';
+        ctx.fillRect(bx, by, barW * Math.max(0, enemy.hp / Math.max(1, enemy.maxHp)), barH);
+      }
+    }
+  }
+
+  /**
+   * Render remote Coop teammates or PvP opponent with sprite, HP bar, and Nick nameplate.
+   */
+  _drawRemotePlayers(world, ctx) {
+    const mp = world.resources?.multiplayer ?? world.meta?.multiplayer;
+    if (!mp || !mp.remotePlayers?.length) return;
+
+    const isPvp = mp.mode === 'pvp';
+
+    for (const peer of mp.remotePlayers) {
+      const cfg = HEROES[peer.heroId] ?? HEROES.cledenir;
+      const sheet = this.assets.get(cfg.sheetKey);
+      if (!sheet) continue;
+
+      const drawW = cfg.sprite.drawWidth;
+      const drawH = cfg.sprite.drawHeight;
+
+      ctx.save();
+      ctx.globalAlpha = peer.dead ? 0.38 : 1;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(peer.x, peer.y + 2, drawW * 0.28, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const sx = (peer.frame % 2) * CELL_SIZE;
+      const sy = Math.floor(peer.frame / 2) * CELL_SIZE;
+
+      ctx.translate(peer.x, peer.y);
+      ctx.scale(peer.facing || 1, 1);
+      ctx.shadowColor = isPvp ? '#ff3b30' : '#00e5ff';
+      ctx.shadowBlur = peer.furyActive ? 22 : 12;
+      ctx.drawImage(sheet, sx, sy, CELL_SIZE, CELL_SIZE, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
+
+      // HP bar & Nick Nameplate above remote hero
+      const barW = 68;
+      const barH = 7;
+      const bx = peer.x - barW * 0.5;
+      const by = peer.y - drawH - 12;
+      ctx.save();
+      ctx.fillStyle = '#06080f';
+      ctx.fillRect(bx - 2, by - 2, barW + 4, barH + 4);
+      ctx.fillStyle = isPvp ? '#ef4444' : '#22c55e';
+      ctx.fillRect(bx, by, barW * Math.max(0, peer.hp / Math.max(1, peer.maxHp)), barH);
+
+      ctx.font = '900 13px Impact, "Arial Black", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#06080f';
+      ctx.fillStyle = isPvp ? '#ff6b6b' : '#00e5ff';
+      const label = peer.nick || 'PLAYER';
+      ctx.strokeText(label, peer.x, by - 7);
+      ctx.fillText(label, peer.x, by - 7);
+      ctx.restore();
+    }
+  }
+
+  /**
+   * Draw compact Best-of-3 PvP round banner on top center of screen.
+   */
+  _drawMultiplayerOverlay(world, ctx, viewWidth) {
+    const mp = world.resources?.multiplayer ?? world.meta?.multiplayer;
+    if (!mp || mp.mode !== 'pvp' || !mp.players || mp.players.length < 2) return;
+
+    const p1 = mp.players[0];
+    const p2 = mp.players[1];
+
+    ctx.save();
+    const boxW = Math.min(viewWidth - 24, 340);
+    const boxH = 42;
+    const bx = viewWidth * 0.5 - boxW * 0.5;
+    const by = 10;
+
+    ctx.fillStyle = 'rgba(9, 12, 22, 0.88)';
+    ctx.strokeStyle = '#06080f';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, boxW, boxH, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#ffd400';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.textBaseline = 'middle';
+    const cy = by + boxH * 0.5;
+
+    ctx.font = '800 13px "Arial Black", Impact, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#00e5ff';
+    ctx.fillText(`${p1.nick} (${p1.roundsWon || 0})`, viewWidth * 0.5 - 26, cy);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffd400';
+    ctx.font = '900 13px Impact, "Arial Black", sans-serif';
+    ctx.fillText(`R${mp.round || 1}`, viewWidth * 0.5, cy);
+
+    ctx.font = '800 13px "Arial Black", Impact, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ff6b6b';
+    ctx.fillText(`(${p2.roundsWon || 0}) ${p2.nick}`, viewWidth * 0.5 + 26, cy);
+
+    ctx.restore();
   }
 }
