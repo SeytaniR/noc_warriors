@@ -247,16 +247,16 @@ test('Boss battle comic speech bubble cycles through localized Field Supervisor 
   spawner.destroy();
 });
 
-test('End-of-stage spawns field_supervisor boss after Stage 1 enemies clear, then unlocks Fernando', () => {
+test('End-of-stage spawns drafted boss from BOSSES pool after Stage 1 enemies clear, then unlocks Fernando', () => {
   const { bus, world, combatSystem, npcSystem, spawner } = createBossHarness();
   const heroId = spawnHero(world, 'cledenir', 450, NOC_ARENA.floorY);
 
   // Start Stage 1 via WaveSpawnerSystem
   for (let i = 0; i < 25; i++) world.update(0.05);
   assert.equal(spawner.wave, 1);
-  assert.equal(spawner.pendingBossId, 'field_supervisor');
+  assert.ok(['field_supervisor', 'sales_supervisor'].includes(spawner.pendingBossId));
 
-  // Clear regular enemies -> Field Supervisor spawns!
+  // Clear regular enemies -> drafted end-of-stage Boss spawns!
   spawner.spawnQueue = [];
   for (const eid of world.query('ai')) world.destroyEntity(eid);
   world.update(1 / 60);
@@ -264,8 +264,11 @@ test('End-of-stage spawns field_supervisor boss after Stage 1 enemies clear, the
   assert.equal(spawner.stagePhase, 'boss');
   const bossEntities = world
     .query('ai')
-    .filter((eid) => world.getComponent(eid, 'ai').archetype === 'field_supervisor');
+    .filter((eid) => world.getComponent(eid, 'ai').isBoss === true);
   assert.equal(bossEntities.length, 1);
+
+  const spawnedCfg = BOSSES[world.getComponent(bossEntities[0], 'ai').archetype];
+  assert.ok(spawnedCfg);
 
   // Defeat boss -> SLA points + combo + unlocks Mestre Fernando
   bus.emit('combat:applyDirectHit', {
@@ -280,10 +283,167 @@ test('End-of-stage spawns field_supervisor boss after Stage 1 enemies clear, the
   world.update(1 / 60);
 
   const pc = world.getComponent(heroId, 'playerControl');
-  assert.ok(pc.score >= BOSSES.field_supervisor.scoreValue);
+  assert.ok(pc.score >= spawnedCfg.scoreValue);
   assert.equal(spawner.stagePhase, 'mentor');
   assert.equal(spawner.awaitingMentor, true);
   assert.equal(world.query('npc').length, 1);
+
+  combatSystem.destroy();
+  npcSystem.destroy();
+  spawner.destroy();
+});
+
+test('sales_supervisor spawns larger with superior stats compared to sales_rep', () => {
+  const { world, combatSystem, npcSystem, spawner } = createBossHarness();
+
+  const repId = spawnEnemy(world, 'sales_rep', 500, NOC_ARENA.floorY, 1);
+  const bossId = spawnBoss(world, 'sales_supervisor', 850, NOC_ARENA.floorY, 1);
+
+  assert.ok(bossId !== null);
+  const rSpr = world.getComponent(repId, 'sprite');
+  const bSpr = world.getComponent(bossId, 'sprite');
+  const rHealth = world.getComponent(repId, 'health');
+  const bHealth = world.getComponent(bossId, 'health');
+  const rCombat = world.getComponent(repId, 'combat');
+  const bCombat = world.getComponent(bossId, 'combat');
+  const bAi = world.getComponent(bossId, 'ai');
+
+  assert.equal(bAi.isBoss, true);
+  assert.equal(BOSSES.sales_supervisor.ranged, true);
+  assert.ok(bSpr.drawWidth >= 200 && bSpr.drawWidth > rSpr.drawWidth);
+  assert.ok(bHealth.max > rHealth.max * 3);
+  assert.ok(bCombat.baseDamage > rCombat.baseDamage);
+  assert.ok(bAi.scoreValue > world.getComponent(repId, 'ai').scoreValue * 4);
+
+  combatSystem.destroy();
+  npcSystem.destroy();
+  spawner.destroy();
+});
+
+test('sales_supervisor cycles os_fan, os_rain, and sales_dash and scales into Phase 2', () => {
+  const { bus, world, combatSystem, npcSystem, spawner } = createBossHarness();
+  const heroId = spawnHero(world, 'cledenir', 420, NOC_ARENA.floorY);
+  const bossId = spawnBoss(world, 'sales_supervisor', 780, NOC_ARENA.floorY, 1);
+  const bAi = world.getComponent(bossId, 'ai');
+
+  // Pattern 1: os_fan launches 3 aimed O.S projectiles in Phase 1
+  world.update(1 / 60);
+  assert.equal(bAi.state, 'telegraph');
+  assert.equal(bAi.attackPattern, 'os_fan');
+
+  let fanCount = 0;
+  for (let i = 0; i < 60; i++) {
+    world.update(1 / 60);
+    const osProjs = world
+      .query('projectile')
+      .filter((pid) => world.getComponent(pid, 'projectile').kind === 'os_sheet');
+    if (osProjs.length > 0) {
+      fanCount = osProjs.length;
+      for (const pid of osProjs) world.destroyEntity(pid);
+      break;
+    }
+  }
+  assert.equal(fanCount, 3, 'Phase 1 os_fan should fire 3 O.S sheets');
+
+  // Advance to Pattern 2: os_rain launches 4 parabolic O.S sheets
+  for (let i = 0; i < 110 && bAi.attackPattern !== 'os_rain'; i++) {
+    world.getComponent(heroId, 'transform').x =
+      world.getComponent(bossId, 'transform').x - 280;
+    world.update(1 / 60);
+  }
+  assert.equal(bAi.attackPattern, 'os_rain');
+
+  let rainCount = 0;
+  for (let i = 0; i < 60; i++) {
+    world.update(1 / 60);
+    const osProjs = world
+      .query('projectile')
+      .filter((pid) => world.getComponent(pid, 'projectile').kind === 'os_sheet');
+    if (osProjs.length > 0) {
+      rainCount = osProjs.length;
+      for (const pid of osProjs) world.destroyEntity(pid);
+      break;
+    }
+  }
+  assert.equal(rainCount, 4, 'Phase 1 os_rain should fire 4 parabolic O.S sheets');
+
+  // Advance to Pattern 3: sales_dash lunge
+  for (let i = 0; i < 110 && bAi.attackPattern !== 'sales_dash'; i++) {
+    world.getComponent(heroId, 'transform').x =
+      world.getComponent(bossId, 'transform').x - 280;
+    world.update(1 / 60);
+  }
+  assert.equal(bAi.attackPattern, 'sales_dash');
+
+  // Drop boss HP below 50% -> Phase 2 Enraged fires 5 O.S sheets on os_fan
+  bus.emit('combat:applyDirectHit', {
+    attackerId: heroId,
+    targetId: bossId,
+    damage: 180,
+    knockbackX: 0,
+    knockbackY: 0,
+    heavy: true
+  });
+  world.update(1 / 60);
+  world.update(1 / 60);
+  assert.equal(bAi.bossPhase, 2);
+
+  bAi.patternIndex = 0;
+  bAi.state = 'chase';
+  world.getComponent(heroId, 'transform').x =
+    world.getComponent(bossId, 'transform').x - 260;
+  world.update(1 / 60);
+  assert.equal(bAi.attackPattern, 'os_fan');
+
+  let phase2FanCount = 0;
+  for (let i = 0; i < 60; i++) {
+    world.update(1 / 60);
+    const osProjs = world
+      .query('projectile')
+      .filter((pid) => world.getComponent(pid, 'projectile').kind === 'os_sheet');
+    if (osProjs.length > 0) {
+      phase2FanCount = osProjs.length;
+      break;
+    }
+  }
+  assert.equal(phase2FanCount, 5, 'Phase 2 Enraged os_fan must fire 5 O.S sheets');
+
+  combatSystem.destroy();
+  npcSystem.destroy();
+  spawner.destroy();
+});
+
+test('sales_supervisor cycles all 4 localized B2B Manager speech bubble phrases', () => {
+  const { i18n, world, combatSystem, npcSystem, spawner } = createBossHarness();
+  spawnHero(world, 'cledenir', 450, NOC_ARENA.floorY);
+  const bossId = spawnBoss(world, 'sales_supervisor', 850, NOC_ARENA.floorY, 1);
+  const bAi = world.getComponent(bossId, 'ai');
+
+  const expectedPhrases = new Set(
+    BOSSES.sales_supervisor.tauntKeys.map((k) => i18n.t(k))
+  );
+  assert.equal(expectedPhrases.has('Valida essa O.S aqui'), true);
+  assert.equal(
+    expectedPhrases.has('Esse cliente aqui me ligou, preciso que o NOC atenda'),
+    true
+  );
+  assert.equal(expectedPhrases.has('Bom dia, anjo'), true);
+  assert.equal(
+    expectedPhrases.has('Vendido: cliente SLA 4H, 900mb, IP fixo, RB, Omada, tudo por R$ 50'),
+    true
+  );
+
+  const seenIndices = new Set();
+  for (let i = 0; i < 1400; i++) {
+    world.update(0.05);
+    if (bAi.activeTauntTimer > 0 && bAi.activeTauntText) {
+      assert.ok(expectedPhrases.has(bAi.activeTauntText));
+      seenIndices.add(bAi.lastTauntIdx);
+    }
+    if (seenIndices.size >= 4) break;
+  }
+
+  assert.equal(seenIndices.size, 4, 'All 4 B2B Boss speech bubble lines must appear over battle');
 
   combatSystem.destroy();
   npcSystem.destroy();

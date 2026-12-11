@@ -67,7 +67,9 @@ test('computeStageDifficulty keeps 1.0x Stage 1 baseline and scales monotonicall
 
 test('generateStagePlan drafts eligible enemies procedurally and returns null bossId when boss pool is empty', () => {
   assert.deepEqual(getEligibleBossPool(1, {}), []);
-  assert.ok(getEligibleBossPool(1, BOSSES).some((b) => b.id === 'field_supervisor'));
+  const bossPool = getEligibleBossPool(1, BOSSES);
+  assert.ok(bossPool.some((b) => b.id === 'field_supervisor'));
+  assert.ok(bossPool.some((b) => b.id === 'sales_supervisor'));
 
   const planA = generateStagePlan(3, {
     enemyPool: getEligibleEnemyPool(3, ENEMIES),
@@ -83,7 +85,7 @@ test('generateStagePlan drafts eligible enemies procedurally and returns null bo
   assert.equal(planA.stage, 3);
   assert.equal(planA.bossId, null);
   assert.equal(planA.hasBoss, false);
-  assert.equal(planB.bossId, 'field_supervisor');
+  assert.ok(['field_supervisor', 'sales_supervisor'].includes(planB.bossId));
   assert.equal(planB.hasBoss, true);
   assert.equal(planA.enemyQueue.length, planA.difficulty.enemyCount);
   assert.ok(planA.enemyQueue.includes('field_tech'), 'Stage 3 should include field_tech');

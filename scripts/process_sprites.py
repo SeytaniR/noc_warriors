@@ -49,7 +49,10 @@ RAW_SOURCES = {
         r"C:\Users\Dani\.gemini\antigravity\brain\8a053952-39e2-4c28-acda-c30d708865a7\sales_rep_sheet_raw_1796936319157.jpg"
     ),
     "field_supervisor_sheet_raw.jpg": Path(
-        r"C:\Users\Dani\.gemini\antigravity\brain\8a053952-39e2-4c28-acda-c30d708865a7\field_supervisor_sheet_raw_v2_1796937682955.jpg"
+        r"C:\Users\Dani\.gemini\antigravity\brain\8a053952-39e2-4c28-acda-c30d708865a7\field_supervisor_valdir_raw_1797012203026.jpg"
+    ),
+    "sales_supervisor_sheet_raw.jpg": Path(
+        r"C:\Users\Dani\.gemini\antigravity\brain\8a053952-39e2-4c28-acda-c30d708865a7\sales_supervisor_sheet_raw_1797012193873.jpg"
     ),
     "vfx_sheet_raw.jpg": ARTIFACT_DIR / "vfx_sheet_raw_1796419253565.jpg",
     "noc_arena_bg_raw.jpg": ARTIFACT_DIR / "noc_arena_bg_raw_1796419251375.jpg",
@@ -367,6 +370,7 @@ def main() -> None:
         ("field_tech_sheet_raw.jpg", "field_tech_sheet.png"),
         ("sales_rep_sheet_raw.jpg", "sales_rep_sheet.png"),
         ("field_supervisor_sheet_raw.jpg", "field_supervisor_sheet.png"),
+        ("sales_supervisor_sheet_raw.jpg", "sales_supervisor_sheet.png"),
     ):
         if (RAW_DIR / sheet_name).exists():
             pack_magenta_sheet(RAW_DIR / sheet_name, OUT_DIR / out_name)

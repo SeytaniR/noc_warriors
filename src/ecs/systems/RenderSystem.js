@@ -350,11 +350,15 @@ export class RenderSystem {
           ctx.fillStyle = ai.isBoss ? '#ffd400' : '#ff3b30';
           const warnLabel = !ai.isBoss
             ? '!'
-            : ai.attackPattern === 'ladder_charge'
+            : ai.attackPattern === 'ladder_charge' || ai.attackPattern === 'sales_dash'
               ? '⚡!'
               : ai.attackPattern === 'ladder_slam'
                 ? '⬇!'
-                : '▲!';
+                : ai.attackPattern === 'os_fan'
+                  ? '📄!'
+                  : ai.attackPattern === 'os_rain'
+                    ? '💸!'
+                    : '▲!';
           const warnY = tr.y - sprite.drawHeight - (ai.isBoss ? 34 : 10);
           ctx.strokeText(warnLabel, tr.x, warnY);
           ctx.fillText(warnLabel, tr.x, warnY);
@@ -850,20 +854,41 @@ export class RenderSystem {
   }
 
   /**
-   * Render a crisp comic-book speech bubble above a Boss during battle.
+   * Render a crisp multi-line comic-book speech bubble above a Boss during battle.
    */
   _drawBossSpeechBubble(ctx, anchorX, anchorY, text, alpha = 1) {
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-    ctx.font = '800 15px "Arial Black", Impact, sans-serif';
+    ctx.font = '800 14px "Arial Black", Impact, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const measured = ctx.measureText(text).width;
+
+    const maxLineWidth = 300;
+    const words = String(text).split(/\s+/);
+    const lines = [];
+    let currentLine = '';
+    for (const word of words) {
+      const candidate = currentLine ? `${currentLine} ${word}` : word;
+      if (ctx.measureText(candidate).width <= maxLineWidth || !currentLine) {
+        currentLine = candidate;
+      } else {
+        lines.push(currentLine);
+        currentLine = word;
+      }
+    }
+    if (currentLine) lines.push(currentLine);
+
+    const lineHeight = 18;
+    const maxMeasured = Math.max(...lines.map((l) => ctx.measureText(l).width), 86);
     const padX = 16;
-    const boxW = Math.max(118, measured + padX * 2);
-    const boxH = 34;
-    const bx = anchorX - boxW * 0.5;
-    const by = anchorY - boxH * 0.5 - 12;
+    const padY = 9;
+    const boxW = Math.max(122, maxMeasured + padX * 2);
+    const boxH = lines.length * lineHeight + padY * 2;
+    const arenaW = this.arena?.width ?? 1680;
+    const centerX = Math.max(boxW * 0.5 + 12, Math.min(arenaW - boxW * 0.5 - 12, anchorX));
+    const tailX = Math.max(centerX - boxW * 0.35, Math.min(centerX + boxW * 0.35, anchorX));
+    const bx = centerX - boxW * 0.5;
+    const by = anchorY - boxH - 12;
 
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#06080f';
@@ -875,18 +900,21 @@ export class RenderSystem {
 
     // Comic speech tail pointing toward the boss
     ctx.beginPath();
-    ctx.moveTo(anchorX - 7, by + boxH - 1);
-    ctx.lineTo(anchorX + 7, by + boxH - 1);
-    ctx.lineTo(anchorX, by + boxH + 10);
+    ctx.moveTo(tailX - 7, by + boxH - 1);
+    ctx.lineTo(tailX + 7, by + boxH - 1);
+    ctx.lineTo(tailX, by + boxH + 10);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     // Erase internal seam stroke inside tail
-    ctx.fillRect(anchorX - 5, by + boxH - 3, 10, 4);
+    ctx.fillRect(tailX - 5, by + boxH - 3, 10, 4);
 
     ctx.fillStyle = '#06080f';
-    ctx.fillText(text, anchorX, by + boxH * 0.5 + 1);
+    for (let i = 0; i < lines.length; i++) {
+      const ly = by + padY + lineHeight * (i + 0.5);
+      ctx.fillText(lines[i], centerX, ly);
+    }
     ctx.restore();
   }
 

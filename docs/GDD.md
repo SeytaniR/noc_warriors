@@ -67,9 +67,12 @@
 2. **Vendedor de Internet (`sales_rep`):**
    - Vendedor porta-a-porta de fibra com camisa polo azul/laranja, crachá e prancheta lotada de **folhas de Ordem de Serviço (O.S)**.
    - Comportamento: inimigo **ranged de curto alcance (`270px`)** que se aproxima até o alcance médio-curto, telegrafa o arremesso e joga folhas giratórias de **O.S** contra o herói.
-3. **Supervisor Técnico (`field_supervisor` — Chefe 1 da Pool `BOSSES`):**
-   - Versão chefe corpulenta dos técnicos de campo, equipado com **capacete branco**, colete reforçado e **escada dupla gigante laranja**, escalando tamanho (`214px`), HP (`340`), dano (`24`) e pontuação (`850` base).
-   - **Padrões de Ataque:** alterna entre *Investida de Escada* (lunge pesado), *Esmagamento de EPI* (salto com onda de choque ao aterrissar) e *Chuva de Cones* (cones de sinalização quicantes), entrando em **Fase 2 (Hora Extra Obrigatória)** aos 50% de HP com armadura parcial contra golpes leves e balões de diálogo dinâmicos (*"O cliente não atendeu!"*, *"Ué, mas o NOC validou!"*, *"Reagenda com o cliente aí!"*).
+3. **Valdir do Nascimento — Supervisor Técnico (`field_supervisor` — Chefe 1 da Pool `BOSSES`):**
+   - Versão chefe inspirada no supervisor real com **óculos retangulares, capacete branco**, colete reforçado e **escada dupla gigante laranja**, escalando tamanho (`214px`), HP (`340`), dano (`24`) e pontuação (`850` base).
+   - **Padrões de Ataque:** alterna entre *Investida de Escada* (lunge pesado), *Esmagamento de EPI* (salto com onda de choque ao aterrissar) e *Chuva de Cones* (cones de sinalização quicantes), entrando em **Fase 2 (Hora Extra Obrigatória)** aos 50% de HP com armadura parcial e balões de diálogo dinâmicos (*"O cliente não atendeu!"*, *"Ué, mas o NOC validou!"*, *"Reagenda com o cliente aí!"*).
+4. **Gestor B2B — Supervisor de Vendas (`sales_supervisor` — Chefe 2 da Pool `BOSSES`):**
+   - Inspirado no gestor B2B real de camisa social azul-marinho, gravata laranja, barba grisalha e prancheta dourada carregada de O.S (`208px`, HP `310`, dano `20`, `880` base).
+   - **Padrões de Ataque:** alterna entre *Leque de O.S (`os_fan`)* (leque mirado de 3 ou 5 folhas de O.S), *Chuva de Contratos (`os_rain`)* (arco parabólico de 4 ou 6 folhas enquanto recua) e *SLA no Peito (`sales_dash`)* (avanço com hit + 2 folhas), além dos 4 balões em batalha (*"Valida essa O.S aqui"*, *"Esse cliente aqui me ligou, preciso que o NOC atenda"*, *"Bom dia, anjo"*, *"Vendido: cliente SLA 4H, 900mb, IP fixo, RB, Omada, tudo por R$ 50"*).
 
 ---
 

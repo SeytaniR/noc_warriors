@@ -295,7 +295,11 @@
     "supervisorCharge": "LADDER CHARGE!",
     "supervisorSlam": "LADDER SLAM!",
     "supervisorCones": "SAFETY CONE BARRAGE!",
-    "supervisorEnrage": "MANDATORY OVERTIME!"
+    "supervisorEnrage": "MANDATORY OVERTIME!",
+    "salesBossFan": "WORK ORDER BARRAGE!",
+    "salesBossRain": "CONTRACT SIGNED!",
+    "salesBossDash": "SLA BLITZ!",
+    "salesBossEnrage": "END-OF-MONTH QUOTA!"
   },
   "pets": {
     "gilbert": {
@@ -314,13 +318,20 @@
   "enemies": {
     "field_tech": "Field Technician",
     "sales_rep": "Internet Sales Rep",
-    "field_supervisor": "Field Supervisor"
+    "field_supervisor": "Valdir — Field Supervisor",
+    "sales_supervisor": "B2B Manager — Sales Boss"
   },
   "bossTaunts": {
     "field_supervisor": {
       "q0": "The customer didn't answer!",
       "q1": "Wait, NOC already validated it!",
       "q2": "Just reschedule with the customer!"
+    },
+    "sales_supervisor": {
+      "q0": "Validate this work order right now",
+      "q1": "This VIP client called me, NOC needs to handle it",
+      "q2": "Good morning, angel",
+      "q3": "Sold: 4H SLA, 900Mb, static IP, RB, Omada, all for R$ 50"
     }
   }
 }

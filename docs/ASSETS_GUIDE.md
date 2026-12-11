@@ -87,7 +87,7 @@ python scripts/process_sprites.py
 
 ---
 
-## 5. Inventário Oficial de Assets (`assets/` — 21 PNGs)
+## 5. Inventário Oficial de Assets (`assets/` — 22 PNGs)
 
 | Arquivo | Dimensão | Tipo | Personagem / Uso |
 | --- | --- | --- | --- |
@@ -101,7 +101,8 @@ python scripts/process_sprites.py
 | `joao_portrait.png` / `joao_sheet.png` | `256x256` / `512x512` | Pet Estagiário 2 | João — Mini Marine do NOC (Warhammer) |
 | `field_tech_sheet.png` | `512x512` | Inimigo 1 | Técnico de Campo (EPIs + Escada Laranja) |
 | `sales_rep_sheet.png` | `512x512` | Inimigo 2 | Vendedor de Internet (Prancheta + Arremesso de O.S) |
-| `field_supervisor_sheet.png` | `512x512` | Boss 1 | Supervisor Técnico (Capacete Branco + Escada Gigante) |
+| `field_supervisor_sheet.png` | `512x512` | Boss 1 | Valdir do Nascimento — Supervisor Técnico (Capacete Branco + Escada Gigante) |
+| `sales_supervisor_sheet.png` | `512x512` | Boss 2 | Gestor B2B — Supervisor de Vendas (Prancheta Dourada + Rajadas de O.S) |
 | `vfx_sheet.png` | `512x512` | VFX | Impactos, cortes e explosões HQ |
 | `noc_arena_bg.png` | `1280x720` | Cenário | Sala de Servidores do NOC (RL NET) |
 
@@ -114,4 +115,5 @@ python scripts/process_sprites.py
 - [x] **Gilbert & João (Pets Estagiários) — Retratos HQ & Sprite sheets `2x2` (`assets/gilbert_*.png`, `assets/joao_*.png`)** *(concluído).*
 - [x] **Técnico de Campo (`assets/field_tech_sheet.png`)** *(concluído).*
 - [x] **Vendedor de Internet (`assets/sales_rep_sheet.png`)** *(concluído).*
-- [x] **Supervisor Técnico (`assets/field_supervisor_sheet.png` — Boss 1)** *(concluído).*
+- [x] **Supervisor Técnico — Valdir Nascimento (`assets/field_supervisor_sheet.png` — Boss 1)** *(concluído).*
+- [x] **Gestor B2B — Supervisor de Vendas (`assets/sales_supervisor_sheet.png` — Boss 2)** *(concluído).*

@@ -86,22 +86,30 @@ export class AiSystem {
       // Trigger Boss Phase 2 Enrage at <= 50% HP
       if (
         ai.isBoss &&
-        ai.archetype === 'field_supervisor' &&
+        (ai.archetype === 'field_supervisor' || ai.archetype === 'sales_supervisor') &&
         ai.bossPhase === 1 &&
         health.current / Math.max(1, health.max) <= 0.5
       ) {
         ai.bossPhase = 2;
         ai.enragedAnnounced = true;
+        const isSalesBoss = ai.archetype === 'sales_supervisor';
+        const enrageColor = isSalesBoss ? '#ffd400' : '#ff3b30';
         world.eventBus.emit('camera:shake', { amount: 0.42 });
         world.eventBus.emit('sfx:npcAppear');
-        spawnShockRing(world, tr.x, tr.y - 80, 210, '#ff3b30', 0.45);
-        spawnSparks(world, tr.x, tr.y - 80, '#ffd400', 18);
+        spawnShockRing(world, tr.x, tr.y - 80, 210, enrageColor, 0.45);
+        spawnSparks(
+          world,
+          tr.x,
+          tr.y - 80,
+          isSalesBoss ? '#f97316' : '#ffd400',
+          18
+        );
         spawnComicPopup(
           world,
           tr.x,
           tr.y - 210,
-          this.i18n.t('callouts.supervisorEnrage'),
-          '#ff3b30',
+          this.i18n.t(isSalesBoss ? 'callouts.salesBossEnrage' : 'callouts.supervisorEnrage'),
+          enrageColor,
           28
         );
       }
@@ -136,7 +144,12 @@ export class AiSystem {
       const dy = pTr.y - tr.y;
       const absDx = Math.abs(dx);
       const slowMult = combat.slowTimer > 0 ? 0.38 : 1;
-      const phaseSpeedMult = ai.isBoss && ai.bossPhase === 2 ? 1.18 : 1;
+      const phaseSpeedMult =
+        ai.isBoss && ai.bossPhase === 2
+          ? ai.archetype === 'sales_supervisor'
+            ? 1.2
+            : 1.18
+          : 1;
 
       if (ai.state === 'hurt') {
         ai.stateTimer -= dt;
@@ -144,7 +157,14 @@ export class AiSystem {
       } else if (ai.state === 'chase') {
         tr.facing = dx >= 0 ? 1 : -1;
 
-        const dyThreshold = ai.isBoss ? 140 : ai.archetype === 'sales_rep' ? 115 : 95;
+        const dyThreshold =
+          ai.archetype === 'sales_supervisor'
+            ? 150
+            : ai.isBoss
+              ? 140
+              : ai.archetype === 'sales_rep'
+                ? 115
+                : 95;
         if (absDx <= ai.attackRange && Math.abs(dy) < dyThreshold) {
           ai.state = 'telegraph';
           if (ai.isBoss && ai.archetype === 'field_supervisor') {
@@ -154,6 +174,14 @@ export class AiSystem {
             ai.stateTimer = Math.max(
               0.36,
               ai.telegraphDuration * (ai.bossPhase === 2 ? 0.85 : 1)
+            );
+          } else if (ai.isBoss && ai.archetype === 'sales_supervisor') {
+            const patterns = ['os_fan', 'os_rain', 'sales_dash'];
+            ai.attackPattern = patterns[ai.patternIndex % patterns.length];
+            ai.patternIndex += 1;
+            ai.stateTimer = Math.max(
+              0.34,
+              ai.telegraphDuration * (ai.bossPhase === 2 ? 0.84 : 1)
             );
           } else {
             ai.attackPattern = 'default';
@@ -229,6 +257,11 @@ export class AiSystem {
 
     if (ai.isBoss && ai.archetype === 'field_supervisor') {
       this._beginBossAttack(world, eid, ai, tr, ph, combat, pTr);
+      return;
+    }
+
+    if (ai.isBoss && ai.archetype === 'sales_supervisor') {
+      this._beginSalesBossAttack(world, eid, ai, tr, ph, combat, pTr);
       return;
     }
 
@@ -400,6 +433,178 @@ export class AiSystem {
       this.i18n.t('callouts.supervisorCones'),
       '#ffd400',
       24
+    );
+  }
+
+  /**
+   * Execute B2B Sales Supervisor ranged Boss patterns (O.S Fan, Parabolic O.S Rain, Executive Dash).
+   */
+  _beginSalesBossAttack(world, eid, ai, tr, ph, combat, pTr) {
+    tr.facing = pTr.x >= tr.x ? 1 : -1;
+    const muzzleX = tr.x + tr.facing * 32;
+    const muzzleY = tr.y - 92;
+
+    if (ai.attackPattern === 'os_fan') {
+      ai.stateTimer = 0.32;
+      ph.vx = -tr.facing * 90;
+
+      const aimX = pTr.x - muzzleX;
+      const aimY = pTr.y - 52 - muzzleY;
+      const baseAngle = Math.atan2(aimY, aimX || tr.facing);
+      const speed = 540;
+      const spreads =
+        ai.bossPhase === 2 ? [-0.36, -0.18, 0, 0.18, 0.36] : [-0.24, 0, 0.24];
+
+      for (const offset of spreads) {
+        const ang = baseAngle + offset;
+        const projId = world.createEntity();
+        world.addComponent(
+          projId,
+          'transform',
+          createTransform({ x: muzzleX, y: muzzleY, facing: tr.facing })
+        );
+        world.addComponent(
+          projId,
+          'physics',
+          createPhysics({
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed,
+            drag: 1,
+            gravityScale: 0
+          })
+        );
+        world.addComponent(
+          projId,
+          'projectile',
+          createProjectile({
+            kind: 'os_sheet',
+            ownerId: eid,
+            team: 'enemy',
+            damage: combat.baseDamage,
+            radius: 19,
+            life: 1.05
+          })
+        );
+      }
+
+      world.eventBus.emit('sfx:batarang');
+      spawnComicPopup(
+        world,
+        tr.x,
+        tr.y - 195,
+        this.i18n.t('callouts.salesBossFan'),
+        '#fef08a',
+        26
+      );
+      return;
+    }
+
+    if (ai.attackPattern === 'os_rain') {
+      ai.stateTimer = 0.34;
+      ph.vx = -tr.facing * 240;
+
+      const vxMults =
+        ai.bossPhase === 2 ? [0.45, 0.72, 0.98, 1.22, 1.45, 1.68] : [0.55, 0.85, 1.15, 1.45];
+      const vys =
+        ai.bossPhase === 2 ? [-450, -500, -545, -565, -525, -475] : [-470, -520, -550, -500];
+      const rainDmg = Math.round(combat.baseDamage * 0.85);
+
+      for (let i = 0; i < vxMults.length; i++) {
+        const projId = world.createEntity();
+        world.addComponent(
+          projId,
+          'transform',
+          createTransform({ x: muzzleX, y: muzzleY, facing: tr.facing })
+        );
+        world.addComponent(
+          projId,
+          'physics',
+          createPhysics({
+            vx: tr.facing * 320 * vxMults[i],
+            vy: vys[i],
+            drag: 0.99,
+            gravityScale: 0.72
+          })
+        );
+        world.addComponent(
+          projId,
+          'projectile',
+          createProjectile({
+            kind: 'os_sheet',
+            ownerId: eid,
+            team: 'enemy',
+            damage: rainDmg,
+            radius: 18,
+            life: 1.5
+          })
+        );
+      }
+
+      world.eventBus.emit('sfx:batarang');
+      spawnComicPopup(
+        world,
+        tr.x,
+        tr.y - 195,
+        this.i18n.t('callouts.salesBossRain'),
+        '#ffd400',
+        26
+      );
+      return;
+    }
+
+    // Pattern 3: sales_dash (executive lunge + two trailing O.S sheets)
+    ai.stateTimer = 0.38;
+    ph.vx = tr.facing * (ai.bossPhase === 2 ? 580 : 500);
+    combat.activeHitbox = {
+      offsetX: tr.facing * 56,
+      offsetY: -64,
+      width: 132,
+      height: 96,
+      damage: combat.baseDamage,
+      knockbackX: tr.facing * 330,
+      knockbackY: -200,
+      heavy: true
+    };
+
+    for (const dir of [-1, 1]) {
+      const projId = world.createEntity();
+      world.addComponent(
+        projId,
+        'transform',
+        createTransform({ x: tr.x, y: tr.y - 78, facing: dir })
+      );
+      world.addComponent(
+        projId,
+        'physics',
+        createPhysics({
+          vx: dir * tr.facing * 360,
+          vy: -120,
+          drag: 1,
+          gravityScale: 0.25
+        })
+      );
+      world.addComponent(
+        projId,
+        'projectile',
+        createProjectile({
+          kind: 'os_sheet',
+          ownerId: eid,
+          team: 'enemy',
+          damage: Math.round(combat.baseDamage * 0.85),
+          radius: 18,
+          life: 0.85
+        })
+      );
+    }
+
+    world.eventBus.emit('camera:shake', { amount: 0.22 });
+    spawnComicPopup(
+      world,
+      tr.x,
+      tr.y - 195,
+      this.i18n.t('callouts.salesBossDash'),
+      '#f97316',
+      26
     );
   }
 }

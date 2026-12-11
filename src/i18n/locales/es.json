@@ -295,7 +295,11 @@
     "supervisorCharge": "¡CARGA DE ESCALERA!",
     "supervisorSlam": "¡APLASTAMIENTO EPI!",
     "supervisorCones": "¡LLUVIA DE CONOS!",
-    "supervisorEnrage": "¡HORAS EXTRAS!"
+    "supervisorEnrage": "¡HORAS EXTRAS!",
+    "salesBossFan": "¡LLUVIA DE O.S!",
+    "salesBossRain": "¡CONTRATO FIRMADO!",
+    "salesBossDash": "¡SLA DIRECTO!",
+    "salesBossEnrage": "¡META DEL MES!"
   },
   "pets": {
     "gilbert": {
@@ -314,13 +318,20 @@
   "enemies": {
     "field_tech": "Técnico de Campo",
     "sales_rep": "Vendedor de Internet",
-    "field_supervisor": "Supervisor Técnico"
+    "field_supervisor": "Valdir — Supervisor Técnico",
+    "sales_supervisor": "Gestor B2B — Jefe de Ventas"
   },
   "bossTaunts": {
     "field_supervisor": {
       "q0": "¡El cliente no atendió!",
       "q1": "¡Pero si el NOC lo validó!",
       "q2": "¡Reagenda con el cliente!"
+    },
+    "sales_supervisor": {
+      "q0": "Valida esta O.S aquí",
+      "q1": "Este cliente me llamó, necesito que el NOC atienda",
+      "q2": "Buen día, ángel",
+      "q3": "Vendido: cliente SLA 4H, 900mb, IP fija, RB, Omada, todo por R$ 50"
     }
   }
 }

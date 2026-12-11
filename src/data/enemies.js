@@ -105,6 +105,35 @@ export const BOSSES = {
       'bossTaunts.field_supervisor.q1',
       'bossTaunts.field_supervisor.q2'
     ]
+  },
+  sales_supervisor: {
+    id: 'sales_supervisor',
+    sheetKey: 'sales_supervisor_sheet',
+    isBoss: true,
+    minStage: 1,
+    spawnWeight: 1,
+    maxHp: 310,
+    moveSpeed: 178,
+    damage: 20,
+    attackRange: 440,
+    ranged: true,
+    projectileSpeed: 540,
+    projectileLife: 1.05,
+    telegraphDuration: 0.52,
+    attackDuration: 0.34,
+    recoverDuration: 0.88,
+    scoreValue: 880,
+    collider: { width: 82, height: 144 },
+    sprite: { drawWidth: 208, drawHeight: 208 },
+    phases: [{ hpRatio: 0.5, speedMult: 1.2, telegraphMult: 0.84, label: 'enraged' }],
+    calloutKey: 'callouts.salesBossFan',
+    titleKey: 'enemies.sales_supervisor',
+    tauntKeys: [
+      'bossTaunts.sales_supervisor.q0',
+      'bossTaunts.sales_supervisor.q1',
+      'bossTaunts.sales_supervisor.q2',
+      'bossTaunts.sales_supervisor.q3'
+    ]
   }
 };
 
