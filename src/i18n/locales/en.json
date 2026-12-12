@@ -358,7 +358,11 @@
     "hrBossStamp": "WRITTEN WARNING!",
     "hrBossMeeting": "MANDATORY SYNC!",
     "hrBossSummon": "ONBOARDING SQUAD!",
-    "hrBossEnrage": "360° REVIEW!"
+    "hrBossEnrage": "360° REVIEW!",
+    "lpEventStart": "LP GOBLIN INCOMING!",
+    "lpBgpStolen": "BGP STOLEN!",
+    "lpBgpRecovered": "BGP RECOVERED! (+500 SLA)",
+    "lpBgpLost": "BGP LOST! LINK DOWN!"
   },
   "pets": {
     "gilbert": {
@@ -380,7 +384,16 @@
     "hr_analyst": "HR Analyst",
     "field_supervisor": "Valdir — Field Supervisor",
     "sales_supervisor": "B2B Manager — Sales Boss",
-    "hr_manager": "João Lopes — HR Manager"
+    "hr_manager": "João Lopes — HR Manager",
+    "lp_goblin": "LP Blue Goblin",
+    "lp_goblin_taunts": {
+      "t0": "Nos es mi, es mi hermanos",
+      "t1": "We have link bro, trust!",
+      "t2": "Fernando messed up the config over there!",
+      "t3": "Everything looks green on our side!",
+      "t4": "I'm calling Sandro right now!",
+      "t5": "I'm not sending any switch!"
+    }
   },
   "bossTaunts": {
     "field_supervisor": {
@@ -455,5 +468,12 @@
     "defeat": "DUEL DEFEAT!",
     "winnerSummary": "Winner: {winner} vs {loser}",
     "rematch": "REMATCH"
+  },
+  "lpEvent": {
+    "bannerApproaching": "LP GOBLIN AFTER THE RL NET BGP!",
+    "bannerChasing": "STOP THE LP GOBLIN WITH OUR BGP!",
+    "bgpPedestalLabel": "RL NET BGP",
+    "timerLabel": "TIME",
+    "gameOverSubtitle": "The LP Blue Goblin escaped with RL NET's BGP and leaked our AS globally!"
   }
 }

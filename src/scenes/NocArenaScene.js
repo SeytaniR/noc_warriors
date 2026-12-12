@@ -15,6 +15,7 @@ import { spawnPet } from '../factories/PetFactory.js';
 import { PlayerInputSystem } from '../ecs/systems/PlayerInputSystem.js';
 import { AiSystem } from '../ecs/systems/AiSystem.js';
 import { WaveSpawnerSystem } from '../ecs/systems/WaveSpawnerSystem.js';
+import { LpBgpEventSystem } from '../ecs/systems/LpBgpEventSystem.js';
 import { NpcSystem } from '../ecs/systems/NpcSystem.js';
 import { PetSystem } from '../ecs/systems/PetSystem.js';
 import { AgentDroneSystem } from '../ecs/systems/AgentDroneSystem.js';
@@ -67,6 +68,7 @@ export class NocArenaScene {
     this._consumedProjIds = new Set();
 
     this.waveSystem = new WaveSpawnerSystem(NOC_ARENA, i18n, eventBus);
+    this.lpEventSystem = new LpBgpEventSystem(NOC_ARENA, this.waveSystem, i18n, eventBus);
     this.npcSystem = new NpcSystem(input, eventBus, i18n);
     this.petSystem = new PetSystem(NOC_ARENA, i18n, eventBus);
     this.combatSystem = new CombatSystem(eventBus, i18n, gameLoop);
@@ -77,6 +79,7 @@ export class NocArenaScene {
       .addSystem(new PlayerInputSystem(input, i18n))
       .addSystem(new AiSystem(i18n))
       .addSystem(this.waveSystem)
+      .addSystem(this.lpEventSystem)
       .addSystem(this.npcSystem)
       .addSystem(this.petSystem)
       .addSystem(new AgentDroneSystem())
@@ -122,6 +125,8 @@ export class NocArenaScene {
       round: config.round ?? 1,
       players: Array.isArray(config.players) ? config.players : []
     };
+    this.lpEventSystem.enabled =
+      this.matchConfig.mode === 'solo' || this.matchConfig.mode === 'coop_host';
   }
 
   /**
@@ -150,6 +155,7 @@ export class NocArenaScene {
   reset() {
     this.world.clearEntities();
     this.waveSystem.reset();
+    this.lpEventSystem.reset(this.world);
     this.npcSystem.reset();
     this.petSystem.reset();
 

@@ -50,7 +50,7 @@ export class AiSystem {
 
       if (health.dead) continue;
 
-      if (ai.isBoss) {
+      if (ai.isBoss || (ai.tauntKeys && ai.tauntKeys.length > 0)) {
         this._tickBossSpeechBubble(ai, dt);
       }
 
@@ -82,6 +82,11 @@ export class AiSystem {
         ai.state = 'idle';
         combat.activeHitbox = null;
         ai.slamPending = false;
+        continue;
+      }
+
+      // LP Blue Goblin BGP Heist movement is driven by LpBgpEventSystem (while keeping stun/grapple/taunts)
+      if (ai.archetype === 'lp_goblin') {
         continue;
       }
 

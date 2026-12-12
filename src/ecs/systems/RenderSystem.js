@@ -7,7 +7,7 @@
 
 import { HEROES } from '../../data/heroes.js';
 import { PETS, DEFAULT_PET_ID } from '../../data/pets.js';
-import { BOSSES, ENEMIES } from '../../data/enemies.js';
+import { BOSSES, ENEMIES, EVENT_ENEMIES } from '../../data/enemies.js';
 
 const CELL_SIZE = 256;
 
@@ -55,6 +55,7 @@ export class RenderSystem {
 
     this._drawArenaBackground(ctx);
     this._drawPlatforms(world, ctx);
+    this._drawLpBgpCore(world, ctx);
     this._drawHoldMusicAura(world, ctx);
     this._drawNpcs(world, ctx);
     this._drawActors(world, ctx);
@@ -70,6 +71,7 @@ export class RenderSystem {
     ctx.restore();
 
     this._drawMultiplayerOverlay(world, ctx, width);
+    this._drawLpEventOverlay(world, ctx, width);
   }
 
   /**
@@ -333,6 +335,9 @@ export class RenderSystem {
           ctx.shadowColor = ai.bossPhase === 2 ? '#ff3b30' : '#ffd400';
         }
         ctx.shadowBlur = ai.bossPhase === 2 ? 24 : 16;
+      } else if (ai && ai.archetype === 'lp_goblin') {
+        ctx.shadowColor = '#0066cc';
+        ctx.shadowBlur = 22;
       }
 
       const sx = (sprite.frame % 2) * CELL_SIZE;
@@ -439,6 +444,39 @@ export class RenderSystem {
               ctx,
               tr.x,
               by - 34,
+              ai.activeTauntText,
+              Math.min(1, ai.activeTauntTimer / 0.35)
+            );
+          }
+        } else if (ai.archetype === 'lp_goblin') {
+          const barW = 92;
+          const barH = 9;
+          const bx = tr.x - barW * 0.5;
+          const by = tr.y - sprite.drawHeight - 10;
+          ctx.fillStyle = '#06080f';
+          ctx.fillRect(bx - 2, by - 2, barW + 4, barH + 4);
+          ctx.strokeStyle = '#00e5ff';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(bx - 1.5, by - 1.5, barW + 3, barH + 3);
+          ctx.fillStyle = '#0066cc';
+          ctx.fillRect(bx, by, barW * Math.max(0, health.current / health.max), barH);
+
+          const title = this.i18n?.t('enemies.lp_goblin') ?? 'LP GOBLIN';
+          ctx.save();
+          ctx.font = '900 12px Impact, "Arial Black", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = '#06080f';
+          ctx.fillStyle = '#38bdf8';
+          ctx.strokeText(title.toUpperCase(), tr.x, by - 6);
+          ctx.fillText(title.toUpperCase(), tr.x, by - 6);
+          ctx.restore();
+
+          if (ai.activeTauntTimer > 0 && ai.activeTauntText) {
+            this._drawBossSpeechBubble(
+              ctx,
+              tr.x,
+              by - 28,
               ai.activeTauntText,
               Math.min(1, ai.activeTauntTimer / 0.35)
             );
@@ -1181,7 +1219,9 @@ export class RenderSystem {
     if (!mp || mp.mode !== 'coop_guest' || !mp.remoteEnemies?.length) return;
 
     for (const enemy of mp.remoteEnemies) {
-      const cfg = enemy.isBoss ? BOSSES[enemy.archetype] : ENEMIES[enemy.archetype];
+      const cfg = enemy.isBoss
+        ? BOSSES[enemy.archetype]
+        : (ENEMIES[enemy.archetype] ?? EVENT_ENEMIES[enemy.archetype]);
       if (!cfg) continue;
       const sheet = this.assets.get(cfg.sheetKey);
       if (!sheet) continue;
@@ -1343,6 +1383,145 @@ export class RenderSystem {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ff6b6b';
     ctx.fillText(`(${p2.roundsWon || 0}) ${p2.nick}`, viewWidth * 0.5 + 26, cy);
+
+    ctx.restore();
+  }
+
+  /**
+   * Draw the RL NET BGP Core Router pedestal at the center of the arena before LP Goblin steals it.
+   */
+  _drawLpBgpCore(world, ctx) {
+    const ev = world.resources?.lpEvent;
+    if (!ev || !ev.active || ev.bgpStolen) return;
+
+    const { bgpX, bgpY } = ev;
+    const bob = Math.sin(this.elapsed * 5) * 4;
+    const pulse = 52 + Math.sin(this.elapsed * 6) * 8;
+
+    ctx.save();
+    // Pulsing cyan/gold ground beacon
+    ctx.fillStyle = 'rgba(0, 229, 255, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(bgpX, bgpY + 2, pulse, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd400';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 6]);
+    ctx.lineDashOffset = -this.elapsed * 26;
+    ctx.beginPath();
+    ctx.ellipse(bgpX, bgpY + 2, pulse + 8, 16, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Core Router chassis
+    ctx.translate(bgpX, bgpY - 34 + bob);
+    ctx.shadowColor = '#00e5ff';
+    ctx.shadowBlur = 22;
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#06080f';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(-34, -22, 68, 44, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#ffd400';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(-30, -18, 60, 36);
+
+    // Blinking BGP fiber link LEDs & antennas
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-24, -36, 5, 16);
+    ctx.fillRect(19, -36, 5, 16);
+    ctx.fillStyle = '#00e5ff';
+    ctx.beginPath();
+    ctx.arc(-21.5, -38, 4, 0, Math.PI * 2);
+    ctx.arc(21.5, -38, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (let i = 0; i < 4; i++) {
+      const lit = Math.sin(this.elapsed * 12 + i * 1.4) > 0;
+      ctx.fillStyle = lit ? '#22c55e' : '#00e5ff';
+      ctx.fillRect(-20 + i * 12, -6, 8, 6);
+    }
+
+    ctx.font = '900 13px Impact, "Arial Black", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#06080f';
+    ctx.fillStyle = '#ffd400';
+    const label = this.i18n?.t('lpEvent.bgpPedestalLabel') ?? 'BGP RL NET';
+    ctx.strokeText(label, 0, -48);
+    ctx.fillText(label, 0, -48);
+    ctx.restore();
+  }
+
+  /**
+   * Draw top-center screen-space LP Internet BGP Heist alert banner and 30-second countdown.
+   */
+  _drawLpEventOverlay(world, ctx, viewWidth) {
+    const ev = world.resources?.lpEvent;
+    if (!ev || !ev.active) return;
+
+    const urgent = ev.bgpStolen && ev.timeLeft <= 10;
+    const boxW = Math.min(viewWidth - 24, 430);
+    const boxH = 54;
+    const bx = viewWidth * 0.5 - boxW * 0.5;
+    const by = 56;
+
+    ctx.save();
+    ctx.fillStyle = urgent ? 'rgba(69, 10, 10, 0.92)' : 'rgba(9, 17, 38, 0.92)';
+    ctx.strokeStyle = '#06080f';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, boxW, boxH, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = urgent ? '#ff3b30' : '#0066cc';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Royal-blue LP corporate badge pill on left
+    ctx.fillStyle = '#0066cc';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(bx + 10, by + 11, 44, 32, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 17px Impact, "Arial Black", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('LP', bx + 32, by + 27);
+
+    // Headline text + goblin HP progress
+    const titleKey = ev.bgpStolen ? 'lpEvent.bannerChasing' : 'lpEvent.bannerApproaching';
+    const titleText = this.i18n?.t(titleKey) ?? 'DUENDE DA LP ROUBOU O BGP!';
+    ctx.textAlign = 'left';
+    ctx.font = '900 13px Impact, "Arial Black", sans-serif';
+    ctx.fillStyle = urgent ? '#fca5a5' : '#ffd400';
+    ctx.fillText(titleText, bx + 64, by + 20);
+
+    // Goblin HP bar inside banner
+    const hpW = boxW - 154;
+    const hpH = 8;
+    const hpX = bx + 64;
+    const hpY = by + 33;
+    ctx.fillStyle = '#06080f';
+    ctx.fillRect(hpX, hpY, hpW, hpH);
+    ctx.fillStyle = '#38bdf8';
+    const hpRatio = Math.max(0, Math.min(1, ev.goblinHp / Math.max(1, ev.goblinMaxHp)));
+    ctx.fillRect(hpX + 1, hpY + 1, (hpW - 2) * hpRatio, hpH - 2);
+
+    // Countdown timer pill on right
+    const timerSec = Math.max(0, ev.timeLeft).toFixed(1);
+    ctx.textAlign = 'right';
+    ctx.font = '900 20px Impact, "Arial Black", sans-serif';
+    ctx.fillStyle = urgent ? '#ff3b30' : '#00e5ff';
+    ctx.fillText(`${timerSec}s`, bx + boxW - 12, by + 28);
 
     ctx.restore();
   }

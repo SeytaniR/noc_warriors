@@ -44,6 +44,8 @@ export class WaveSpawnerSystem {
     this.giulianoMinWave = options.giulianoMinWave ?? 2;
     /** @type {boolean} Allows disabling local wave spawning in PvP and Coop-guest sessions */
     this.enabled = true;
+    /** @type {boolean} Temporarily pauses wave spawning during special arena events (LP BGP heist) */
+    this.pausedByEvent = false;
 
     this.wave = 0;
     this.spawnQueue = [];
@@ -84,6 +86,7 @@ export class WaveSpawnerSystem {
     this.bossSpawnedForWave = 0;
     this.awaitingMentor = false;
     this.mentorSpawnedForWave = 0;
+    this.pausedByEvent = false;
   }
 
   /**
@@ -92,7 +95,7 @@ export class WaveSpawnerSystem {
    * @param {number} dt - Fixed timestep in seconds.
    */
   update(world, dt) {
-    if (!this.enabled) return;
+    if (!this.enabled || this.pausedByEvent) return;
     const players = world.query('playerControl', 'health', 'transform');
     if (players.length === 0) return;
 

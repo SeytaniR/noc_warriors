@@ -45,6 +45,7 @@ const ASSET_MANIFEST = {
   sales_supervisor_sheet: './assets/sales_supervisor_sheet.png',
   hr_analyst_sheet: './assets/hr_analyst_sheet.png',
   hr_manager_sheet: './assets/hr_manager_sheet.png',
+  lp_goblin_sheet: './assets/lp_goblin_sheet.png',
   vfx_sheet: './assets/vfx_sheet.png',
   noc_arena_bg: './assets/noc_arena_bg.png'
 };
@@ -236,7 +237,7 @@ async function bootstrap() {
     eventBus.emit('mentor:selectUpgrade', { upgradeId });
   });
 
-  eventBus.on('game:over', ({ score, bestCombo }) => {
+  eventBus.on('game:over', ({ score, bestCombo, reason }) => {
     if (scene.matchConfig.mode === 'pvp') return;
     gameState = 'gameover';
     gameLoop.setPaused(true);
@@ -251,6 +252,7 @@ async function bootstrap() {
       wave: scene.waveSystem.wave,
       score,
       bestCombo,
+      reason,
       runSummary
     });
   });

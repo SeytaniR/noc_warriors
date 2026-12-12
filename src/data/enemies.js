@@ -93,6 +93,37 @@ export const ENEMIES = {
 };
 
 /**
+ * Special random-event entities excluded from procedural wave rolls (`ENEMIES`/`BOSSES`).
+ */
+export const EVENT_ENEMIES = {
+  lp_goblin: {
+    id: 'lp_goblin',
+    sheetKey: 'lp_goblin_sheet',
+    role: 'thief',
+    isBoss: false,
+    isEventMob: true,
+    maxHp: 220,
+    moveSpeed: 295,
+    damage: 0,
+    attackRange: 60,
+    telegraphDuration: 0.3,
+    attackDuration: 0.2,
+    recoverDuration: 0.4,
+    scoreValue: 1200,
+    collider: { width: 56, height: 92 },
+    sprite: { drawWidth: 132, drawHeight: 132 },
+    tauntKeys: [
+      'enemies.lp_goblin_taunts.t0',
+      'enemies.lp_goblin_taunts.t1',
+      'enemies.lp_goblin_taunts.t2',
+      'enemies.lp_goblin_taunts.t3',
+      'enemies.lp_goblin_taunts.t4',
+      'enemies.lp_goblin_taunts.t5'
+    ]
+  }
+};
+
+/**
  * End-of-stage Boss Pool keyed by boss ID.
  * `WaveSpawnerSystem` and `generateStagePlan` automatically draft & spawn
  * eligible bosses here at the end of a stage.

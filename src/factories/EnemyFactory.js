@@ -4,7 +4,7 @@
  * entities from data tables with procedural stage difficulty scaling.
  */
 
-import { BOSSES, ENEMIES } from '../data/enemies.js';
+import { BOSSES, ENEMIES, EVENT_ENEMIES } from '../data/enemies.js';
 import { computeStageDifficulty } from '../data/stages.js';
 import { createTransform } from '../ecs/components/TransformComponent.js';
 import { createPhysics } from '../ecs/components/PhysicsComponent.js';
@@ -120,6 +120,36 @@ export function spawnEnemy(
 ) {
   const cfg = registry[archetype] ?? ENEMIES[archetype] ?? ENEMIES.field_tech;
   return assembleHostileEntity(world, cfg, x, y, stageOrDifficulty, false);
+}
+
+/**
+ * Spawn a special random-event enemy (such as the LP Internet Blue Goblin BGP thief).
+ * Returns `null` if `archetype` is not registered.
+ * @param {import('../ecs/World.js').World} world - Active ECS World.
+ * @param {string} archetype - Event entity key from `EVENT_ENEMIES`.
+ * @param {number} x - Spawn X coordinate.
+ * @param {number} y - Spawn Y coordinate.
+ * @param {number | import('../data/stages.js').StageDifficulty} [stageOrDifficulty=1] - Current stage or difficulty.
+ * @param {Record<string, object>} [registry=EVENT_ENEMIES] - Event registry.
+ * @returns {number | null} Newly created entity ID or null.
+ */
+export function spawnEventEnemy(
+  world,
+  archetype,
+  x,
+  y,
+  stageOrDifficulty = 1,
+  registry = EVENT_ENEMIES
+) {
+  const cfg = registry?.[archetype];
+  if (!cfg) return null;
+  const id = assembleHostileEntity(world, cfg, x, y, stageOrDifficulty, false);
+  const ai = world.getComponent(id, 'ai');
+  if (ai) {
+    ai.state = 'approach_bgp';
+    ai.tauntTimer = 0.7;
+  }
+  return id;
 }
 
 /**

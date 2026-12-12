@@ -358,7 +358,11 @@
     "hrBossStamp": "ADVERTÊNCIA POR ESCRITO!",
     "hrBossMeeting": "ALINHAMENTO OBRIGATÓRIO!",
     "hrBossSummon": "PROCESSO SELETIVO!",
-    "hrBossEnrage": "AVALIAÇÃO 360°!"
+    "hrBossEnrage": "AVALIAÇÃO 360°!",
+    "lpEventStart": "OLHA A LP NO BGP!",
+    "lpBgpStolen": "BGP ROUBADO!",
+    "lpBgpRecovered": "BGP RECUPERADO! (+500 SLA)",
+    "lpBgpLost": "BGP PERDIDO! CAÍMOS!"
   },
   "pets": {
     "gilbert": {
@@ -380,7 +384,16 @@
     "hr_analyst": "Colaborador do RH",
     "field_supervisor": "Valdir — Supervisor Técnico",
     "sales_supervisor": "Gestor B2B — Chefe de Vendas",
-    "hr_manager": "João Lopes — Gestor de RH"
+    "hr_manager": "João Lopes — Gestor de RH",
+    "lp_goblin": "Duende Azul da LP",
+    "lp_goblin_taunts": {
+      "t0": "Nos es mi, es mi hermanos",
+      "t1": "Temos link mano",
+      "t2": "O Fernando que fez cagada lá",
+      "t3": "Do nosso lado tá tudo ok",
+      "t4": "Vou acionar o Sandro",
+      "t5": "Não vou mandar switch nenhum!"
+    }
   },
   "bossTaunts": {
     "field_supervisor": {
@@ -455,5 +468,12 @@
     "defeat": "DERROTA NO DUELO!",
     "winnerSummary": "Vencedor: {winner} vs {loser}",
     "rematch": "REVANCHE"
+  },
+  "lpEvent": {
+    "bannerApproaching": "DUENDE DA LP INDO ROUBAR O BGP!",
+    "bannerChasing": "PEGUE O DUENDE ANTES DO BGP CAIR!",
+    "bgpPedestalLabel": "BGP RL NET",
+    "timerLabel": "TEMPO",
+    "gameOverSubtitle": "O Duende Azul da LP fugiu com o BGP e exportou nosso AS pro mundo inteiro!"
   }
 }

@@ -73,14 +73,14 @@ Este repositório é mantido em colaboração entre o proprietário e múltiplas
 6. Execute `git pull --rebase origin main` e `git log -n 10 --oneline` para alinhar com os commits mais recentes.
 
 ### 9.2 Invariantes Protegidos (Proibido Desfazer, Sobrescrever ou Quebrar)
-1. **Elenco & Assets Existentes:** Nunca remova, renomeie ou sobrescreva os 5 heróis jogáveis (`cledenir`, `thiago`, `filipe`, `bruno`, `paulo`), os 2 estagiários-pet (`gilbert`, `joao`), os NPCs de intervalo (`fernando`, `giuliano`), os inimigos oficiais (`field_tech`, `sales_rep`, `hr_analyst`), os chefes oficiais (`field_supervisor`, `sales_supervisor`, `hr_manager`) ou os 26 PNGs finais em `assets/`.
+1. **Elenco & Assets Existentes:** Nunca remova, renomeie ou sobrescreva os 5 heróis jogáveis (`cledenir`, `thiago`, `filipe`, `bruno`, `paulo`), os 2 estagiários-pet (`gilbert`, `joao`), os NPCs de intervalo (`fernando`, `giuliano`), os inimigos oficiais (`field_tech`, `sales_rep`, `hr_analyst`), os chefes oficiais (`field_supervisor`, `sales_supervisor`, `hr_manager`), o mob de evento (`lp_goblin`) ou os 27 PNGs finais em `assets/`.
 2. **Filipe (Nome & Tema Estrito):** O herói `filipe` é estritamente uma paródia **Batman + Vibe Code / Automação IA** (sem menções ou referências a CJ/GTA), com nome exibido curto **`FILIPE`** (sem sobrenome).
 3. **Rótulo Próprio na Barra de Especial:** Cada herói tem seu próprio nome de recurso especial via `furyLabelKey` em `src/data/heroes.js` (`FÚRIA SIP`, `ENERGIA SLA`, `TOKENS IA`, `FÚRIA T8.4`, `CHAKRA OLT`). Nunca reverta `#hud-fury-label` para um texto único fixo.
 4. **Raiz `assets/` Obrigatória:** Todas as imagens finais ficam na raiz `assets/` (nunca mova para `public/assets/`). O GitHub Pages pode servir a raiz da `main`, e `vite.config.js` copia `assets/` -> `dist/assets/` via plugin `copyStaticGameAssets()`.
 5. **Estilo Visual & Proibição de Placeholder SVG:** Nunca altere o estilo visual (*Shank* / *Guacamelee* 2D HQ estilizado) para pixel art, 3D ou vetores/SVG improvisados quando houver erro `429`/`503` na geração de imagem.
 6. **`World.addComponent` não encadeia:** `World.addComponent(id, name, data)` retorna o ID numérico `id`, nunca `this` ou a entidade. Sempre chame como statements separados.
 7. **Navegador Estritamente Headless:** Toda inspeção ou teste automatizado em navegador deve rodar em modo oculto (`--headless=new`); é proibido abrir janelas visíveis na tela do usuário.
-8. **Portão de Qualidade:** Nunca faça `push` para `main` se `npm test` (atualmente 62 testes em `tests/*.test.js`) ou `npm run build` falhar.
+8. **Portão de Qualidade:** Nunca faça `push` para `main` se `npm test` (atualmente 65 testes em `tests/*.test.js`) ou `npm run build` falhar.
 9. **Servidor Online & Isolamento na VPS Oracle (`server/` + `deploy/`):**
    - Backend em Node 24 (`server/auth.js`, `server/db.js` com `node:sqlite`, `server/RoomManager.js`, `server/index.js`) e cliente `src/net/OnlineClient.js`.
    - Empacotado com `Dockerfile`, `docker-compose.yml`, `.dockerignore` (mantenha barras iniciais como `/data` para **não** excluir `src/data/`) e `deploy/noc-warriors.caddy`.

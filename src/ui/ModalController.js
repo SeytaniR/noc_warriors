@@ -88,12 +88,18 @@ export class ModalController {
 
   /**
    * Populate and show the Game Over stats modal.
-   * @param {{ wave: number, score: number, bestCombo: number }} stats - Run summary.
+   * @param {{ wave: number, score: number, bestCombo: number, reason?: string }} stats - Run summary.
    */
-  showGameOver({ wave, score, bestCombo }) {
+  showGameOver({ wave, score, bestCombo, reason }) {
+    const subEl = document.getElementById('go-subtitle');
     const wEl = document.getElementById('go-wave');
     const sEl = document.getElementById('go-score');
     const cEl = document.getElementById('go-combo');
+    if (subEl) {
+      subEl.textContent = this.i18n.t(
+        reason === 'bgp_lost' ? 'lpEvent.gameOverSubtitle' : 'modals.gameOverSubtitle'
+      );
+    }
     if (wEl) wEl.textContent = String(Math.max(1, wave));
     if (sEl) sEl.textContent = String(score);
     if (cEl) cEl.textContent = `${bestCombo}x`;

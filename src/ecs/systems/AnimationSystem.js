@@ -52,6 +52,23 @@ export class AnimationSystem {
           tr.scaleY = 1 + Math.sin(sprite.animTime * 4) * 0.02;
         }
       } else if (ai && combat) {
+        if (ai.archetype === 'lp_goblin') {
+          // Goblin 4-pose mapping: 0 sneaky crouch, 1 sprint carrying BGP, 2 mid-air vault, 3 dizzy hurt
+          if (ai.state === 'hurt' || combat.stunTimer > 0) {
+            sprite.frame = 3;
+            tr.rotation = -tr.facing * 0.14;
+          } else if (!ph.grounded) {
+            sprite.frame = 2;
+            tr.rotation = tr.facing * Math.max(-0.16, Math.min(0.16, ph.vy * 0.0002));
+          } else if (Math.abs(ph.vx) > 15) {
+            sprite.frame = 1;
+            const stride = Math.sin(sprite.animTime * 16);
+            tr.scaleY = 1 + stride * 0.05;
+          } else {
+            sprite.frame = 0;
+          }
+          continue;
+        }
         // Enemy 4-pose mapping: 0 idle, 1 move, 2 attack, 3 hurt/stunned
         if (ai.state === 'hurt' || combat.stunTimer > 0) {
           sprite.frame = 3;

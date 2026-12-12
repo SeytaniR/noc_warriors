@@ -66,6 +66,9 @@ RAW_SOURCES = {
     "giuliano_sheet_raw.jpg": Path(
         r"C:\Users\Dani\.gemini\antigravity\brain\8a053952-39e2-4c28-acda-c30d708865a7\giuliano_sheet_raw_1797090748043.jpg"
     ),
+    "lp_goblin_sheet_raw.jpg": Path(
+        r"C:\Users\Dani\.gemini\antigravity\brain\8a053952-39e2-4c28-acda-c30d708865a7\lp_goblin_sheet_raw_1797091825284.jpg"
+    ),
     "vfx_sheet_raw.jpg": ARTIFACT_DIR / "vfx_sheet_raw_1796419253565.jpg",
     "noc_arena_bg_raw.jpg": ARTIFACT_DIR / "noc_arena_bg_raw_1796419251375.jpg",
 }
@@ -386,6 +389,7 @@ def main() -> None:
         ("hr_analyst_sheet_raw.jpg", "hr_analyst_sheet.png"),
         ("hr_manager_sheet_raw.jpg", "hr_manager_sheet.png"),
         ("giuliano_sheet_raw.jpg", "giuliano_sheet.png"),
+        ("lp_goblin_sheet_raw.jpg", "lp_goblin_sheet.png"),
     ):
         if (RAW_DIR / sheet_name).exists():
             pack_magenta_sheet(RAW_DIR / sheet_name, OUT_DIR / out_name)
