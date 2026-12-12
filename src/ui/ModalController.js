@@ -101,14 +101,38 @@ export class ModalController {
   }
 
   /**
-   * Populate and show Mestre Fernando's speech bubble with 3 Knowledge Upgrade cards.
-   * @param {{ waveCleared: number, quoteKey: string, upgrades: Array<object> }} payload
+   * Populate and show Mestre Fernando's or Giuliano Merchant's dialogue with 3 cards.
+   * @param {{ npcId?: string, waveCleared: number, quoteKey: string, upgrades: Array<object>, canDecline?: boolean }} payload
    */
   showMentorDialogue(payload) {
     this._activeMentorData = payload;
+    const isGiuliano = payload.npcId === 'giuliano';
+    const cardEl = document.getElementById('mentor-card');
+    const portraitEl = document.getElementById('mentor-portrait');
+    const nameEl = document.getElementById('mentor-name');
+    const epithetEl = document.getElementById('mentor-epithet');
+    const chooseTitleEl = document.getElementById('mentor-choose-title');
     const waveBadge = document.getElementById('mentor-wave-badge');
     const quoteEl = document.getElementById('mentor-quote');
     const grid = document.getElementById('mentor-upgrade-list');
+    const actionsEl = document.getElementById('mentor-actions');
+
+    cardEl?.classList.toggle('is-giuliano', isGiuliano);
+    if (portraitEl) {
+      portraitEl.src = isGiuliano
+        ? './assets/giuliano_portrait.png'
+        : './assets/fernando_portrait.png';
+      portraitEl.alt = this.i18n.t(isGiuliano ? 'giuliano.name' : 'mentor.name');
+    }
+    if (nameEl) nameEl.textContent = this.i18n.t(isGiuliano ? 'giuliano.name' : 'mentor.name');
+    if (epithetEl) {
+      epithetEl.textContent = this.i18n.t(isGiuliano ? 'giuliano.epithet' : 'mentor.epithet');
+    }
+    if (chooseTitleEl) {
+      chooseTitleEl.textContent = this.i18n.t(
+        isGiuliano ? 'giuliano.chooseTitle' : 'mentor.chooseTitle'
+      );
+    }
 
     if (waveBadge) {
       waveBadge.textContent = this.i18n.t('mentor.waveTag', {
@@ -146,17 +170,31 @@ export class ModalController {
         title.className = 'upgrade-title';
         title.textContent = this.i18n.t(u.titleKey);
 
-        const desc = document.createElement('p');
-        desc.className = 'upgrade-desc';
-        desc.textContent = this.i18n.t(u.descKey);
+        body.append(rarity, title);
 
-        body.append(rarity, title, desc);
+        if (u.benefitKey && u.sacrificeKey) {
+          const benefit = document.createElement('p');
+          benefit.className = 'deal-benefit';
+          benefit.textContent = `▲ ${this.i18n.t(u.benefitKey)}`;
+          const sacrifice = document.createElement('p');
+          sacrifice.className = 'deal-sacrifice';
+          sacrifice.textContent = `▼ ${this.i18n.t(u.sacrificeKey)}`;
+          body.append(benefit, sacrifice);
+        } else {
+          const desc = document.createElement('p');
+          desc.className = 'upgrade-desc';
+          desc.textContent = this.i18n.t(u.descKey);
+          body.append(desc);
+        }
+
         card.append(hint, icon, body);
 
         card.addEventListener('click', () => this._chooseMentorUpgrade(u.id));
         grid.appendChild(card);
       });
     }
+
+    actionsEl?.classList.toggle('hidden', !payload.canDecline);
 
     this.show('mentor');
   }
@@ -173,11 +211,22 @@ export class ModalController {
   }
 
   /**
-   * Support desktop 1/2/3 number hotkeys while choosing a Knowledge Upgrade.
+   * Support desktop 1/2/3 number hotkeys and optional Escape decline in NPC dialogue.
    */
   _bindMentorKeys() {
+    document.getElementById('btn-mentor-decline')?.addEventListener('click', () => {
+      if (this._activeMentorData?.canDecline) {
+        this._chooseMentorUpgrade('decline_deal');
+      }
+    });
+
     window.addEventListener('keydown', (e) => {
       if (!this._activeMentorData || this.modals.mentor?.classList.contains('hidden')) {
+        return;
+      }
+      if (e.key === 'Escape' && this._activeMentorData.canDecline) {
+        e.preventDefault();
+        this._chooseMentorUpgrade('decline_deal');
         return;
       }
       const idx = e.key === '1' ? 0 : e.key === '2' ? 1 : e.key === '3' ? 2 : -1;

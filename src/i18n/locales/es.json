@@ -196,7 +196,8 @@
     "rarity": {
       "common": "COMÚN",
       "rare": "RARO",
-      "epic": "ÉPICO"
+      "epic": "ÉPICO",
+      "lockdown": "LOCK DOWN"
     },
     "quotes": {
       "q0": "Están fallando en lo básico",
@@ -245,6 +246,56 @@
       }
     }
   },
+  "giuliano": {
+    "name": "GIULIANO",
+    "epithet": "El Mercader del Lock Down",
+    "interactPrompt": "[F] NEGOCIAR",
+    "beaconLabel": "☠ MERCADER",
+    "interactBtn": "☠ HABLAR CON GIULIANO [F]",
+    "chooseTitle": "¿QUIERES LOCK DOWN? CADA DOSIS TIENE REBOTE",
+    "declineBtn": "RECHAZAR Y SEGUIR",
+    "quotes": {
+      "q0": "Llama a tus minions ahí para que te ayuden",
+      "q1": "Un Lock Downcito aquí, papá",
+      "q2": "Ya vuelvo, voy por un energético genérico",
+      "q3": "Lo automatizé todo con IA",
+      "q4": "Mi Gemini está re loco hoy, papá",
+      "q5": "¡Son los pibes!",
+      "q6": "¿No te gustó? Despídeme entonces"
+    },
+    "offers": {
+      "lockdown_overdose": {
+        "title": "Dosis Doble de Lock Down",
+        "benefit": "+55% de Daño en todos los ataques y habilidades",
+        "sacrifice": "-25% de Señal máxima (rebote fuerte)",
+        "desc": "Daño brutal en la arena a costa de tu vitalidad máxima."
+      },
+      "lockdown_taquicardia": {
+        "title": "Combo Taquicardia",
+        "benefit": "-35% de Recarga y +25% Velocidad",
+        "sacrifice": "+25% de daño recibido de enemigos",
+        "desc": "Lanza habilidades sin parar, pero quedas más expuesto."
+      },
+      "lockdown_gemini": {
+        "title": "Lock Down + Gemini",
+        "benefit": "+40% Crítico, +60% ganancia Especial y +50% barra ahora",
+        "sacrifice": "Consume 35% de Señal actual y 1 Escudo Failover",
+        "desc": "Mente acelerada con IA pagada con energía vital inmediata."
+      },
+      "lockdown_generetico": {
+        "title": "Energético Genérico",
+        "benefit": "Cura 100% de Señal + 2 Escudos Failover + 25% Velocidad",
+        "sacrifice": "-18% de Daño causado",
+        "desc": "Blindaje y aguante al máximo sacrificando fuerza de golpe."
+      },
+      "lockdown_madrugada": {
+        "title": "Turno de Madrugada",
+        "benefit": "+45% Daño, 100% Especial inmediato y -20% Recarga",
+        "sacrifice": "-20% Velocidad y -20 de Señal máxima",
+        "desc": "Explosión de emergencia con fuerte agotamiento físico."
+      }
+    }
+  },
   "callouts": {
     "shock90v": "¡90V AC!",
     "grapple": "¡PINZA COCODRILO!",
@@ -275,6 +326,9 @@
     "fullLoot": "+LOOT!",
     "fernandoAppear": "¡MAESTRO FERNANDO!",
     "fernandoVanish": "¡ZIIIIIIIP!",
+    "giulianoAppear": "¡MERCADER LOCK DOWN!",
+    "giulianoVanish": "¡SON LOS PIBES!",
+    "giulianoDecline": "¡DESPÍDEME ENTONCES!",
     "critHit": "¡CERTIFICADO!",
     "failoverShield": "¡FAILOVER!",
     "crimpPerfect": "¡CRIMPADO!",

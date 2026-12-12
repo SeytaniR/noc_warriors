@@ -196,7 +196,8 @@
     "rarity": {
       "common": "COMUM",
       "rare": "RARO",
-      "epic": "ÉPICO"
+      "epic": "ÉPICO",
+      "lockdown": "LOCK DOWN"
     },
     "quotes": {
       "q0": "Vocês estão errando no básico",
@@ -245,6 +246,56 @@
       }
     }
   },
+  "giuliano": {
+    "name": "GIULIANO",
+    "epithet": "O Mercador do Lock Down",
+    "interactPrompt": "[F] NEGOCIAR",
+    "beaconLabel": "☠ MERCADOR",
+    "interactBtn": "☠ NEGOCIAR COM GIULIANO [F]",
+    "chooseTitle": "ACEITA UM LOCK DOWN? TODA DOSE TEM REBOTE",
+    "declineBtn": "RECUSAR E SEGUIR PRO CHAMADO",
+    "quotes": {
+      "q0": "Chama teus minion aí pra te ajudar",
+      "q1": "Lock Downzinho aqui, pai",
+      "q2": "Ba vo la pegar um generetico",
+      "q3": "Automatizei com IA",
+      "q4": "Meu Gemini tá muito loco pai",
+      "q5": "É us guri",
+      "q6": "Não gostou, me demite"
+    },
+    "offers": {
+      "lockdown_overdose": {
+        "title": "Dose Dupla de Lock Down",
+        "benefit": "+55% de Dano em todos os ataques e skills",
+        "sacrifice": "-25% de Sinal máximo (rebote pesado)",
+        "desc": "Fica ligadão batendo absurdo, mas o coração sente o baque."
+      },
+      "lockdown_taquicardia": {
+        "title": "Combo Taquicardia",
+        "benefit": "-35% de Recarga (cooldown) e +25% Velocidade",
+        "sacrifice": "+25% de dano recebido dos inimigos",
+        "desc": "Spamma habilidades sem parar, porém fica vulnerável aos golpes."
+      },
+      "lockdown_gemini": {
+        "title": "Lock Down + Gemini",
+        "benefit": "+40% Crítico, +60% ganho de Especial e +50% barra agora",
+        "sacrifice": "Consome 35% do Sinal atual e 1 Escudo Failover",
+        "desc": "Prompt turbo na mente, cobrando energia vital na hora."
+      },
+      "lockdown_generetico": {
+        "title": "Generético Misterioso",
+        "benefit": "Cura 100% do Sinal + 2 Escudos Failover + 25% Velocidade",
+        "sacrifice": "-18% de Dano causado",
+        "desc": "Blindagem e fôlego máximo de plantão, sacrificando parte da força."
+      },
+      "lockdown_madrugada": {
+        "title": "Viradão de Madrugada",
+        "benefit": "+45% Dano, 100% de Especial imediato e -20% Recarga",
+        "sacrifice": "-20% Velocidade e -20 de Sinal máximo",
+        "desc": "Burst imediato de emergência com cansaço físico pesado."
+      }
+    }
+  },
   "callouts": {
     "shock90v": "90V AC!",
     "grapple": "GARRA JACARÉ!",
@@ -275,6 +326,9 @@
     "fullLoot": "+LOOT!",
     "fernandoAppear": "MESTRE FERNANDO!",
     "fernandoVanish": "ZIIIIIIIP!",
+    "giulianoAppear": "LOCK DOWN NA ÁREA!",
+    "giulianoVanish": "É US GURI!",
+    "giulianoDecline": "NÃO GOSTOU, ME DEMITE!",
     "critHit": "CERTIFICADO!",
     "failoverShield": "FAILOVER!",
     "crimpPerfect": "CRIMPAGEM!",

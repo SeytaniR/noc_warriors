@@ -15,7 +15,7 @@ import {
 } from '../../data/enemies.js';
 import { generateStagePlan } from '../../data/stages.js';
 import { spawnBoss, spawnEnemy } from '../../factories/EnemyFactory.js';
-import { spawnMentorFernando } from '../../factories/NpcFactory.js';
+import { spawnMerchantGiuliano, spawnMentorFernando } from '../../factories/NpcFactory.js';
 import { spawnComicPopup, spawnShockRing, spawnSparks } from '../../factories/VfxFactory.js';
 
 /**
@@ -38,6 +38,10 @@ export class WaveSpawnerSystem {
     this.enemyRegistry = options.enemyRegistry ?? ENEMIES;
     this.bossRegistry = options.bossRegistry ?? BOSSES;
     this.rng = options.rng ?? Math.random;
+    /** @type {number} Probability [0..1] for Giuliano Merchant to replace Fernando on wave >= minWave */
+    this.giulianoChance = options.giulianoChance ?? 0.38;
+    /** @type {number} Earliest cleared wave where Giuliano may randomly appear */
+    this.giulianoMinWave = options.giulianoMinWave ?? 2;
     /** @type {boolean} Allows disabling local wave spawning in PvP and Coop-guest sessions */
     this.enabled = true;
 
@@ -163,9 +167,27 @@ export class WaveSpawnerSystem {
       spawnX = Math.max(180, Math.min(this.arena.width - 180, pTr.x + offset));
     }
     const spawnY = this.arena.floorY;
+    const isGiuliano =
+      this.wave >= this.giulianoMinWave && this.rng() < this.giulianoChance;
+
+    if (isGiuliano) {
+      spawnMerchantGiuliano(world, spawnX, spawnY, this.wave);
+      world.eventBus.emit('sfx:npcAppear', { npcId: 'giuliano' });
+      spawnShockRing(world, spawnX, spawnY - 60, 155, '#22c55e', 0.48);
+      spawnSparks(world, spawnX, spawnY - 65, '#a855f7', 16);
+      spawnComicPopup(
+        world,
+        spawnX,
+        spawnY - 175,
+        this.i18n.t('callouts.giulianoAppear'),
+        '#22c55e',
+        28
+      );
+      return;
+    }
 
     spawnMentorFernando(world, spawnX, spawnY, this.wave);
-    world.eventBus.emit('sfx:npcAppear');
+    world.eventBus.emit('sfx:npcAppear', { npcId: 'fernando' });
     spawnShockRing(world, spawnX, spawnY - 60, 150, '#ffd400', 0.45);
     spawnSparks(world, spawnX, spawnY - 65, '#ffd400', 14);
     spawnComicPopup(

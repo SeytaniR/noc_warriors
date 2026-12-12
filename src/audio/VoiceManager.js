@@ -147,10 +147,12 @@ export class VoiceManager {
         const petId = p?.petId ?? this.activePetId;
         this.play(`${petId}_deliver`, { priority: 'high' });
       }),
-      this.eventBus.on('sfx:npcAppear', () => {
+      this.eventBus.on('sfx:npcAppear', (p) => {
+        if (p?.npcId && p.npcId !== 'fernando') return;
         this.play('fernando_appear', { priority: 'high' });
       }),
-      this.eventBus.on('sfx:npcVanish', () => {
+      this.eventBus.on('sfx:npcVanish', (p) => {
+        if (p?.npcId && p.npcId !== 'fernando') return;
         this.play('fernando_vanish', { priority: 'high' });
       })
     ];

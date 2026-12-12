@@ -6,8 +6,11 @@
  */
 
 import {
+  GIULIANO_OFFERS,
   KNOWLEDGE_UPGRADES,
   pickFernandoQuoteKey,
+  pickGiulianoQuoteKey,
+  rollGiulianoOffers,
   rollKnowledgeUpgrades
 } from '../../data/upgrades.js';
 import { spawnComicPopup, spawnShockRing, spawnSparks } from '../../factories/VfxFactory.js';
@@ -28,6 +31,8 @@ export class NpcSystem {
 
     /** @type {string | null} Last displayed Fernando quote key to avoid repeats */
     this.lastQuoteKey = null;
+    /** @type {string | null} Last displayed Giuliano quote key to avoid repeats */
+    this.lastGiulianoQuoteKey = null;
     /** @type {boolean} Tracks previous proximity broadcast state */
     this.lastProximity = false;
     /** @type {string | null} Upgrade chosen in dialogue modal waiting to apply */
@@ -92,22 +97,32 @@ export class NpcSystem {
       if (npc.state === 'talking' && this.pendingUpgradeId) {
         const chosenId = this.pendingUpgradeId;
         this.pendingUpgradeId = null;
+        const isGiuliano = npc.npcId === 'giuliano';
+        const declined = chosenId === 'decline_deal';
 
-        this._applyUpgradeToHero(world, playerId, chosenId);
+        if (!declined) {
+          this._applyUpgradeToHero(world, playerId, chosenId);
+        }
         npc.state = 'vanishing';
         npc.vanishTimer = 0.65;
         sprite.frame = 3;
 
-        this.eventBus.emit('sfx:npcVanish');
-        spawnShockRing(world, tr.x, tr.y - 68, 160, '#ffd400', 0.48);
-        spawnSparks(world, tr.x, tr.y - 68, '#ffd400', 18);
-        spawnSparks(world, tr.x, tr.y - 68, '#00e5ff', 10);
+        this.eventBus.emit('sfx:npcVanish', { npcId: npc.npcId });
+        const ringColor = isGiuliano ? (declined ? '#a855f7' : '#22c55e') : '#ffd400';
+        const sparkAlt = isGiuliano ? '#a855f7' : '#00e5ff';
+        const vanishCalloutKey = isGiuliano
+          ? (declined ? 'callouts.giulianoDecline' : 'callouts.giulianoVanish')
+          : 'callouts.fernandoVanish';
+
+        spawnShockRing(world, tr.x, tr.y - 68, 160, ringColor, 0.48);
+        spawnSparks(world, tr.x, tr.y - 68, ringColor, 18);
+        spawnSparks(world, tr.x, tr.y - 68, sparkAlt, 10);
         spawnComicPopup(
           world,
           tr.x,
           tr.y - 165,
-          this.i18n.t('callouts.fernandoVanish'),
-          '#ffd400',
+          this.i18n.t(vanishCalloutKey),
+          ringColor,
           24
         );
 
@@ -159,16 +174,24 @@ export class NpcSystem {
           npc.state = 'talking';
           sprite.frame = 2;
 
-          const quoteKey = pickFernandoQuoteKey(this.lastQuoteKey);
-          this.lastQuoteKey = quoteKey;
-          const upgrades = rollKnowledgeUpgrades(3);
+          const isGiuliano = npc.npcId === 'giuliano';
+          const quoteKey = isGiuliano
+            ? pickGiulianoQuoteKey(this.lastGiulianoQuoteKey)
+            : pickFernandoQuoteKey(this.lastQuoteKey);
+          if (isGiuliano) {
+            this.lastGiulianoQuoteKey = quoteKey;
+          } else {
+            this.lastQuoteKey = quoteKey;
+          }
+          const upgrades = isGiuliano ? rollGiulianoOffers(3) : rollKnowledgeUpgrades(3);
 
           this.eventBus.emit('sfx:uiClick');
           this.eventBus.emit('npc:openDialogue', {
             npcId: npc.npcId,
             waveCleared: npc.waveCleared,
             quoteKey,
-            upgrades
+            upgrades,
+            canDecline: isGiuliano
           });
         }
       }
@@ -219,6 +242,37 @@ export class NpcSystem {
         health.current = health.max;
         upg.damageMult += 0.12;
         break;
+      case 'lockdown_overdose':
+        upg.damageMult += 0.55;
+        health.max = Math.max(40, Math.round(health.max * 0.75));
+        health.current = Math.min(health.current, health.max);
+        break;
+      case 'lockdown_taquicardia':
+        upg.cooldownMult = Math.max(0.35, Number((upg.cooldownMult * 0.65).toFixed(4)));
+        upg.speedMult += 0.25;
+        upg.damageTakenMult = Number(((upg.damageTakenMult ?? 1) + 0.25).toFixed(4));
+        break;
+      case 'lockdown_gemini':
+        upg.critChance = Math.min(0.85, upg.critChance + 0.4);
+        upg.furyGainMult += 0.6;
+        combat.fury = Math.min(combat.maxFury, combat.fury + 50);
+        health.current = Math.max(10, Math.round(health.current * 0.65));
+        if (upg.shieldCharges > 0) upg.shieldCharges -= 1;
+        break;
+      case 'lockdown_generetico':
+        health.current = health.max;
+        upg.shieldCharges += 2;
+        upg.speedMult += 0.25;
+        upg.damageMult = Math.max(0.55, Number((upg.damageMult - 0.18).toFixed(4)));
+        break;
+      case 'lockdown_madrugada':
+        upg.damageMult += 0.45;
+        combat.fury = combat.maxFury;
+        upg.cooldownMult = Math.max(0.35, Number((upg.cooldownMult * 0.8).toFixed(4)));
+        upg.speedMult = Math.max(0.65, Number((upg.speedMult - 0.2).toFixed(4)));
+        health.max = Math.max(40, health.max - 20);
+        health.current = Math.min(health.current, health.max);
+        break;
       default:
         upg.damageMult += 0.1;
         break;
@@ -227,13 +281,16 @@ export class NpcSystem {
     upg.level += 1;
     upg.collected.push(upgradeId);
 
-    const spec = KNOWLEDGE_UPGRADES.find((u) => u.id === upgradeId);
+    const spec =
+      KNOWLEDGE_UPGRADES.find((u) => u.id === upgradeId) ??
+      GIULIANO_OFFERS.find((u) => u.id === upgradeId);
     const title = spec ? this.i18n.t(spec.titleKey) : upgradeId;
+    const fxColor = spec?.isDeal ? '#22c55e' : '#00e5ff';
 
     this.eventBus.emit('sfx:upgradePick');
-    spawnShockRing(world, tr.x, tr.y - 54, 150, '#00e5ff', 0.36);
-    spawnSparks(world, tr.x, tr.y - 54, '#ffd400', 14);
-    spawnComicPopup(world, tr.x, tr.y - 140, `+ ${title}!`, '#00e5ff', 24);
+    spawnShockRing(world, tr.x, tr.y - 54, 150, fxColor, 0.36);
+    spawnSparks(world, tr.x, tr.y - 54, spec?.isDeal ? '#a855f7' : '#ffd400', 14);
+    spawnComicPopup(world, tr.x, tr.y - 140, `+ ${title}!`, fxColor, 24);
   }
 
   /**

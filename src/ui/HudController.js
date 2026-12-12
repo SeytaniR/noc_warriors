@@ -21,6 +21,7 @@ export class HudController {
     this.i18n = i18n;
     this.currentHeroId = null;
     this.currentPetId = null;
+    this.activeNpcId = null;
 
     this.root = document.getElementById('hud-overlay');
     this.portrait = document.getElementById('hud-portrait');
@@ -81,7 +82,16 @@ export class HudController {
 
     this._unsubHud = this.eventBus.on('hud:update', (s) => this.render(s));
     this._unsubProximity = this.eventBus.on('npc:proximity', (payload) => {
-      this.interactBtn?.classList.toggle('hidden', !payload?.inRange);
+      this.activeNpcId = payload?.npcId ?? null;
+      const inRange = Boolean(payload?.inRange);
+      this.interactBtn?.classList.toggle('hidden', !inRange);
+      if (this.interactBtn) {
+        const isGiuliano = this.activeNpcId === 'giuliano';
+        this.interactBtn.classList.toggle('is-giuliano', isGiuliano);
+        this.interactBtn.textContent = this.i18n.t(
+          isGiuliano ? 'giuliano.interactBtn' : 'mentor.interactBtn'
+        );
+      }
     });
     this._unsubI18n = this.eventBus.on('i18n:changed', () => {
       if (this.currentHeroId) {
@@ -89,6 +99,12 @@ export class HudController {
       }
       if (this.currentPetId) {
         this._applyPetLabels(this.currentPetId);
+      }
+      if (this.interactBtn) {
+        const isGiuliano = this.activeNpcId === 'giuliano';
+        this.interactBtn.textContent = this.i18n.t(
+          isGiuliano ? 'giuliano.interactBtn' : 'mentor.interactBtn'
+        );
       }
     });
   }

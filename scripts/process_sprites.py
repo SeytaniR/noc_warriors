@@ -60,6 +60,12 @@ RAW_SOURCES = {
     "hr_manager_sheet_raw.jpg": Path(
         r"C:\Users\Dani\.gemini\antigravity\brain\8a053952-39e2-4c28-acda-c30d708865a7\hr_manager_sheet_raw_1797014717922.jpg"
     ),
+    "giuliano_portrait_raw.jpg": Path(
+        r"C:\Users\Dani\.gemini\antigravity\brain\8a053952-39e2-4c28-acda-c30d708865a7\giuliano_portrait_raw_1797090738376.jpg"
+    ),
+    "giuliano_sheet_raw.jpg": Path(
+        r"C:\Users\Dani\.gemini\antigravity\brain\8a053952-39e2-4c28-acda-c30d708865a7\giuliano_sheet_raw_1797090748043.jpg"
+    ),
     "vfx_sheet_raw.jpg": ARTIFACT_DIR / "vfx_sheet_raw_1796419253565.jpg",
     "noc_arena_bg_raw.jpg": ARTIFACT_DIR / "noc_arena_bg_raw_1796419251375.jpg",
 }
@@ -379,6 +385,7 @@ def main() -> None:
         ("sales_supervisor_sheet_raw.jpg", "sales_supervisor_sheet.png"),
         ("hr_analyst_sheet_raw.jpg", "hr_analyst_sheet.png"),
         ("hr_manager_sheet_raw.jpg", "hr_manager_sheet.png"),
+        ("giuliano_sheet_raw.jpg", "giuliano_sheet.png"),
     ):
         if (RAW_DIR / sheet_name).exists():
             pack_magenta_sheet(RAW_DIR / sheet_name, OUT_DIR / out_name)
@@ -395,6 +402,7 @@ def main() -> None:
         ("fernando_portrait_raw.jpg", "fernando_portrait.png"),
         ("gilbert_portrait_raw.jpg", "gilbert_portrait.png"),
         ("joao_portrait_raw.jpg", "joao_portrait.png"),
+        ("giuliano_portrait_raw.jpg", "giuliano_portrait.png"),
     ):
         if (RAW_DIR / portrait_name).exists():
             process_simple_image(RAW_DIR / portrait_name, OUT_DIR / out_name, (256, 256))

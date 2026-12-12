@@ -200,6 +200,9 @@ export class CombatSystem {
         finalDamage = Math.round(finalDamage * 2);
         isCrit = true;
       }
+    } else if (tPc && tUpg && tUpg.damageTakenMult && tUpg.damageTakenMult !== 1) {
+      // Apply sacrifice rebound multiplier (e.g. Giuliano's Lock Down Taquicardia deal)
+      finalDamage = Math.max(1, Math.round(damage * tUpg.damageTakenMult));
     }
 
     tHealth.current = Math.max(0, tHealth.current - finalDamage);

@@ -85,7 +85,17 @@
 ## 4. NPC Mentor & Estagiários-Pet (Suporte em Combate)
 ### Mestre Fernando — O Arquimago do NOC
 - **Inspiração:** Paródia carismática do **Mestre dos Magos** (*Caverna do Dragão*) / **Dumbledore** aplicada ao consultor/supervisor do NOC, **Fernando**.
-- **Mecânica em Arena:** Ao fim de cada wave concluída, Mestre Fernando surge no mapa em animação **idle** com seu manto de arquimago e grimório flutuante. O jogador se aproxima e interage (`F` / `Enter` no teclado ou botão contextual touch/HUD) para abrir um balão de HQ com o retrato dele, uma de suas frases clássicas do NOC e **3 cartas aleatórias de Upgrades de Conhecimento** (*Overclock de Backbone*, *Link Redundante BGP*, *Rota de Baixa Latência*, *Fibra Turbo 100G*, *Certificação Sênior*, *Café Extra no Plantão*, *Escudo Failover Automático* e *Cuca do Fernando*). Após a escolha, ele desaparece em fumaça dourada (*"Ziiiiiiip!"*) e inicia o próximo chamado.
+- **Mecânica em Arena:** Ao fim da wave 1 (e na maioria das waves seguintes), Mestre Fernando surge no mapa em animação **idle** com seu manto de arquimago e grimório flutuante. O jogador se aproxima e interage (`F` / `Enter` no teclado ou botão contextual touch/HUD) para abrir um balão de HQ com o retrato dele, uma de suas frases clássicas do NOC e **3 cartas aleatórias de Upgrades de Conhecimento** (*Overclock de Backbone*, *Link Redundante BGP*, *Rota de Baixa Latência*, *Fibra Turbo 100G*, *Certificação Sênior*, *Café Extra no Plantão*, *Escudo Failover Automático* e *Cuca do Fernando*). Após a escolha, ele desaparece em fumaça dourada (*"Ziiiiiiip!"*) e inicia o próximo chamado.
+
+### Giuliano — O Mercador do Lock Down (`giuliano`)
+- **Inspiração:** Paródia do **Mercador de *Resident Evil 4*** de sobretudo sombrio e forro recheado de frascos e energéticos brilhantes, inspirada no ex-colega de NOC **Giuliano** (tatuagens no pescoço, piercing no nariz e oferta suspeita de suplemento *Lock Down*).
+- **Mecânica em Arena:** A partir da Fase 2 concluída, Giuliano tem chance aleatória (`38%`) de surgir **no lugar do Mestre Fernando** envolto em aura violeta/verde esmeralda. Ao negociar (`F` / botão contextual), ele diz uma de suas **7 falas icônicas** (*"Chama teus minion aí pra te ajudar"*, *"Lock Downzinho aqui, pai"*, *"Ba vo la pegar um generetico"*, *"Automatizei com IA"*, *"Meu Gemini tá muito loco pai"*, *"É us guri"*, *"Não gostou, me demite"*) e abre o sobretudo oferecendo **3 acordos aleatórios entre 5 opções de Lock Down**, cada um combinando um **bônus forte com um sacrifício de rebote**:
+  1. **Dose Dupla de Lock Down:** `+55%` Dano / `-25%` Sinal máximo.
+  2. **Combo Taquicardia:** `-35%` Recarga + `+25%` Velocidade / `+25%` dano recebido dos inimigos.
+  3. **Lock Down + Gemini:** `+40%` Crítico + `+60%` ganho Especial + `+50%` barra / consome `35%` do HP atual e `1` Escudo Failover.
+  4. **Generético Misterioso:** Cura `100%` + `2` Escudos Failover + `+25%` Velocidade / `-18%` Dano causado.
+  5. **Viradão de Madrugada:** `+45%` Dano + `100%` Especial + `-20%` Recarga / `-20%` Velocidade e `-20` Sinal máximo.
+- **Opção de Recusar:** O jogador pode clicar em **Recusar e seguir** (ou `Esc`) para não aceitar o rebote; Giuliano some em fumaça roxa sem alterar atributos e libera o próximo chamado.
 
 ### Estagiários-Pet (Selecionáveis na Tela Inicial)
 O jogador escolhe **1 Herói + 1 Estagiário-Pet** antes de iniciar a partida (a cura automática ao fechar wave foi removida, tornando os pets e upgrades essenciais para sobrevivência e burst). Enquanto acompanham o herói na arena, os estagiários dão golpes lentos de dano baixo para ajudar no combate e saem periodicamente do mapa para buscar energéticos:

@@ -58,10 +58,10 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
   - `enemies.js`: Pool regular `ENEMIES` (`field_tech`, `sales_rep`, `hr_analyst`) e pool de chefes `BOSSES` (`field_supervisor` Valdir Nascimento, `sales_supervisor` Gestor B2B & `hr_manager` João Lopes — com múltiplos padrões e falas `tauntKeys`), mais helpers `getEligibleEnemyPool` e `getEligibleBossPool`.
   - `stages.js`: Gerador procedural de fases (`computeStageDifficulty`, `rollEnemiesFromPool`, `rollBossFromPool`, `generateStagePlan`), escalando HP, dano, velocidade, telégrafo, recuperação, simultaneidade e pontuação por fase.
   - `arenaLayout.js`: Dimensões `1680x760`, piso `floorY: 660`, plataformas one-way, spawn points e `mentorSpawn`.
-  - `upgrades.js`: Catálogo de 8 Upgrades de Conhecimento roguelite + `FERNANDO_QUOTE_KEYS`.
+  - `upgrades.js`: Catálogo de 8 Upgrades de Conhecimento roguelite (`KNOWLEDGE_UPGRADES` + `FERNANDO_QUOTE_KEYS`) e os 5 acordos de risco/recompensa do Mercador Giuliano (`GIULIANO_OFFERS` + `GIULIANO_QUOTE_KEYS`).
 
 - **`src/factories/`**
-  - `HeroFactory.js` (`spawnHero`), `PetFactory.js` (`spawnPet`), `EnemyFactory.js` (`spawnEnemy`, `spawnBoss` com escala de fase), `NpcFactory.js` (`spawnMentorFernando`), `VfxFactory.js` (`spawnVfxBurst`, `spawnSparks`, `spawnShockRing`, `spawnComicPopup`).
+  - `HeroFactory.js` (`spawnHero`), `PetFactory.js` (`spawnPet`), `EnemyFactory.js` (`spawnEnemy`, `spawnBoss` com escala de fase), `NpcFactory.js` (`spawnMentorFernando`, `spawnMerchantGiuliano`), `VfxFactory.js` (`spawnVfxBurst`, `spawnSparks`, `spawnShockRing`, `spawnComicPopup`).
 
 - **`src/audio/` (Web Audio API + Vozes & Trilhas MP3)**
   - `AudioEngine.js`, `SfxSynth.js` (SFX 100% procedurais), `VoiceManager.js` (28 falas em inglês sem sobreposição), `MusicSynth.js` (trilhas `menu_theme.mp3` / `battle_theme.mp3` com ducking + chimes procedurais de Hold Music).

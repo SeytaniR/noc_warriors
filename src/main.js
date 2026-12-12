@@ -33,6 +33,8 @@ const ASSET_MANIFEST = {
   paulo_portrait: './assets/paulo_portrait.png',
   fernando_sheet: './assets/fernando_sheet.png',
   fernando_portrait: './assets/fernando_portrait.png',
+  giuliano_sheet: './assets/giuliano_sheet.png',
+  giuliano_portrait: './assets/giuliano_portrait.png',
   gilbert_sheet: './assets/gilbert_sheet.png',
   gilbert_portrait: './assets/gilbert_portrait.png',
   joao_sheet: './assets/joao_sheet.png',
@@ -259,6 +261,9 @@ async function bootstrap() {
   hud.setVisible(false);
   modals.show('title');
   music.playTrack('menu');
+  if (typeof window !== 'undefined' && window.location.search.includes('qa=1')) {
+    window.__NOC_QA__ = { scene, eventBus, modals, hud };
+  }
   gameLoop.start();
 }
 

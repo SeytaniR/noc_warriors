@@ -87,7 +87,7 @@ python scripts/process_sprites.py
 
 ---
 
-## 5. Inventário Oficial de Assets (`assets/` — 24 PNGs)
+## 5. Inventário Oficial de Assets (`assets/` — 26 PNGs)
 
 | Arquivo | Dimensão | Tipo | Personagem / Uso |
 | --- | --- | --- | --- |
@@ -97,6 +97,7 @@ python scripts/process_sprites.py
 | `bruno_portrait.png` / `bruno_sheet.png` | `256x256` / `512x512` | Herói 4 | Bruno — O Ceifador Tier 8.4 |
 | `paulo_portrait.png` / `paulo_sheet.png` | `256x256` / `512x512` | Herói 5 | Paulo — O Jounin da OLT |
 | `fernando_portrait.png` / `fernando_sheet.png` | `256x256` / `512x512` | NPC Mentor | Mestre Fernando — O Arquimago do NOC |
+| `giuliano_portrait.png` / `giuliano_sheet.png` | `256x256` / `512x512` | NPC Mercador | Giuliano — O Mercador do Lock Down (paródia RE4 Merchant) |
 | `gilbert_portrait.png` / `gilbert_sheet.png` | `256x256` / `512x512` | Pet Estagiário 1 | Gilbert — O Estagiário Blocado (Steve) |
 | `joao_portrait.png` / `joao_sheet.png` | `256x256` / `512x512` | Pet Estagiário 2 | João — Mini Marine do NOC (Warhammer) |
 | `field_tech_sheet.png` | `512x512` | Inimigo 1 | Técnico de Campo (EPIs + Escada Laranja) |
@@ -120,3 +121,4 @@ python scripts/process_sprites.py
 - [x] **Supervisor Técnico — Valdir Nascimento (`assets/field_supervisor_sheet.png` — Boss 1)** *(concluído).*
 - [x] **Gestor B2B — Supervisor de Vendas (`assets/sales_supervisor_sheet.png` — Boss 2)** *(concluído).*
 - [x] **Colaborador do RH & João Lopes Gestor de RH (`assets/hr_analyst_sheet.png`, `assets/hr_manager_sheet.png` — Boss 3)** *(concluído).*
+- [x] **Giuliano — O Mercador do Lock Down (`assets/giuliano_portrait.png`, `assets/giuliano_sheet.png` — NPC aleatório de acordos)** *(concluído).*

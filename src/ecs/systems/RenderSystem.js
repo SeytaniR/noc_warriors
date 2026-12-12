@@ -151,7 +151,7 @@ export class RenderSystem {
   }
 
   /**
-   * Draw active in-map NPC mentors (Mestre Fernando) with mystical golden aura,
+   * Draw active in-map NPCs (Mestre Fernando or Giuliano Merchant) with custom aura,
    * 2x2 idle animation frames, and floating HQ proximity interaction prompts.
    */
   _drawNpcs(world, ctx) {
@@ -162,17 +162,23 @@ export class RenderSystem {
       const sheet = this.assets.get(sprite.sheetKey);
       if (!sheet) continue;
 
+      const isGiuliano = npc.npcId === 'giuliano';
+
       ctx.save();
       ctx.globalAlpha = sprite.opacity;
 
-      // Mystical Dumbledore-style golden floor sigil pulsing under Fernando
+      // Ground sigil: dark violet + toxic emerald for Giuliano, arcane gold for Fernando
       const pulse = 56 + Math.sin(this.elapsed * 4) * 5;
-      ctx.fillStyle = 'rgba(255, 212, 0, 0.20)';
+      ctx.fillStyle = isGiuliano
+        ? 'rgba(34, 197, 94, 0.22)'
+        : 'rgba(255, 212, 0, 0.20)';
       ctx.beginPath();
       ctx.ellipse(tr.x, tr.y + 2, pulse, 13, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = 'rgba(255, 212, 0, 0.78)';
+      ctx.strokeStyle = isGiuliano
+        ? 'rgba(168, 85, 247, 0.85)'
+        : 'rgba(255, 212, 0, 0.78)';
       ctx.lineWidth = 3;
       ctx.setLineDash([10, 7]);
       ctx.lineDashOffset = -this.elapsed * 24;
@@ -181,12 +187,14 @@ export class RenderSystem {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Orbiting golden arcane sparkles
+      // Orbiting sparkles
       for (let i = 0; i < 3; i++) {
         const ang = this.elapsed * 2.2 + i * ((Math.PI * 2) / 3);
         const sx = tr.x + Math.cos(ang) * 48;
         const sy = tr.y - 68 + Math.sin(this.elapsed * 3.5 + i) * 20;
-        ctx.fillStyle = i % 2 === 0 ? '#ffd400' : '#00e5ff';
+        ctx.fillStyle = isGiuliano
+          ? (i % 2 === 0 ? '#22c55e' : '#a855f7')
+          : (i % 2 === 0 ? '#ffd400' : '#00e5ff');
         ctx.beginPath();
         ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
         ctx.fill();
@@ -203,7 +211,9 @@ export class RenderSystem {
       ctx.translate(tr.x, tr.y);
       ctx.scale(tr.facing * tr.scaleX, tr.scaleY);
       ctx.globalAlpha = sprite.opacity;
-      ctx.shadowColor = npc.playerInRange ? '#00e5ff' : '#ffd400';
+      ctx.shadowColor = isGiuliano
+        ? (npc.playerInRange ? '#22c55e' : '#a855f7')
+        : (npc.playerInRange ? '#00e5ff' : '#ffd400');
       ctx.shadowBlur = npc.playerInRange ? 20 : 14;
       ctx.drawImage(
         sheet,
@@ -218,13 +228,17 @@ export class RenderSystem {
       );
       ctx.restore();
 
-      // Floating comic-book interaction speech prompt above Fernando
+      // Floating comic-book interaction speech prompt above NPC
       if (npc.state === 'idle') {
         const bob = Math.sin(this.elapsed * 4.5) * 4;
         const label = npc.playerInRange
-          ? (this.i18n?.t('mentor.interactPrompt') ?? '[F] CONVERSAR')
-          : (this.i18n?.t('mentor.beaconLabel') ?? '★ MESTRE');
+          ? (this.i18n?.t(isGiuliano ? 'giuliano.interactPrompt' : 'mentor.interactPrompt') ??
+            '[F] CONVERSAR')
+          : (this.i18n?.t(isGiuliano ? 'giuliano.beaconLabel' : 'mentor.beaconLabel') ??
+            '★ MESTRE');
         const promptY = tr.y - sprite.drawHeight - 26 + bob;
+        const activeBg = isGiuliano ? '#22c55e' : '#ffd400';
+        const idleText = isGiuliano ? '#4ade80' : '#ffd400';
 
         ctx.save();
         ctx.font = '900 16px Impact, "Arial Black", sans-serif';
@@ -236,15 +250,15 @@ export class RenderSystem {
         const bx = tr.x - boxW * 0.5;
         const by = promptY - boxH * 0.5;
 
-        ctx.fillStyle = npc.playerInRange ? '#ffd400' : '#141b2e';
-        ctx.strokeStyle = '#06080f';
+        ctx.fillStyle = npc.playerInRange ? activeBg : '#141b2e';
+        ctx.strokeStyle = isGiuliano && !npc.playerInRange ? '#a855f7' : '#06080f';
         ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.roundRect(bx, by, boxW, boxH, 8);
         ctx.fill();
         ctx.stroke();
 
-        // Speech tail pointing down toward Fernando
+        // Speech tail pointing down toward NPC
         ctx.beginPath();
         ctx.moveTo(tr.x - 6, by + boxH - 1);
         ctx.lineTo(tr.x + 6, by + boxH - 1);
@@ -253,7 +267,7 @@ export class RenderSystem {
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = npc.playerInRange ? '#06080f' : '#ffd400';
+        ctx.fillStyle = npc.playerInRange ? '#06080f' : idleText;
         ctx.fillText(label, tr.x, promptY + 1);
         ctx.restore();
       }

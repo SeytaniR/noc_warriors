@@ -196,7 +196,8 @@
     "rarity": {
       "common": "COMMON",
       "rare": "RARE",
-      "epic": "EPIC"
+      "epic": "EPIC",
+      "lockdown": "LOCK DOWN"
     },
     "quotes": {
       "q0": "You're failing at the basics",
@@ -245,6 +246,56 @@
       }
     }
   },
+  "giuliano": {
+    "name": "GIULIANO",
+    "epithet": "The Lock Down Merchant",
+    "interactPrompt": "[F] TRADE",
+    "beaconLabel": "☠ MERCHANT",
+    "interactBtn": "☠ TALK TO GIULIANO [F]",
+    "chooseTitle": "WANT SOME LOCK DOWN? HIGH REWARD, REAL REBOUND",
+    "declineBtn": "DECLINE AND MOVE ON",
+    "quotes": {
+      "q0": "Call your minions over to help you out!",
+      "q1": "Got a little Lock Down right here, boss",
+      "q2": "Brb, gonna grab an off-brand energy drink",
+      "q3": "I automated the whole thing with AI",
+      "q4": "My Gemini is going completely crazy right now, bro",
+      "q5": "It's the boys!",
+      "q6": "Don't like it? Go ahead and fire me"
+    },
+    "offers": {
+      "lockdown_overdose": {
+        "title": "Double Dose Lock Down",
+        "benefit": "+55% Damage on all attacks and skills",
+        "sacrifice": "-25% Max Signal HP (heavy crash)",
+        "desc": "Insane wired damage output at the cost of max vitality."
+      },
+      "lockdown_taquicardia": {
+        "title": "Tachycardia Combo",
+        "benefit": "-35% Skill Cooldown & +25% Movement Speed",
+        "sacrifice": "+25% incoming damage taken",
+        "desc": "Hyper-fast skill spam while leaving your guard wide open."
+      },
+      "lockdown_gemini": {
+        "title": "Lock Down + Gemini",
+        "benefit": "+40% Crit Chance, +60% Special Gain & +50% Special",
+        "sacrifice": "Drains 35% current HP & 1 Failover Shield",
+        "desc": "Supercharged AI brainpower fueled straight by your HP."
+      },
+      "lockdown_generetico": {
+        "title": "Sketchy Off-Brand Drink",
+        "benefit": "Full 100% Heal + 2 Failover Shields + 25% Speed",
+        "sacrifice": "-18% Damage dealt",
+        "desc": "Instant recovery and extra armor, sacrificing raw attack power."
+      },
+      "lockdown_madrugada": {
+        "title": "All-Nighter Shift",
+        "benefit": "+45% Damage, 100% Instant Special & -20% Cooldown",
+        "sacrifice": "-20% Movement Speed & -20 Max Signal HP",
+        "desc": "Emergency burst power with heavy physical fatigue."
+      }
+    }
+  },
   "callouts": {
     "shock90v": "90V RING!",
     "grapple": "ALLIGATOR CLIP!",
@@ -275,6 +326,9 @@
     "fullLoot": "+LOOT!",
     "fernandoAppear": "MASTER FERNANDO!",
     "fernandoVanish": "ZIIIIIIIP!",
+    "giulianoAppear": "LOCK DOWN DEALER!",
+    "giulianoVanish": "IT'S THE BOYS!",
+    "giulianoDecline": "FIRE ME THEN!",
     "critHit": "CERTIFIED!",
     "failoverShield": "FAILOVER!",
     "crimpPerfect": "CRIMPED!",

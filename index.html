@@ -324,9 +324,9 @@
           </div>
         </section>
 
-        <!-- Mestre Fernando Mentor Dialogue & Upgrade Modal -->
+        <!-- Mestre Fernando / Mercador Giuliano Dialogue & Upgrade Modal -->
         <section id="modal-mentor" class="comic-modal hidden">
-          <div class="modal-card mentor-card">
+          <div id="mentor-card" class="modal-card mentor-card">
             <div class="mentor-header">
               <img
                 id="mentor-portrait"
@@ -336,16 +336,24 @@
               />
               <div class="mentor-bubble">
                 <div class="mentor-meta">
-                  <strong data-i18n="mentor.name"></strong>
-                  <span class="mentor-epithet" data-i18n="mentor.epithet"></span>
+                  <strong id="mentor-name" data-i18n="mentor.name"></strong>
+                  <span id="mentor-epithet" class="mentor-epithet" data-i18n="mentor.epithet"></span>
                   <span id="mentor-wave-badge" class="mentor-wave-tag"></span>
                 </div>
                 <p id="mentor-quote" class="mentor-quote"></p>
               </div>
             </div>
 
-            <h3 class="mentor-choose-title" data-i18n="mentor.chooseTitle"></h3>
+            <h3 id="mentor-choose-title" class="mentor-choose-title" data-i18n="mentor.chooseTitle"></h3>
             <div id="mentor-upgrade-list" class="mentor-cards-grid"></div>
+            <div id="mentor-actions" class="mentor-actions hidden">
+              <button
+                id="btn-mentor-decline"
+                class="comic-btn"
+                type="button"
+                data-i18n="giuliano.declineBtn"
+              ></button>
+            </div>
           </div>
         </section>
 

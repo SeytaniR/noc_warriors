@@ -8,6 +8,7 @@
  * Create a hero Knowledge Upgrade multiplier component.
  * @param {Partial<{
  *   damageMult: number,
+ *   damageTakenMult: number,
  *   cooldownMult: number,
  *   speedMult: number,
  *   critChance: number,
@@ -21,6 +22,7 @@
 export function createUpgradeStats(overrides = {}) {
   return {
     damageMult: 1,
+    damageTakenMult: 1,
     cooldownMult: 1,
     speedMult: 1,
     critChance: 0,
