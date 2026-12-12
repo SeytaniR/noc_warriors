@@ -21,6 +21,7 @@ export class HudController {
     this.i18n = i18n;
     this.currentHeroId = null;
     this.currentPetId = null;
+    this.currentMapId = null;
     this.activeNpcId = null;
 
     this.root = document.getElementById('hud-overlay');
@@ -32,6 +33,7 @@ export class HudController {
     this.furyFill = document.getElementById('hud-fury-fill');
     this.furyText = document.getElementById('hud-fury-text');
     this.waveNum = document.getElementById('hud-wave-num');
+    this.mapBadge = document.getElementById('hud-map-badge');
     this.scoreVal = document.getElementById('hud-score-val');
     this.comboPill = document.getElementById('hud-combo-pill');
     this.comboNum = document.getElementById('hud-combo-num');
@@ -100,6 +102,9 @@ export class HudController {
       if (this.currentPetId) {
         this._applyPetLabels(this.currentPetId);
       }
+      if (this.currentMapId && this.mapBadge) {
+        this.mapBadge.textContent = this.i18n.t(`maps.${this.currentMapId}.name`);
+      }
       if (this.interactBtn) {
         const isGiuliano = this.activeNpcId === 'giuliano';
         this.interactBtn.textContent = this.i18n.t(
@@ -134,6 +139,12 @@ export class HudController {
     if (s.petId && s.petId !== this.currentPetId) {
       this.currentPetId = s.petId;
       this._applyPetLabels(s.petId);
+    }
+    if (s.mapId && s.mapId !== this.currentMapId) {
+      this.currentMapId = s.mapId;
+      if (this.mapBadge) {
+        this.mapBadge.textContent = this.i18n.t(`maps.${s.mapId}.name`);
+      }
     }
 
     const hpPct = Math.max(0, Math.min(100, (s.hp / Math.max(1, s.maxHp)) * 100));

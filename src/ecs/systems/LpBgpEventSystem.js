@@ -106,9 +106,12 @@ export class LpBgpEventSystem {
     this.jumpCooldown = 1.4;
     this.state = 'approaching';
 
-    // Spawn Goblin at the side opposite the hero so player can witness the center grab
+    // Spawn Goblin ~520px from center BGP on the side opposite the hero so it enters on-screen cleanly even on wide maps
+    const spawnOffset = 520;
     const spawnX =
-      pTr && pTr.x < this.arena.width * 0.5 ? this.arena.width - 150 : 150;
+      pTr && pTr.x < this.arena.width * 0.5
+        ? Math.min(this.arena.width - 150, this.bgpX + spawnOffset)
+        : Math.max(150, this.bgpX - spawnOffset);
     const goblinId = spawnEventEnemy(
       world,
       'lp_goblin',

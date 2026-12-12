@@ -362,7 +362,8 @@
     "lpEventStart": "OLHA A LP NO BGP!",
     "lpBgpStolen": "BGP ROUBADO!",
     "lpBgpRecovered": "BGP RECUPERADO! (+500 SLA)",
-    "lpBgpLost": "BGP PERDIDO! CAÍMOS!"
+    "lpBgpLost": "BGP PERDIDO! CAÍMOS!",
+    "mapBanner": "MAPA: {map}"
   },
   "pets": {
     "gilbert": {
@@ -475,5 +476,23 @@
     "bgpPedestalLabel": "BGP RL NET",
     "timerLabel": "TEMPO",
     "gameOverSubtitle": "O Duende Azul da LP fugiu com o BGP e exportou nosso AS pro mundo inteiro!"
+  },
+  "maps": {
+    "noc_datacenter": {
+      "name": "DATA CENTER NOC",
+      "subtitle": "Grafana ao vivo e racks de servidores RL NET"
+    },
+    "telecom_rooftop": {
+      "name": "TERRAÇO TORRE RF",
+      "subtitle": "Antenas de rádio, chuva noturna e sinais sem fio"
+    },
+    "fiber_street": {
+      "name": "AVENIDA DAS CTOs",
+      "subtitle": "Postes de fibra, cabos balançando e trânsito vivo"
+    },
+    "olt_substation": {
+      "name": "TÚNEL OLT GPON",
+      "subtitle": "Troncos ópticos pulsantes e turbinas subterrâneas"
+    }
   }
 }

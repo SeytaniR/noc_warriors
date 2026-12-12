@@ -362,7 +362,8 @@
     "lpEventStart": "LP GOBLIN INCOMING!",
     "lpBgpStolen": "BGP STOLEN!",
     "lpBgpRecovered": "BGP RECOVERED! (+500 SLA)",
-    "lpBgpLost": "BGP LOST! LINK DOWN!"
+    "lpBgpLost": "BGP LOST! LINK DOWN!",
+    "mapBanner": "MAP: {map}"
   },
   "pets": {
     "gilbert": {
@@ -475,5 +476,23 @@
     "bgpPedestalLabel": "RL NET BGP",
     "timerLabel": "TIME",
     "gameOverSubtitle": "The LP Blue Goblin escaped with RL NET's BGP and leaked our AS globally!"
+  },
+  "maps": {
+    "noc_datacenter": {
+      "name": "NOC DATA CENTER",
+      "subtitle": "Live Grafana screens & RL NET core server racks"
+    },
+    "telecom_rooftop": {
+      "name": "RADIO TOWER ROOFTOP",
+      "subtitle": "RF microwave towers, night rain & skyline beacons"
+    },
+    "fiber_street": {
+      "name": "FIBER POLE AVENUE",
+      "subtitle": "Swaying fiber spans, CTO boxes & passing traffic"
+    },
+    "olt_substation": {
+      "name": "OLT GPON TUNNEL",
+      "subtitle": "Pulsing fiber trunk conduits & exhaust turbines"
+    }
   }
 }

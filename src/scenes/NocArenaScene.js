@@ -4,7 +4,12 @@
  * and selected hero entity for the RL NET NOC Server Room arena.
  */
 
-import { NOC_ARENA } from '../data/arenaLayout.js';
+import {
+  MAPS_BY_ID,
+  NOC_ARENA,
+  pickMapForRoomCode,
+  pickRandomMap
+} from '../data/arenaLayout.js';
 import { HEROES } from '../data/heroes.js';
 import { PETS, DEFAULT_PET_ID } from '../data/pets.js';
 import { World } from '../ecs/World.js';
@@ -45,7 +50,10 @@ export class NocArenaScene {
 
     this.selectedHeroId = 'cledenir';
     this.selectedPetId = DEFAULT_PET_ID;
-    this.world = new World(eventBus, { arena: NOC_ARENA });
+    /** @type {object} Shared mutable arena reference updated atomically on map draft */
+    this.activeArena = { ...NOC_ARENA };
+    this.lastMapId = NOC_ARENA.id;
+    this.world = new World(eventBus, { arena: this.activeArena });
     this.heroId = null;
     this.petEntityId = null;
 
@@ -67,13 +75,13 @@ export class NocArenaScene {
     this._lastMeleeHitStamp = '';
     this._consumedProjIds = new Set();
 
-    this.waveSystem = new WaveSpawnerSystem(NOC_ARENA, i18n, eventBus);
-    this.lpEventSystem = new LpBgpEventSystem(NOC_ARENA, this.waveSystem, i18n, eventBus);
+    this.waveSystem = new WaveSpawnerSystem(this.activeArena, i18n, eventBus);
+    this.lpEventSystem = new LpBgpEventSystem(this.activeArena, this.waveSystem, i18n, eventBus);
     this.npcSystem = new NpcSystem(input, eventBus, i18n);
-    this.petSystem = new PetSystem(NOC_ARENA, i18n, eventBus);
+    this.petSystem = new PetSystem(this.activeArena, i18n, eventBus);
     this.combatSystem = new CombatSystem(eventBus, i18n, gameLoop);
-    this.cameraSystem = new CameraSystem(viewport, NOC_ARENA, eventBus);
-    this.renderSystem = new RenderSystem(assets, this.cameraSystem, viewport, NOC_ARENA, i18n);
+    this.cameraSystem = new CameraSystem(viewport, this.activeArena, eventBus);
+    this.renderSystem = new RenderSystem(assets, this.cameraSystem, viewport, this.activeArena, i18n);
 
     this.world
       .addSystem(new PlayerInputSystem(input, i18n))
@@ -83,8 +91,8 @@ export class NocArenaScene {
       .addSystem(this.npcSystem)
       .addSystem(this.petSystem)
       .addSystem(new AgentDroneSystem())
-      .addSystem(new ProjectileSystem(NOC_ARENA, i18n))
-      .addSystem(new PhysicsSystem(NOC_ARENA))
+      .addSystem(new ProjectileSystem(this.activeArena, i18n))
+      .addSystem(new PhysicsSystem(this.activeArena))
       .addSystem(new CollisionSystem())
       .addSystem(this.combatSystem)
       .addSystem(new AnimationSystem())
@@ -150,10 +158,37 @@ export class NocArenaScene {
   }
 
   /**
+   * Apply a specific arena definition onto the shared active arena reference.
+   * @param {object} mapConfig - Arena entry from `MAP_POOL`.
+   */
+  applyMap(mapConfig) {
+    if (!mapConfig) return;
+    Object.assign(this.activeArena, mapConfig);
+    this.lastMapId = mapConfig.id;
+    if (this.world?.resources) {
+      this.world.resources.mapId = mapConfig.id;
+    }
+  }
+
+  /**
+   * Draft a random arena from `MAP_POOL` (or deterministic room map in online mode).
+   * @param {() => number} [rng=Math.random] - Random source in `[0, 1)`.
+   * @returns {object} Selected arena configuration.
+   */
+  draftRandomMap(rng = Math.random) {
+    const chosen = this.matchConfig.roomCode
+      ? pickMapForRoomCode(this.matchConfig.roomCode)
+      : pickRandomMap(this.lastMapId, rng);
+    this.applyMap(chosen);
+    return chosen;
+  }
+
+  /**
    * Initialize or reset the arena floor, server-rack platforms, waves, and hero.
    */
   reset() {
     this.world.clearEntities();
+    this.world.resources.mapId = this.activeArena.id;
     this.waveSystem.reset();
     this.lpEventSystem.reset(this.world);
     this.npcSystem.reset();
@@ -171,25 +206,27 @@ export class NocArenaScene {
     this._lastMeleeHitStamp = '';
     this._consumedProjIds.clear();
 
-    for (const plat of NOC_ARENA.platforms) {
+    for (const plat of this.activeArena.platforms) {
       const pid = this.world.createEntity();
       this.world.addComponent(pid, 'platform', createPlatform(plat));
     }
 
+    const leftPvpX = Math.round(this.activeArena.width * 0.25);
+    const rightPvpX = Math.round(this.activeArena.width * 0.75);
     const spawnX =
       mode === 'pvp'
         ? this.matchConfig.localSlot === 0
-          ? 340
-          : 1340
+          ? leftPvpX
+          : rightPvpX
         : mode === 'coop_host' || mode === 'coop_guest'
-          ? NOC_ARENA.playerSpawn.x + (this.matchConfig.localSlot - 0.5) * 90
-          : NOC_ARENA.playerSpawn.x;
+          ? this.activeArena.playerSpawn.x + (this.matchConfig.localSlot - 0.5) * 90
+          : this.activeArena.playerSpawn.x;
 
     this.heroId = spawnHero(
       this.world,
       this.selectedHeroId,
       spawnX,
-      NOC_ARENA.playerSpawn.y
+      this.activeArena.playerSpawn.y
     );
 
     if (mode === 'pvp') {
@@ -202,7 +239,7 @@ export class NocArenaScene {
       this.selectedPetId,
       this.heroId,
       spawnX - 78,
-      NOC_ARENA.playerSpawn.y
+      this.activeArena.playerSpawn.y
     );
 
     // Pre-seed remote peer entries so allies/opponents appear immediately
@@ -211,9 +248,9 @@ export class NocArenaScene {
       const peerX =
         mode === 'pvp'
           ? p.slot === 0
-            ? 340
-            : 1340
-          : NOC_ARENA.playerSpawn.x + (p.slot - 0.5) * 90;
+            ? leftPvpX
+            : rightPvpX
+          : this.activeArena.playerSpawn.x + (p.slot - 0.5) * 90;
       const peerCfg = HEROES[p.heroId] ?? HEROES.cledenir;
       this.remotePlayers.set(p.userId, {
         userId: p.userId,
@@ -221,9 +258,9 @@ export class NocArenaScene {
         slot: p.slot,
         heroId: p.heroId,
         x: peerX,
-        y: NOC_ARENA.playerSpawn.y,
+        y: this.activeArena.playerSpawn.y,
         targetX: peerX,
-        targetY: NOC_ARENA.playerSpawn.y,
+        targetY: this.activeArena.playerSpawn.y,
         facing: mode === 'pvp' ? (p.slot === 0 ? 1 : -1) : 1,
         frame: 0,
         hp: peerCfg.maxHp,
@@ -235,7 +272,7 @@ export class NocArenaScene {
 
     this.world.resources.multiplayer = this._buildMultiplayerView();
     this.cameraSystem.x = spawnX;
-    this.cameraSystem.y = NOC_ARENA.playerSpawn.y - 120;
+    this.cameraSystem.y = this.activeArena.height * 0.55;
     this.emitHudSnapshot();
   }
 
@@ -383,8 +420,10 @@ export class NocArenaScene {
       h.invulnTimer = 1.0;
     }
     if (tr) {
-      tr.x = this.matchConfig.localSlot === 0 ? 340 : 1340;
-      tr.y = NOC_ARENA.playerSpawn.y;
+      const leftPvpX = Math.round(this.activeArena.width * 0.25);
+      const rightPvpX = Math.round(this.activeArena.width * 0.75);
+      tr.x = this.matchConfig.localSlot === 0 ? leftPvpX : rightPvpX;
+      tr.y = this.activeArena.playerSpawn.y;
       tr.facing = this.matchConfig.localSlot === 0 ? 1 : -1;
     }
     if (ph) {
@@ -585,6 +624,7 @@ export class NocArenaScene {
     if (!h || !c || !pc) return;
 
     this.eventBus.emit('hud:update', {
+      mapId: this.activeArena.id,
       heroId: pc.heroId,
       hp: h.current,
       maxHp: h.max,

@@ -104,8 +104,12 @@ O jogador escolhe **1 Herói + 1 Estagiário-Pet** antes de iniciar a partida (a
 
 ---
 
-## 5. Arena Atual: Sala de Servidores do NOC (RL NET)
-- Espaço `1680x760` com piso principal e 3 plataformas de racks de servidores (plataformas *one-way* atravessáveis por baixo e com drop-through).
+## 5. Pool de Mapas Dinâmicos & Arenas Expandidas (`MAP_POOL`)
+Cada nova partida sorteia aleatoriamente (sem repetir o mapa anterior via `pickRandomMap`, ou de forma determinística por código de sala no Coop/PvP) uma entre **4 arenas expandidas (`2520–2640 x 780`, 5 plataformas multinível, `floorY: 660`) com fundos paralaxe animados em tempo real**:
+1. **Data Center NOC (`noc_datacenter`, `2560px`):** Telões Grafana com gráficos em movimento, racks piscando LEDs, ventiladores giratórios e pacotes luminosos percorrendo as esteiras.
+2. **Terraço da Torre RF (`telecom_rooftop`, `2600px`):** Skyline noturno com janelas cintilantes, nuvens e chuva animada, torres da RL NET com faróis pulsantes e ondas de rádio RF expandindo.
+3. **Avenida das CTOs (`fiber_street`, `2640px`):** Letreiro neon `RL NET FIBRA`, postes com caixas CTO soltando faíscas, cabos de fibra balançando ao vento e trânsito animado na avenida.
+4. **Túnel OLT GPON (`olt_substation`, `2520px`):** Turbinas de exaustão girando, vapor subindo pelos dutos e pulsos ópticos ciano/esmeralda cruzando os troncos subterrâneos.
 - **Fases Procedurais (`stages.js` + `WaveSpawnerSystem`):**
   1. Cada fase sorteia inimigos elegíveis da pool `ENEMIES` com pesos e viés procedural para variar a composição de combate.
   2. Quando todos os inimigos comuns da fase caem e há chefes elegíveis na pool `BOSSES`, o chefe sorteado é invocado ao final da fase (`stagePhase = 'boss'`), recebendo escala progressiva e barra de HP destacada.

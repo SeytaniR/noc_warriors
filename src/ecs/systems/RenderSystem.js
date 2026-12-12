@@ -8,6 +8,7 @@
 import { HEROES } from '../../data/heroes.js';
 import { PETS, DEFAULT_PET_ID } from '../../data/pets.js';
 import { BOSSES, ENEMIES, EVENT_ENEMIES } from '../../data/enemies.js';
+import { ArenaBackgroundRenderer } from './ArenaBackgroundRenderer.js';
 
 const CELL_SIZE = 256;
 
@@ -33,6 +34,8 @@ export class RenderSystem {
     this.flashCanvas = null;
     /** @type {CanvasRenderingContext2D | null} */
     this.flashCtx = null;
+    /** @type {ArenaBackgroundRenderer} Dynamic parallax + themed platform renderer */
+    this.bgRenderer = new ArenaBackgroundRenderer();
   }
 
   /**
@@ -75,60 +78,17 @@ export class RenderSystem {
   }
 
   /**
-   * Draw the comic-book NOC server room artwork across the world backdrop.
+   * Draw dynamic animated parallax backdrop matching the drafted map theme.
    */
   _drawArenaBackground(ctx) {
-    const bg = this.assets.get('noc_arena_bg');
-    if (bg) {
-      ctx.drawImage(bg, 0, 0, this.arena.width, this.arena.height);
-    }
-    const grad = ctx.createLinearGradient(0, this.arena.floorY - 240, 0, this.arena.height);
-    grad.addColorStop(0, 'rgba(9, 12, 22, 0)');
-    grad.addColorStop(1, 'rgba(9, 12, 22, 0.55)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, this.arena.floorY - 240, this.arena.width, 300);
+    this.bgRenderer.drawBackground(ctx, this.arena, this.camera, this.elapsed, this.assets);
   }
 
   /**
-   * Draw solid floor and stylized inked server-rack catwalks with blinking LEDs.
+   * Draw themed solid floor and one-way platforms for the active arena.
    */
   _drawPlatforms(world, ctx) {
-    for (const pid of world.query('platform')) {
-      const p = world.getComponent(pid, 'platform');
-      ctx.save();
-
-      if (p.style === 'floor') {
-        ctx.fillStyle = '#101626';
-        ctx.fillRect(p.x, p.y, p.width, p.height);
-        ctx.fillStyle = '#1f2942';
-        ctx.fillRect(p.x, p.y, p.width, 10);
-        ctx.strokeStyle = '#06080f';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(p.x + p.width, p.y);
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = '#192238';
-        ctx.fillRect(p.x, p.y, p.width, p.height);
-        ctx.fillStyle = '#2f3d61';
-        ctx.fillRect(p.x, p.y, p.width, 6);
-        ctx.strokeStyle = '#06080f';
-        ctx.lineWidth = 3.5;
-        ctx.strokeRect(p.x, p.y, p.width, p.height);
-
-        const leds = Math.floor(p.width / 42);
-        for (let i = 1; i < leds; i++) {
-          const lx = p.x + i * 42;
-          const blink = Math.sin(this.elapsed * 5 + i * 1.7) > 0.2;
-          ctx.fillStyle =
-            i % 3 === 0 ? (blink ? '#ff3b30' : '#4a1414') : blink ? '#00e5ff' : '#0f3642';
-          ctx.fillRect(lx, p.y + 12, 8, 5);
-        }
-      }
-
-      ctx.restore();
-    }
+    this.bgRenderer.drawPlatforms(world, ctx, this.arena, this.elapsed);
   }
 
   /**

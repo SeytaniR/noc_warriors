@@ -57,7 +57,8 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
   - `voices.js`: Manifesto dos 28 clipes de voz em inglês (`assets/voices/*.mp3`) e das trilhas sonoras de Menu/Batalha (`assets/music/*.mp3`).
   - `enemies.js`: Pool regular `ENEMIES` (`field_tech`, `sales_rep`, `hr_analyst`), pool de chefes `BOSSES` (`field_supervisor`, `sales_supervisor`, `hr_manager`) e `EVENT_ENEMIES` (`lp_goblin` do evento aleatório da LP Internet), mais helpers `getEligibleEnemyPool` e `getEligibleBossPool`.
   - `stages.js`: Gerador procedural de fases (`computeStageDifficulty`, `rollEnemiesFromPool`, `rollBossFromPool`, `generateStagePlan`), escalando HP, dano, velocidade, telégrafo, recuperação, simultaneidade e pontuação por fase.
-  - `arenaLayout.js`: Dimensões `1680x760`, piso `floorY: 660`, plataformas one-way, spawn points e `mentorSpawn`.
+  - `arenaLayout.js`: Pool expandida de 4 mapas (`MAP_POOL`: `noc_datacenter`, `telecom_rooftop`, `fiber_street`, `olt_substation` em `2520–2640 x 780`, `floorY: 660`), `pickRandomMap` e `pickMapForRoomCode`.
+  - `ArenaBackgroundRenderer.js` *(usado por `RenderSystem`)*: renderiza parallax multi-camada e animações dinâmicas em Canvas 2D para cada tema (`datacenter`, `rooftop`, `street`, `substation`).
   - `upgrades.js`: Catálogo de 8 Upgrades de Conhecimento roguelite (`KNOWLEDGE_UPGRADES` + `FERNANDO_QUOTE_KEYS`) e os 5 acordos de risco/recompensa do Mercador Giuliano (`GIULIANO_OFFERS` + `GIULIANO_QUOTE_KEYS`).
 
 - **`src/factories/`**

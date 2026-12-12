@@ -82,6 +82,21 @@
   box-shadow: 2px 2px 0 var(--ink-black);
 }
 
+.hud-map-badge {
+  background: var(--bg-panel);
+  color: var(--accent-cyan);
+  font-size: clamp(0.56rem, 1vmin, 0.72rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border: 2px solid var(--ink-black);
+  border-radius: 6px;
+  white-space: nowrap;
+  max-width: clamp(92px, 16vw, 175px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .bar-group {
   display: flex;
   align-items: center;
@@ -374,6 +389,9 @@ html[data-show-touch='true'] .comic-interact-btn {
 
 /* Compact HUD adjustments for small portrait screens */
 html[data-layout-mode='mobile-portrait'] #hud-portrait {
+  display: none;
+}
+html[data-layout-mode='mobile-portrait'] .hud-map-badge {
   display: none;
 }
 html[data-layout-mode='mobile-portrait'] .hud-bars {

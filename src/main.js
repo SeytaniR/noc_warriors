@@ -19,6 +19,8 @@ import { HudController } from './ui/HudController.js';
 import { ModalController } from './ui/ModalController.js';
 import { TouchControlsController } from './ui/TouchControlsController.js';
 import { OnlineClient } from './net/OnlineClient.js';
+import { MAPS_BY_ID } from './data/arenaLayout.js';
+import { spawnComicPopup } from './factories/VfxFactory.js';
 
 const ASSET_MANIFEST = {
   cledenir_sheet: './assets/cledenir_sheet.png',
@@ -119,7 +121,26 @@ async function bootstrap() {
 
   /** Transition into active gameplay. */
   function startNewGame() {
+    const forcedMapId =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('map')
+        : null;
+    if (forcedMapId && MAPS_BY_ID[forcedMapId]) {
+      scene.applyMap(MAPS_BY_ID[forcedMapId]);
+    } else {
+      scene.draftRandomMap();
+    }
     scene.reset();
+    spawnComicPopup(
+      scene.world,
+      scene.activeArena.playerSpawn.x,
+      scene.activeArena.playerSpawn.y - 160,
+      i18n.t('callouts.mapBanner', {
+        map: i18n.t(`maps.${scene.activeArena.id}.name`)
+      }),
+      '#00e5ff',
+      28
+    );
     eventBus.emit('npc:proximity', { inRange: false, npcId: null });
     gameState = 'playing';
     gameLoop.setPaused(false);

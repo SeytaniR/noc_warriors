@@ -51,8 +51,8 @@ test('Joao pet runs off-map, returns with energy drink, heals hero, and loops cl
 
   assert.equal(pet.state, 'leaving');
 
-  // Step until Joao runs off the right edge into 'away'
-  for (let i = 0; i < 120 && pet.state === 'leaving'; i++) {
+  // Step until Joao runs off the nearest boundary into 'away'
+  for (let i = 0; i < 360 && pet.state === 'leaving'; i++) {
     world.update(1 / 60);
   }
   assert.equal(pet.state, 'away', 'Joao should exit arena into away state');
@@ -69,7 +69,7 @@ test('Joao pet runs off-map, returns with energy drink, heals hero, and loops cl
   assert.equal(sprite.opacity, 1);
 
   // Step until Joao reaches the hero and delivers the energy drink (frame 3)
-  for (let i = 0; i < 180 && pet.state === 'returning'; i++) {
+  for (let i = 0; i < 360 && pet.state === 'returning'; i++) {
     world.update(1 / 60);
   }
   assert.equal(pet.state, 'delivering');
