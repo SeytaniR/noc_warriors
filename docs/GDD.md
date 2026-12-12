@@ -79,6 +79,12 @@
 6. **João Lopes — Gestor de RH (`hr_manager` — Chefe 3 da Pool `BOSSES`):**
    - Inspirado na foto real de João Lopes com blazer naval, polo turquesa, óculos escuros retangulares e um **martelo-carimbo gigante de madeira e ouro** (`210px`, HP `330`, dano `22`, `900` base).
    - **Padrões de Ataque:** alterna entre *Advertência por Escrito (`hr_stamp`)* (golpe pesado com onda de choque), *Alinhamento Obrigatório (`hr_meeting`)* (leque de 3 ou 5 comunicados `hr_memo` que causam lentidão no herói) e *Processo Seletivo (`hr_summon`)* (convoca reforços `hr_analyst`), entrando em **Fase 2 (Avaliação 360°!)** aos 50% de HP com balões de fala em batalha.
+7. **Drone Auditor G.I (`gi_drone` — Pool `ENEMIES`):**
+   - Drone voador automatizado (`gravityScale: 0`) do setor **Gestão Inteligente (G.I)** equipado com sensor laser.
+   - **Função Evasiva/Sniping:** flutua acima da arena, **foge e sobe** quando o jogador se aproxima (`fleeRange: 230px`) e dispara lasers `gi_laser` de longo alcance (`440px`), sendo ágil e incômodo para abater.
+8. **Unidade G.I-9000 — Robô Auditor (`gi_boss` — Chefe 4 da Pool `BOSSES`):**
+   - Android corporativo gigante do setor **Gestão Inteligente (G.I)** (`224px`, HP `390`, dano `25`, `1050` base) com visor vermelho, canhão laser no braço e escudo holográfico de checklist ISO/POP.
+   - **Padrões de Ataque:** alterna entre *Raio ISO 9001 (`gi_laser_barrage`)* (rajada miradada de 3/5 lasers), *Padrão Forçado (`gi_protocol_slam`)* (investida propulsada + onda sísmica), *Subindo Drones G.I (`gi_drone_deploy`)* (implanta drones voadores `gi_drone`) e *Chuva de POPs (`gi_audit_sweep`)* (arco de esferas de auditoria), entrando em **Fase 2 (Auditoria Geral Nível 5)** aos 50% de HP com 6 frases irônicas de burocracia corporativa em batalha.
 
 ---
 

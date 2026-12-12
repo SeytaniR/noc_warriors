@@ -51,11 +51,20 @@ function assembleHostileEntity(
     Math.round(cfg.scoreValue * (diff.scoreMult ?? 1))
   );
   const isBoss = Boolean(isBossOverride || cfg.isBoss);
+  const isFlying = Boolean(cfg.flying);
+  const spawnY = isFlying ? Math.min(y, 430) : y;
 
   const id = world.createEntity();
 
-  world.addComponent(id, 'transform', createTransform({ x, y, facing: -1 }));
-  world.addComponent(id, 'physics', createPhysics({ drag: 0.86 }));
+  world.addComponent(id, 'transform', createTransform({ x, y: spawnY, facing: -1 }));
+  world.addComponent(
+    id,
+    'physics',
+    createPhysics({
+      drag: isFlying ? 0.90 : 0.86,
+      gravityScale: isFlying ? 0 : 1
+    })
+  );
   world.addComponent(
     id,
     'collider',

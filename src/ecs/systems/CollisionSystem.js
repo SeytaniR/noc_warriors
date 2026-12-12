@@ -26,6 +26,12 @@ export class CollisionSystem {
       const col = world.getComponent(id, 'collider');
       const pc = world.getComponent(id, 'playerControl');
 
+      // Zero-gravity flying units (G.I Audit Drones) cruise freely over platforms
+      if (ph.gravityScale === 0) {
+        ph.grounded = false;
+        continue;
+      }
+
       // Previous Y before this tick's vertical displacement
       const prevY = tr.y - ph.vy * dt;
       const halfW = col.width * 0.45;

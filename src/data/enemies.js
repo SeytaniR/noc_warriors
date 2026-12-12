@@ -89,6 +89,29 @@ export const ENEMIES = {
     scoreValue: 190,
     collider: { width: 56, height: 108 },
     sprite: { drawWidth: 142, drawHeight: 142 }
+  },
+  gi_drone: {
+    id: 'gi_drone',
+    sheetKey: 'gi_drone_sheet',
+    role: 'flying_ranged',
+    flying: true,
+    spawnWeight: 0.9,
+    minStage: 2,
+    isBoss: false,
+    maxHp: 58,
+    moveSpeed: 235,
+    damage: 11,
+    attackRange: 440,
+    fleeRange: 230,
+    ranged: true,
+    projectileSpeed: 540,
+    projectileLife: 1.05,
+    telegraphDuration: 0.42,
+    attackDuration: 0.22,
+    recoverDuration: 0.95,
+    scoreValue: 210,
+    collider: { width: 44, height: 48 },
+    sprite: { drawWidth: 92, drawHeight: 92 }
   }
 };
 
@@ -208,6 +231,35 @@ export const BOSSES = {
       'bossTaunts.hr_manager.q1',
       'bossTaunts.hr_manager.q2',
       'bossTaunts.hr_manager.q3'
+    ]
+  },
+  gi_boss: {
+    id: 'gi_boss',
+    sheetKey: 'gi_boss_sheet',
+    isBoss: true,
+    minStage: 1,
+    spawnWeight: 1.1,
+    maxHp: 390,
+    moveSpeed: 162,
+    damage: 25,
+    attackRange: 480,
+    ranged: true,
+    telegraphDuration: 0.50,
+    attackDuration: 0.36,
+    recoverDuration: 0.82,
+    scoreValue: 1050,
+    collider: { width: 92, height: 158 },
+    sprite: { drawWidth: 224, drawHeight: 224 },
+    phases: [{ hpRatio: 0.5, speedMult: 1.22, telegraphMult: 0.82, label: 'enraged' }],
+    calloutKey: 'callouts.giBossLaser',
+    titleKey: 'enemies.gi_boss',
+    tauntKeys: [
+      'bossTaunts.gi_boss.q0',
+      'bossTaunts.gi_boss.q1',
+      'bossTaunts.gi_boss.q2',
+      'bossTaunts.gi_boss.q3',
+      'bossTaunts.gi_boss.q4',
+      'bossTaunts.gi_boss.q5'
     ]
   }
 };

@@ -243,6 +243,7 @@ export class RenderSystem {
     for (const id of world.query('sprite', 'transform', 'health')) {
       const sprite = world.getComponent(id, 'sprite');
       const tr = world.getComponent(id, 'transform');
+      const ph = world.getComponent(id, 'physics');
       const health = world.getComponent(id, 'health');
       const combat = world.getComponent(id, 'combat');
       const ai = world.getComponent(id, 'ai');
@@ -251,10 +252,20 @@ export class RenderSystem {
       const sheet = this.assets.get(sprite.sheetKey);
       if (!sheet) continue;
 
+      const floorShadowY = ph?.gravityScale === 0 ? (this.arena?.floorY ?? tr.y) : tr.y;
+      const altScale = ph?.gravityScale === 0 ? Math.max(0.42, 1 - (floorShadowY - tr.y) / 520) : 1;
       ctx.save();
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      ctx.fillStyle = `rgba(0, 0, 0, ${0.42 * altScale})`;
       ctx.beginPath();
-      ctx.ellipse(tr.x, tr.y + 2, sprite.drawWidth * 0.28, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(
+        tr.x,
+        floorShadowY + 2,
+        sprite.drawWidth * 0.28 * altScale,
+        8 * altScale,
+        0,
+        0,
+        Math.PI * 2
+      );
       ctx.fill();
       ctx.restore();
 
@@ -291,10 +302,15 @@ export class RenderSystem {
       } else if (ai && ai.isBoss) {
         if (ai.archetype === 'hr_manager') {
           ctx.shadowColor = ai.bossPhase === 2 ? '#ec4899' : '#06b6d4';
+        } else if (ai.archetype === 'gi_boss') {
+          ctx.shadowColor = ai.bossPhase === 2 ? '#ef4444' : '#38bdf8';
         } else {
           ctx.shadowColor = ai.bossPhase === 2 ? '#ff3b30' : '#ffd400';
         }
         ctx.shadowBlur = ai.bossPhase === 2 ? 24 : 16;
+      } else if (ai && ai.archetype === 'gi_drone') {
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 14;
       } else if (ai && ai.archetype === 'lp_goblin') {
         ctx.shadowColor = '#0066cc';
         ctx.shadowBlur = 22;
@@ -352,7 +368,15 @@ export class RenderSystem {
                         ? '📢!'
                         : ai.attackPattern === 'hr_summon'
                           ? '👥!'
-                          : '▲!';
+                          : ai.attackPattern === 'gi_laser_barrage'
+                            ? '🎯!'
+                            : ai.attackPattern === 'gi_protocol_slam'
+                              ? '⚙!'
+                              : ai.attackPattern === 'gi_drone_deploy'
+                                ? '🛸!'
+                                : ai.attackPattern === 'gi_audit_sweep'
+                                  ? '📡!'
+                                  : '▲!';
           const warnY = tr.y - sprite.drawHeight - (ai.isBoss ? 34 : 10);
           ctx.strokeText(warnLabel, tr.x, warnY);
           ctx.fillText(warnLabel, tr.x, warnY);
@@ -873,6 +897,38 @@ export class RenderSystem {
         ctx.lineTo(6.5, -5);
         ctx.lineTo(8.5, 2);
         ctx.closePath();
+        ctx.fill();
+      } else if (proj.kind === 'gi_laser') {
+        // High-speed crimson/white audit laser fired by G.I Drone & Unidade G.I-9000
+        const ph = world.getComponent(pid, 'physics');
+        const angle = ph ? Math.atan2(ph.vy, ph.vx) : 0;
+        ctx.rotate(angle);
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#ef4444';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.roundRect(-18, -5, 36, 10, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-13, -2, 26, 4);
+      } else if (proj.kind === 'gi_audit_orb') {
+        // Parabolic glowing red/cyan G.I audit protocol sphere
+        ctx.rotate(proj.spinAngle * 0.5);
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#ef4444';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
         ctx.fill();
       } else if (proj.kind === 'hr_memo') {
         // Spinning HR feedback/warning memo card hurled by João Lopes

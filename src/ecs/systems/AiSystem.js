@@ -14,6 +14,7 @@ import { spawnComicPopup, spawnShockRing, spawnSparks } from '../../factories/Vf
 import { createPhysics } from '../components/PhysicsComponent.js';
 import { createProjectile } from '../components/ProjectileComponent.js';
 import { createTransform } from '../components/TransformComponent.js';
+import { beginGiBossAttack, updateGiDroneAi } from './GiAiHelpers.js';
 
 /**
  * Updates enemy AI decisions, telegraphs, and status debuffs.
@@ -90,12 +91,19 @@ export class AiSystem {
         continue;
       }
 
+      // Flying G.I Audit Drone movement/flee/sniping driven cleanly by modular GiAiHelpers
+      if (ai.archetype === 'gi_drone') {
+        updateGiDroneAi(world, eid, ai, tr, ph, combat, pTr, dt, this.i18n);
+        continue;
+      }
+
       // Trigger Boss Phase 2 Enrage at <= 50% HP
       if (
         ai.isBoss &&
         (ai.archetype === 'field_supervisor' ||
           ai.archetype === 'sales_supervisor' ||
-          ai.archetype === 'hr_manager') &&
+          ai.archetype === 'hr_manager' ||
+          ai.archetype === 'gi_boss') &&
         ai.bossPhase === 1 &&
         health.current / Math.max(1, health.max) <= 0.5
       ) {
@@ -103,12 +111,15 @@ export class AiSystem {
         ai.enragedAnnounced = true;
         const isSalesBoss = ai.archetype === 'sales_supervisor';
         const isHrBoss = ai.archetype === 'hr_manager';
+        const isGiBoss = ai.archetype === 'gi_boss';
         const enrageColor = isSalesBoss ? '#ffd400' : isHrBoss ? '#ec4899' : '#ff3b30';
         const enrageKey = isSalesBoss
           ? 'callouts.salesBossEnrage'
           : isHrBoss
             ? 'callouts.hrBossEnrage'
-            : 'callouts.supervisorEnrage';
+            : isGiBoss
+              ? 'callouts.giBossEnrage'
+              : 'callouts.supervisorEnrage';
         world.eventBus.emit('camera:shake', { amount: 0.42 });
         world.eventBus.emit('sfx:npcAppear');
         spawnShockRing(world, tr.x, tr.y - 80, 210, enrageColor, 0.45);
@@ -116,7 +127,7 @@ export class AiSystem {
           world,
           tr.x,
           tr.y - 80,
-          isSalesBoss ? '#f97316' : isHrBoss ? '#06b6d4' : '#ffd400',
+          isSalesBoss ? '#f97316' : isHrBoss ? '#06b6d4' : isGiBoss ? '#38bdf8' : '#ffd400',
           18
         );
         spawnComicPopup(
@@ -163,7 +174,9 @@ export class AiSystem {
         ai.isBoss && ai.bossPhase === 2
           ? ai.archetype === 'sales_supervisor'
             ? 1.2
-            : 1.18
+            : ai.archetype === 'gi_boss'
+              ? 1.22
+              : 1.18
           : 1;
 
       if (ai.state === 'hurt') {
@@ -175,13 +188,15 @@ export class AiSystem {
         const dyThreshold =
           ai.archetype === 'sales_supervisor'
             ? 150
-            : ai.archetype === 'hr_manager'
-              ? 145
-              : ai.isBoss
-                ? 140
-                : ai.archetype === 'sales_rep' || ai.archetype === 'hr_analyst'
-                  ? 115
-                  : 95;
+            : ai.archetype === 'gi_boss'
+              ? 170
+              : ai.archetype === 'hr_manager'
+                ? 145
+                : ai.isBoss
+                  ? 140
+                  : ai.archetype === 'sales_rep' || ai.archetype === 'hr_analyst'
+                    ? 115
+                    : 95;
         if (absDx <= ai.attackRange && Math.abs(dy) < dyThreshold) {
           ai.state = 'telegraph';
           if (ai.isBoss && ai.archetype === 'field_supervisor') {
@@ -207,6 +222,19 @@ export class AiSystem {
             ai.stateTimer = Math.max(
               0.35,
               ai.telegraphDuration * (ai.bossPhase === 2 ? 0.85 : 1)
+            );
+          } else if (ai.isBoss && ai.archetype === 'gi_boss') {
+            const patterns = [
+              'gi_laser_barrage',
+              'gi_protocol_slam',
+              'gi_drone_deploy',
+              'gi_audit_sweep'
+            ];
+            ai.attackPattern = patterns[ai.patternIndex % patterns.length];
+            ai.patternIndex += 1;
+            ai.stateTimer = Math.max(
+              0.32,
+              ai.telegraphDuration * (ai.bossPhase === 2 ? 0.82 : 1)
             );
           } else {
             ai.attackPattern = 'default';
@@ -290,6 +318,11 @@ export class AiSystem {
 
     if (ai.isBoss && ai.archetype === 'hr_manager') {
       this._beginHrBossAttack(world, eid, ai, tr, ph, combat, pTr, playerId, pHealth);
+      return;
+    }
+
+    if (ai.isBoss && ai.archetype === 'gi_boss') {
+      beginGiBossAttack(world, eid, ai, tr, ph, combat, pTr, playerId, pHealth, this.i18n);
       return;
     }
 

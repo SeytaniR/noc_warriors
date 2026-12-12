@@ -363,7 +363,13 @@
     "lpBgpStolen": "¡BGP ROBADO!",
     "lpBgpRecovered": "¡BGP RECUPERADO! (+500 SLA)",
     "lpBgpLost": "¡BGP PERDIDO! ¡CAÍMOS!",
-    "mapBanner": "MAPA: {map}"
+    "mapBanner": "MAPA: {map}",
+    "giDroneLaser": "¡AUDITORÍA!",
+    "giBossLaser": "¡RAYO ISO 9001!",
+    "giBossSlam": "¡ESTÁNDAR FORZADO!",
+    "giBossDeploy": "¡DESPLEGANDO DRONES G.I!",
+    "giBossSweep": "¡LLUVIA DE PROCESOS!",
+    "giBossEnrage": "¡AUDITORÍA CRÍTICA NIVEL 5!"
   },
   "pets": {
     "gilbert": {
@@ -386,6 +392,8 @@
     "field_supervisor": "Valdir — Supervisor Técnico",
     "sales_supervisor": "Gestor B2B — Jefe de Ventas",
     "hr_manager": "João Lopes — Gestor de RRHH",
+    "gi_drone": "Dron Auditor G.I",
+    "gi_boss": "Unidad G.I-9000 — Robot Auditor",
     "lp_goblin": "Duende Azul de LP",
     "lp_goblin_taunts": {
       "t0": "Nos es mi, es mi hermanos",
@@ -413,6 +421,14 @@
       "q1": "¿Agendamos una reunión de alineación?",
       "q2": "¡Hay encuesta de clima laboral hoy!",
       "q3": "¡Hora de tu feedback 360° en RRHH!"
+    },
+    "gi_boss": {
+      "q0": "¿Dónde está el manual actualizado de ese combo?!",
+      "q1": "¡No conformidad detectada en tu esquiva! ¡Abriendo reporte!",
+      "q2": "¡Sin documentación en la Wiki, ese daño no es válido!",
+      "q3": "Siguiendo el flujo estándar 4.2.1... ¡hora de auditar tu HP!",
+      "q4": "¿Ese golpe fue aprobado en el comité de procesos?",
+      "q5": "¡ISO 9001 reprobada! ¡Iniciando corrección automatizada!"
     }
   },
   "auth": {

@@ -47,6 +47,8 @@ const ASSET_MANIFEST = {
   sales_supervisor_sheet: './assets/sales_supervisor_sheet.png',
   hr_analyst_sheet: './assets/hr_analyst_sheet.png',
   hr_manager_sheet: './assets/hr_manager_sheet.png',
+  gi_drone_sheet: './assets/gi_drone_sheet.png',
+  gi_boss_sheet: './assets/gi_boss_sheet.png',
   lp_goblin_sheet: './assets/lp_goblin_sheet.png',
   vfx_sheet: './assets/vfx_sheet.png',
   noc_arena_bg: './assets/noc_arena_bg.png'

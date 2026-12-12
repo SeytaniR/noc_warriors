@@ -87,7 +87,7 @@ python scripts/process_sprites.py
 
 ---
 
-## 5. Inventário Oficial de Assets (`assets/` — 27 PNGs)
+## 5. Inventário Oficial de Assets (`assets/` — 29 PNGs)
 
 | Arquivo | Dimensão | Tipo | Personagem / Uso |
 | --- | --- | --- | --- |
@@ -107,6 +107,8 @@ python scripts/process_sprites.py
 | `sales_supervisor_sheet.png` | `512x512` | Boss 2 | Gestor B2B — Supervisor de Vendas (Prancheta Dourada + Rajadas de O.S) |
 | `hr_manager_sheet.png` | `512x512` | Boss 3 | João Lopes — Gestor de RH (Martelo-Carimbo Gigante + Blazer Naval) |
 | `lp_goblin_sheet.png` | `512x512` | Evento Aleatório | Duende Azul da LP Internet (Moletom Azul Royal com Logo LP + BGP Roubado) |
+| `gi_drone_sheet.png` | `512x512` | Inimigo 4 | Drone Auditor G.I (Drone Voador Evasivo Ranged do Setor G.I) |
+| `gi_boss_sheet.png` | `512x512` | Boss 4 | Unidade G.I-9000 — Robô Auditor (Android Gigante + Escudo ISO/POP) |
 | `vfx_sheet.png` | `512x512` | VFX | Impactos, cortes e explosões HQ |
 | `noc_arena_bg.png` | `1280x720` | Cenário | Sala de Servidores do NOC (RL NET) |
 
@@ -124,3 +126,4 @@ python scripts/process_sprites.py
 - [x] **Colaborador do RH & João Lopes Gestor de RH (`assets/hr_analyst_sheet.png`, `assets/hr_manager_sheet.png` — Boss 3)** *(concluído).*
 - [x] **Giuliano — O Mercador do Lock Down (`assets/giuliano_portrait.png`, `assets/giuliano_sheet.png` — NPC aleatório de acordos)** *(concluído).*
 - [x] **Duende Azul da LP Internet (`assets/lp_goblin_sheet.png` — Evento aleatório de roubo do BGP)** *(concluído).*
+- [x] **Setor G.I — Drone Auditor & Unidade G.I-9000 (`assets/gi_drone_sheet.png`, `assets/gi_boss_sheet.png` — Inimigo Voador & Boss 4)** *(concluído).*

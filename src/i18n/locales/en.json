@@ -363,7 +363,13 @@
     "lpBgpStolen": "BGP STOLEN!",
     "lpBgpRecovered": "BGP RECOVERED! (+500 SLA)",
     "lpBgpLost": "BGP LOST! LINK DOWN!",
-    "mapBanner": "MAP: {map}"
+    "mapBanner": "MAP: {map}",
+    "giDroneLaser": "AUDIT SCAN!",
+    "giBossLaser": "ISO 9001 BEAM!",
+    "giBossSlam": "MANDATORY SOP!",
+    "giBossDeploy": "DEPLOYING G.I DRONES!",
+    "giBossSweep": "POLICY BARRAGE!",
+    "giBossEnrage": "CRITICAL COMPLIANCE AUDIT!"
   },
   "pets": {
     "gilbert": {
@@ -386,6 +392,8 @@
     "field_supervisor": "Valdir — Field Supervisor",
     "sales_supervisor": "B2B Manager — Sales Boss",
     "hr_manager": "João Lopes — HR Manager",
+    "gi_drone": "G.I Audit Drone",
+    "gi_boss": "Unit G.I-9000 — Audit Mech",
     "lp_goblin": "LP Blue Goblin",
     "lp_goblin_taunts": {
       "t0": "Nos es mi, es mi hermanos",
@@ -413,6 +421,14 @@
       "q1": "Let's schedule a quick alignment sync!",
       "q2": "Don't forget today's workplace climate survey!",
       "q3": "Time for your 360° HR feedback!"
+    },
+    "gi_boss": {
+      "q0": "Where is the updated SOP for that combo attack?!",
+      "q1": "Non-compliance detected in your dodge! Opening a CAPA report!",
+      "q2": "Without Wiki documentation, that hit is officially invalid!",
+      "q3": "Following standard workflow 4.2.1... time to audit your HP!",
+      "q4": "Was that special skill approved in the process governance sync?",
+      "q5": "ISO 9001 failed! Initiating automated corrective action!"
     }
   },
   "auth": {

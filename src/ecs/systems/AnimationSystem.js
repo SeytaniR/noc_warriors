@@ -69,6 +69,22 @@ export class AnimationSystem {
           }
           continue;
         }
+        if (ai.archetype === 'gi_drone') {
+          // Flying G.I Drone 4-pose mapping: 0 hover scan, 1 evasive thrusters, 2 laser shot, 3 hurt sparks
+          if (ai.state === 'hurt' || combat.stunTimer > 0) {
+            sprite.frame = 3;
+            tr.rotation = -tr.facing * 0.22;
+          } else if (ai.state === 'attack') {
+            sprite.frame = 2;
+          } else if (Math.hypot(ph.vx, ph.vy) > 25) {
+            sprite.frame = 1;
+            tr.rotation = Math.max(-0.2, Math.min(0.2, ph.vx * 0.0005));
+          } else {
+            sprite.frame = 0;
+            tr.scaleY = 1 + Math.sin(sprite.animTime * 6) * 0.04;
+          }
+          continue;
+        }
         // Enemy 4-pose mapping: 0 idle, 1 move, 2 attack, 3 hurt/stunned
         if (ai.state === 'hurt' || combat.stunTimer > 0) {
           sprite.frame = 3;
