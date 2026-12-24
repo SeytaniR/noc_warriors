@@ -85,8 +85,8 @@ export class AnimationSystem {
           }
           continue;
         }
-        // Enemy 4-pose mapping: 0 idle, 1 move, 2 attack, 3 hurt/stunned
-        if (ai.state === 'hurt' || combat.stunTimer > 0) {
+        // Enemy 4-pose mapping: 0 idle, 1 move, 2 attack, 3 hurt/stunned (Bosses never play hurt frame)
+        if (!ai.isBoss && (ai.state === 'hurt' || combat.stunTimer > 0)) {
           sprite.frame = 3;
           tr.rotation = -tr.facing * 0.14;
         } else if (ai.state === 'attack') {

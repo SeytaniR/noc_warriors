@@ -15,23 +15,23 @@ export const HEROES = {
     portraitKey: 'cledenir_portrait',
     hasCables: true,
     hasNavi: false,
-    maxHp: 140,
-    moveSpeed: 420,
+    maxHp: 175,
+    moveSpeed: 435,
     jumpVelocity: 750,
-    baseDamage: 24,
+    baseDamage: 30,
     collider: { width: 58, height: 108 },
     sprite: { drawWidth: 142, drawHeight: 142 },
     combo: [
-      { duration: 0.22, reach: 96, height: 84, damageMult: 1.0, knockbackX: 190, knockbackY: -110, heavy: false },
-      { duration: 0.22, reach: 108, height: 88, damageMult: 1.15, knockbackX: 230, knockbackY: -140, heavy: false },
-      { duration: 0.30, reach: 126, height: 102, damageMult: 1.65, knockbackX: 430, knockbackY: -260, heavy: true }
+      { duration: 0.19, reach: 108, height: 88, damageMult: 1.05, knockbackX: 200, knockbackY: -115, heavy: false },
+      { duration: 0.19, reach: 120, height: 92, damageMult: 1.2, knockbackX: 240, knockbackY: -145, heavy: false },
+      { duration: 0.27, reach: 142, height: 106, damageMult: 1.8, knockbackX: 440, knockbackY: -265, heavy: true }
     ],
     skills: {
-      dash: { cooldown: 0.85, duration: 0.18, speed: 860 },
-      skill1: { cooldown: 3.5, range: 430, pullDuration: 0.22, damage: 18 },
-      skill2: { cooldown: 5.5, radius: 175, damage: 46, knockbackX: 460, knockbackY: -310 },
-      skill3: { cooldown: 8.0, duration: 4.0, radius: 260, slowFactor: 0.35, stunSeconds: 1.25 },
-      ultimate: { duration: 7.0, speedMult: 1.45, damageMult: 1.8 }
+      dash: { cooldown: 0.72, duration: 0.18, speed: 910 },
+      skill1: { cooldown: 2.8, range: 490, pullDuration: 0.22, damage: 28 },
+      skill2: { cooldown: 4.5, radius: 210, damage: 62, knockbackX: 460, knockbackY: -310 },
+      skill3: { cooldown: 6.5, duration: 4.2, radius: 300, slowFactor: 0.35, stunSeconds: 1.5 },
+      ultimate: { duration: 8.0, speedMult: 1.5, damageMult: 2.0 }
     },
     skillKeys: {
       attack: 'heroes.cledenir.skills.attack',
@@ -57,25 +57,25 @@ export const HEROES = {
     portraitKey: 'thiago_portrait',
     hasCables: false,
     hasNavi: true,
-    maxHp: 150,
-    moveSpeed: 405,
+    maxHp: 185,
+    moveSpeed: 430,
     jumpVelocity: 745,
-    baseDamage: 22,
+    baseDamage: 28,
     beamHpThreshold: 0.8,
     collider: { width: 58, height: 108 },
     sprite: { drawWidth: 142, drawHeight: 142 },
     combo: [
-      { duration: 0.20, reach: 96, height: 84, damageMult: 1.0, knockbackX: 180, knockbackY: -100, heavy: false },
-      { duration: 0.20, reach: 106, height: 88, damageMult: 1.15, knockbackX: 220, knockbackY: -130, heavy: false },
+      { duration: 0.18, reach: 106, height: 88, damageMult: 1.05, knockbackX: 190, knockbackY: -105, heavy: false },
+      { duration: 0.18, reach: 118, height: 92, damageMult: 1.2, knockbackX: 230, knockbackY: -135, heavy: false },
       // Hit 3 is Thiago's 360-degree "Escalonamento Total" Spin Attack hitting both sides
-      { duration: 0.30, reach: 185, height: 108, damageMult: 1.7, knockbackX: 410, knockbackY: -240, heavy: true, spin360: true }
+      { duration: 0.27, reach: 205, height: 112, damageMult: 1.85, knockbackX: 420, knockbackY: -245, heavy: true, spin360: true }
     ],
     skills: {
-      dash: { cooldown: 0.85, duration: 0.18, speed: 840 },
-      skill1: { cooldown: 3.2, damage: 22, speed: 740, maxDist: 380 },
-      skill2: { cooldown: 5.0, damage: 52, explosionRadius: 155 },
-      skill3: { cooldown: 4.5, duration: 0.65, reflectDamage: 36, stunSeconds: 1.4 },
-      ultimate: { duration: 7.0, heal: 35, radius: 340, damage: 55, stunSeconds: 1.8, speedMult: 1.38, damageMult: 1.7 }
+      dash: { cooldown: 0.74, duration: 0.18, speed: 890 },
+      skill1: { cooldown: 2.6, damage: 32, speed: 800, maxDist: 440 },
+      skill2: { cooldown: 4.2, damage: 68, explosionRadius: 185 },
+      skill3: { cooldown: 3.6, duration: 0.8, reflectDamage: 52, stunSeconds: 1.6 },
+      ultimate: { duration: 8.0, heal: 50, radius: 390, damage: 78, stunSeconds: 1.9, speedMult: 1.42, damageMult: 1.9 }
     },
     skillKeys: {
       attack: 'heroes.thiago.skills.attack',
@@ -102,23 +102,23 @@ export const HEROES = {
     hasCables: false,
     hasNavi: false,
     hasBatAgent: true,
-    maxHp: 135,
-    moveSpeed: 445,
+    maxHp: 165,
+    moveSpeed: 465,
     jumpVelocity: 775,
-    baseDamage: 20,
+    baseDamage: 26,
     collider: { width: 58, height: 108 },
     sprite: { drawWidth: 142, drawHeight: 142 },
     combo: [
-      { duration: 0.17, reach: 92, height: 82, damageMult: 1.0, knockbackX: 170, knockbackY: -95, heavy: false },
-      { duration: 0.17, reach: 102, height: 84, damageMult: 1.15, knockbackX: 210, knockbackY: -120, heavy: false },
-      { duration: 0.25, reach: 122, height: 96, damageMult: 1.65, knockbackX: 390, knockbackY: -240, heavy: true }
+      { duration: 0.15, reach: 102, height: 86, damageMult: 1.05, knockbackX: 175, knockbackY: -95, heavy: false },
+      { duration: 0.15, reach: 114, height: 88, damageMult: 1.2, knockbackX: 215, knockbackY: -125, heavy: false },
+      { duration: 0.23, reach: 138, height: 100, damageMult: 1.8, knockbackX: 400, knockbackY: -245, heavy: true }
     ],
     skills: {
-      dash: { cooldown: 0.72, duration: 0.18, speed: 920 },
-      skill1: { cooldown: 2.8, damage: 18, speed: 780, spreadVy: [-140, 0, 140] },
-      skill2: { cooldown: 7.5, duration: 8.5, fireInterval: 0.65, damage: 16, range: 440 },
-      skill3: { cooldown: 5.0, stunRadius: 150, stunSeconds: 1.5, teleportRange: 380, bonusDamage: 30, invulnSeconds: 0.75 },
-      ultimate: { duration: 7.5, droneCount: 3, droneDuration: 6.0, radius: 420, damage: 60, stunSeconds: 1.4, speedMult: 1.4, damageMult: 1.65 }
+      dash: { cooldown: 0.62, duration: 0.18, speed: 960 },
+      skill1: { cooldown: 2.2, damage: 26, speed: 840, spreadVy: [-140, 0, 140] },
+      skill2: { cooldown: 6.2, duration: 10.0, fireInterval: 0.5, damage: 24, range: 520 },
+      skill3: { cooldown: 4.0, stunRadius: 185, stunSeconds: 1.6, teleportRange: 440, bonusDamage: 46, invulnSeconds: 0.9 },
+      ultimate: { duration: 8.5, droneCount: 3, droneDuration: 7.5, radius: 460, damage: 85, stunSeconds: 1.6, speedMult: 1.45, damageMult: 1.85 }
     },
     skillKeys: {
       attack: 'heroes.filipe.skills.attack',
@@ -146,23 +146,24 @@ export const HEROES = {
     hasNavi: false,
     hasBatAgent: false,
     fullLootPassive: true,
-    maxHp: 145,
-    moveSpeed: 415,
-    jumpVelocity: 750,
-    baseDamage: 21,
+    rangedBasicAttack: true,
+    maxHp: 165,
+    moveSpeed: 435,
+    jumpVelocity: 760,
+    baseDamage: 27,
     collider: { width: 58, height: 108 },
     sprite: { drawWidth: 142, drawHeight: 142 },
     combo: [
-      { duration: 0.20, reach: 96, height: 84, damageMult: 1.0, knockbackX: 185, knockbackY: -105, heavy: false },
-      { duration: 0.20, reach: 106, height: 88, damageMult: 1.15, knockbackX: 220, knockbackY: -130, heavy: false },
-      { duration: 0.28, reach: 124, height: 100, damageMult: 1.6, knockbackX: 400, knockbackY: -250, heavy: true }
+      { duration: 0.20, reach: 520, height: 84, damageMult: 1.0, knockbackX: 145, knockbackY: -80, heavy: false, projectileKind: 'cursed_bolt', projectileSpeed: 780, projectileRadius: 16, projectileLife: 0.85 },
+      { duration: 0.20, reach: 560, height: 88, damageMult: 1.15, knockbackX: 175, knockbackY: -95, heavy: false, projectileKind: 'cursed_bolt', projectileSpeed: 820, projectileRadius: 18, projectileLife: 0.9 },
+      { duration: 0.28, reach: 640, height: 100, damageMult: 1.65, knockbackX: 290, knockbackY: -170, heavy: true, projectileKind: 'cursed_orb', projectileSpeed: 860, projectileRadius: 24, projectileLife: 1.0, explosionRadius: 96 }
     ],
     skills: {
-      dash: { cooldown: 0.80, duration: 0.18, speed: 870 },
-      skill1: { cooldown: 3.0, damage: 24, speed: 690, curseDuration: 4.0, explosionRadius: 115 },
-      skill2: { cooldown: 6.5, heal: 22, buffDuration: 5.0, speedMult: 1.25, radius: 145, damage: 26 },
-      skill3: { cooldown: 4.8, dashDist: 260, damage: 34, furySteal: 16, invulnSeconds: 0.35 },
-      ultimate: { duration: 6.5, oxDamage: 78, oxSpeed: 760, oxRadius: 95, speedMult: 1.35, damageMult: 1.65 }
+      dash: { cooldown: 0.72, duration: 0.18, speed: 920 },
+      skill1: { cooldown: 2.5, damage: 34, speed: 760, curseDuration: 4.5, explosionRadius: 140 },
+      skill2: { cooldown: 5.5, heal: 30, buffDuration: 6.0, speedMult: 1.3, radius: 185, damage: 38 },
+      skill3: { cooldown: 4.0, dashDist: 280, damage: 46, furySteal: 22, invulnSeconds: 0.45 },
+      ultimate: { duration: 7.5, oxDamage: 108, oxSpeed: 800, oxRadius: 110, speedMult: 1.4, damageMult: 1.85 }
     },
     skillKeys: {
       attack: 'heroes.bruno.skills.attack',

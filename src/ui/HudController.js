@@ -7,6 +7,7 @@
 
 import { HEROES } from '../data/heroes.js';
 import { PETS, DEFAULT_PET_ID } from '../data/pets.js';
+import { formatKeyLabel } from '../core/ControlsConfigManager.js';
 
 /**
  * Keeps the HTML HUD synchronized with live ECS player state and active hero.
@@ -15,10 +16,12 @@ export class HudController {
   /**
    * @param {import('../core/EventBus.js').EventBus} eventBus - Shared event bus.
    * @param {import('../i18n/I18nManager.js').I18nManager} i18n - Localization manager.
+   * @param {import('../core/ControlsConfigManager.js').ControlsConfigManager | null} [controlsConfig=null]
    */
-  constructor(eventBus, i18n) {
+  constructor(eventBus, i18n, controlsConfig = null) {
     this.eventBus = eventBus;
     this.i18n = i18n;
+    this.controlsConfig = controlsConfig;
     this.currentHeroId = null;
     this.currentPetId = null;
     this.currentMapId = null;
@@ -112,6 +115,10 @@ export class HudController {
         );
       }
     });
+    this._unsubControls = this.eventBus.on('controls:changed', () => {
+      this._applyKeyLabels();
+    });
+    this._applyKeyLabels();
   }
 
   /**
@@ -270,11 +277,30 @@ export class HudController {
   }
 
   /**
+   * Update desktop HUD hotbar `<kbd>` keycap badges from current bindings.
+   */
+  _applyKeyLabels() {
+    if (!this.controlsConfig) return;
+    const suffixes = {
+      attack: ' / LMB',
+      dash: ' / RMB'
+    };
+    for (const chip of document.querySelectorAll('#hud-skill-strip [data-trigger-action]')) {
+      const action = chip.getAttribute('data-trigger-action');
+      const kbd = chip.querySelector('kbd');
+      if (!action || !kbd) continue;
+      const primary = formatKeyLabel(this.controlsConfig.getPrimaryKey(action));
+      kbd.textContent = `${primary}${suffixes[action] ?? ''}`;
+    }
+  }
+
+  /**
    * Unsubscribe EventBus listeners.
    */
   destroy() {
     this._unsubHud();
     this._unsubProximity();
     this._unsubI18n();
+    this._unsubControls?.();
   }
 }

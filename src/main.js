@@ -7,6 +7,7 @@
 import { EventBus } from './core/EventBus.js';
 import { AssetLoader } from './core/AssetLoader.js';
 import { ViewportManager } from './core/ViewportManager.js';
+import { ControlsConfigManager } from './core/ControlsConfigManager.js';
 import { InputManager } from './core/InputManager.js';
 import { GameLoop } from './core/GameLoop.js';
 import { I18nManager } from './i18n/I18nManager.js';
@@ -18,6 +19,7 @@ import { NocArenaScene } from './scenes/NocArenaScene.js';
 import { HudController } from './ui/HudController.js';
 import { ModalController } from './ui/ModalController.js';
 import { TouchControlsController } from './ui/TouchControlsController.js';
+import { ControlsEditorController } from './ui/ControlsEditorController.js';
 import { OnlineClient } from './net/OnlineClient.js';
 import { MAPS_BY_ID } from './data/arenaLayout.js';
 import { spawnComicPopup } from './factories/VfxFactory.js';
@@ -31,6 +33,7 @@ const ASSET_MANIFEST = {
   filipe_portrait: './assets/filipe_portrait.png',
   bruno_sheet: './assets/bruno_sheet.png',
   bruno_portrait: './assets/bruno_portrait.png',
+  bruno_ox_sheet: './assets/bruno_ox_sheet.png',
   paulo_sheet: './assets/paulo_sheet.png',
   paulo_portrait: './assets/paulo_portrait.png',
   fernando_sheet: './assets/fernando_sheet.png',
@@ -67,7 +70,8 @@ async function bootstrap() {
   const ctx = canvas.getContext('2d');
 
   const viewport = new ViewportManager(canvas, stageContainer, eventBus);
-  const input = new InputManager(eventBus);
+  const controlsConfig = new ControlsConfigManager(eventBus);
+  const input = new InputManager(eventBus, controlsConfig);
   const assets = new AssetLoader();
 
   const audioEngine = new AudioEngine(eventBus);
@@ -111,7 +115,7 @@ async function bootstrap() {
   const onlineClient = new OnlineClient(eventBus);
   onlineClient.restoreSession();
 
-  const hud = new HudController(eventBus, i18n);
+  const hud = new HudController(eventBus, i18n, controlsConfig);
   const modals = new ModalController({
     eventBus,
     i18n,
@@ -119,7 +123,16 @@ async function bootstrap() {
     viewport,
     onlineClient
   });
-  new TouchControlsController(input);
+  const touchControls = new TouchControlsController(input, controlsConfig, viewport);
+  const controlsEditor = new ControlsEditorController({
+    eventBus,
+    i18n,
+    input,
+    controlsConfig,
+    viewport,
+    modals,
+    touchControls
+  });
 
   /** Transition into active gameplay. */
   function startNewGame() {
@@ -287,7 +300,7 @@ async function bootstrap() {
   modals.show('title');
   music.playTrack('menu');
   if (typeof window !== 'undefined' && window.location.search.includes('qa=1')) {
-    window.__NOC_QA__ = { scene, eventBus, modals, hud };
+    window.__NOC_QA__ = { scene, eventBus, modals, hud, controlsConfig, controlsEditor };
   }
   gameLoop.start();
 }

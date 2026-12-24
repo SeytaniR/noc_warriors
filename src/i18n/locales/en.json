@@ -80,9 +80,9 @@
       "name": "BRUNO",
       "furyLabel": "T8.4 FURY",
       "epithet": "Tier 8.4 Reaper",
-      "bio": "Top ticket-closer at the NOC and Albion Black Zone veteran! Wielding a Cursed Staff, he stacks DoT curses, steals Fury on ganks, and stamps out outages with a T8 Ox!",
+      "bio": "Ranged NOC mage and Albion Black Zone veteran! Wielding a Cursed Staff, he launches arcane bolts and exploding orbs from afar, stacks DoT curses, steals Fury on ganks, and summons a T8 Ox!",
       "skills": {
-        "attack": "Staff 8.4",
+        "attack": "Cursed Orbs",
         "dash": "Shadow Cloak",
         "skill1": "Dark Joke",
         "skill2": "T8.4 Flex",
@@ -509,6 +509,34 @@
     "olt_substation": {
       "name": "OLT GPON TUNNEL",
       "subtitle": "Pulsing fiber trunk conduits & exhaust turbines"
+    }
+  },
+  "controls": {
+    "openKeybinds": "⌨ KEYBINDS (DESKTOP)",
+    "openTouchEditor": "📱 TOUCH LAYOUT & SIZE",
+    "keybindsTitle": "REBIND KEYS",
+    "keybindsHint": "Click an action and press the new key (ESC cancels).",
+    "listening": "PRESS...",
+    "resetDefaults": "DEFAULTS",
+    "saveClose": "SAVE & CLOSE",
+    "touchEditorTitle": "TOUCH EDITOR",
+    "touchEditorHint": "Drag any button to reposition and slide to resize.",
+    "touchScaleLabel": "SIZE",
+    "touchGlobalLabel": "ALL BUTTONS",
+    "cancel": "CANCEL",
+    "save": "SAVE",
+    "actions": {
+      "moveLeft": "Move Left",
+      "moveRight": "Move Right",
+      "jump": "Jump",
+      "down": "Drop Platform",
+      "attack": "Attack",
+      "dash": "Dodge / Dash",
+      "grapple": "Skill 1",
+      "shock90v": "Skill 2",
+      "holdMusic": "Skill 3",
+      "sipFury": "Ultimate / Fury",
+      "interact": "Interact NPC"
     }
   }
 }

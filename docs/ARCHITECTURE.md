@@ -35,7 +35,8 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
 - **`src/core/`**
   - `EventBus.js`: Barramento publish/subscribe que desacopla ECS, UI e áudio.
   - `GameLoop.js`: Fixed timestep `1/60`s com clamp de delta (`0.05s`) e congelamento tátil (**hitstop**).
-  - `InputManager.js`: Ações lógicas (`moveLeft`, `moveRight`, `jump`, `down`, `attack`, `dash`, `grapple`, `shock90v`, `holdMusic`, `sipFury`, `interact`, `pause`) unificando teclado, touch e gamepad.
+  - `ControlsConfigManager.js`: Persistência em `localStorage` (`noc_warriors_controls_v1`) das teclas do Desktop (com troca de conflito e bloqueio de `Escape`) e offsets/escalas touch por layout (`mobile-portrait`, `mobile-landscape`, `desktop`).
+  - `InputManager.js`: Ações lógicas (`moveLeft`, `moveRight`, `jump`, `down`, `attack`, `dash`, `grapple`, `shock90v`, `holdMusic`, `sipFury`, `interact`, `pause`) unificando teclado configurável, touch e gamepad.
   - `AssetLoader.js`: Pré-carregamento assíncrono de imagens com fallback seguro para testes headless.
   - `ViewportManager.js`: Classifica `desktop`, `mobile-landscape` e `mobile-portrait`, ajustando `data-layout-mode` no `<html>` e recalculando zoom de câmera.
 
@@ -81,7 +82,7 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
   - `server/index.js`: Servidor HTTP + WebSocket (`ws`) servindo `dist/`, CORS, `/health`, `/api/auth/{register,login,me}`, `/api/ranking`, `/api/ranking/submit`, `/api/rooms` e upgrade `/ws`.
 
 - **`src/ui/` & `src/styles/`**
-  - `HudController.js`, `ModalController.js`, `TouchControlsController.js`.
+  - `HudController.js`, `ModalController.js`, `TouchControlsController.js`, `ControlsEditorController.js`.
   - CSS modular em `tokens.css`, `layout.css`, `hud.css`, `modals.css`, `touch.css`.
 
 ---

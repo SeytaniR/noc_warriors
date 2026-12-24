@@ -6,40 +6,7 @@
  * so gameplay systems never hardcode keycodes or touch DOM details.
  */
 
-/** @type {Record<string, string[]>} Mapping of browser KeyboardEvent.code to logical actions */
-const DEFAULT_KEY_BINDINGS = {
-  ArrowLeft: ['moveLeft'],
-  KeyA: ['moveLeft'],
-  ArrowRight: ['moveRight'],
-  KeyD: ['moveRight'],
-  ArrowUp: ['jump'],
-  KeyW: ['jump'],
-  Space: ['jump'],
-  ArrowDown: ['down'],
-  KeyS: ['down'],
-  KeyJ: ['attack'],
-  KeyZ: ['attack'],
-  KeyK: ['grapple'],
-  KeyX: ['grapple'],
-  Digit1: ['grapple'],
-  KeyL: ['shock90v'],
-  KeyC: ['shock90v'],
-  Digit2: ['shock90v'],
-  KeyU: ['holdMusic'],
-  KeyV: ['holdMusic'],
-  Digit3: ['holdMusic'],
-  KeyI: ['sipFury'],
-  KeyR: ['sipFury'],
-  Digit4: ['sipFury'],
-  ShiftLeft: ['sipFury'],
-  ShiftRight: ['sipFury'],
-  KeyQ: ['dash'],
-  KeyE: ['dash'],
-  KeyF: ['interact'],
-  Enter: ['interact'],
-  Escape: ['pause'],
-  KeyP: ['pause']
-};
+import { ControlsConfigManager } from './ControlsConfigManager.js';
 
 /**
  * Collects hardware & virtual inputs and latches per-tick edge states.
@@ -47,9 +14,12 @@ const DEFAULT_KEY_BINDINGS = {
 export class InputManager {
   /**
    * @param {import('./EventBus.js').EventBus} eventBus - Event bus for unlock/pause signals.
+   * @param {ControlsConfigManager | null} [controlsConfig=null] - Persisted keybinding manager.
    */
-  constructor(eventBus) {
+  constructor(eventBus, controlsConfig = null) {
     this.eventBus = eventBus;
+    this.controlsConfig = controlsConfig ?? new ControlsConfigManager(eventBus);
+    this.captureSuspended = false;
 
     /** @type {Set<string>} Currently held keyboard codes */
     this.heldKeys = new Set();
@@ -159,6 +129,17 @@ export class InputManager {
   }
 
   /**
+   * Suspend keyboard processing while capturing a new keybind in Settings.
+   * @param {boolean} flag - True to temporarily suspend gameplay key input.
+   */
+  setCaptureSuspended(flag) {
+    this.captureSuspended = Boolean(flag);
+    if (this.captureSuspended) {
+      this.clearAll();
+    }
+  }
+
+  /**
    * Snapshot combined keyboard, touch, and gamepad inputs for the current tick.
    * Must be called once at the start of every fixed simulation step.
    */
@@ -168,8 +149,8 @@ export class InputManager {
 
     // 1. Keyboard bindings
     for (const code of this.heldKeys) {
-      const actions = DEFAULT_KEY_BINDINGS[code];
-      if (actions) {
+      const actions = this.controlsConfig.getActionsForKey(code);
+      if (actions.length > 0) {
         for (const action of actions) next.add(action);
       }
     }
@@ -229,7 +210,8 @@ export class InputManager {
    * @param {KeyboardEvent} event - Browser keyboard event.
    */
   _handleKeyDown(event) {
-    if (DEFAULT_KEY_BINDINGS[event.code]) {
+    if (this.captureSuspended) return;
+    if (this.controlsConfig.getActionsForKey(event.code).length > 0) {
       // Prevent page scroll on Space or Arrow keys during play
       if (!event.repeat) {
         this.eventBus.emit('input:gesture');

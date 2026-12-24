@@ -80,9 +80,9 @@
       "name": "BRUNO",
       "furyLabel": "FÚRIA T8.4",
       "epithet": "O Ceifador Tier 8.4",
-      "bio": "Recordista de atendimentos no NOC e veterano da Zona Preta do Albion! Com seu Cajado Amaldiçoado, aplica DoT em massa, rouba Fúria no Gank e convoca o Boi T8!",
+      "bio": "Mago à distância do NOC e veterano da Zona Preta do Albion! Com seu Cajado Amaldiçoado, dispara Orbes e Dardos arcanos de longe, aplica DoT, rouba Fúria no Gank e convoca o Boi T8!",
       "skills": {
-        "attack": "Cajado 8.4",
+        "attack": "Orbes 8.4",
         "dash": "Capa Sombria",
         "skill1": "Piada Ácida",
         "skill2": "Build T8.4",
@@ -509,6 +509,34 @@
     "olt_substation": {
       "name": "TÚNEL OLT GPON",
       "subtitle": "Troncos ópticos pulsantes e turbinas subterrâneas"
+    }
+  },
+  "controls": {
+    "openKeybinds": "⌨ TECLAS (DESKTOP)",
+    "openTouchEditor": "📱 POSIÇÃO & TAMANHO TOUCH",
+    "keybindsTitle": "CONFIGURAR TECLAS",
+    "keybindsHint": "Clique em um botão e pressione a nova tecla (ESC cancela).",
+    "listening": "TECLE...",
+    "resetDefaults": "PADRÃO",
+    "saveClose": "SALVAR E FECHAR",
+    "touchEditorTitle": "EDITOR TOUCH",
+    "touchEditorHint": "Arraste qualquer botão para mover e use a barra para redimensionar.",
+    "touchScaleLabel": "TAMANHO",
+    "touchGlobalLabel": "TODOS OS BOTÕES",
+    "cancel": "CANCELAR",
+    "save": "SALVAR",
+    "actions": {
+      "moveLeft": "Mover Esquerda",
+      "moveRight": "Mover Direita",
+      "jump": "Pular",
+      "down": "Descer Plataforma",
+      "attack": "Ataque",
+      "dash": "Esquiva / Dash",
+      "grapple": "Skill 1",
+      "shock90v": "Skill 2",
+      "holdMusic": "Skill 3",
+      "sipFury": "Ultimate / Fúria",
+      "interact": "Interagir NPC"
     }
   }
 }

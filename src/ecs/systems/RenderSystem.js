@@ -736,6 +736,49 @@ export class RenderSystem {
         ctx.arc(0, 0, 7, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+      } else if (proj.kind === 'cursed_bolt') {
+        // Bruno's ranged Cursed Staff arcane bolt
+        const ph = world.getComponent(pid, 'physics');
+        const angle = ph ? Math.atan2(ph.vy, ph.vx) : 0;
+        ctx.rotate(angle);
+        ctx.shadowColor = '#c084fc';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#9333ea';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(18, 0);
+        ctx.quadraticCurveTo(0, -11, -18, 0);
+        ctx.quadraticCurveTo(0, 11, 18, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffd400';
+        ctx.beginPath();
+        ctx.arc(4, 0, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (proj.kind === 'cursed_orb') {
+        // Bruno's ranged combo finisher: pulsing Cursed Orb with rune ring
+        const pulse = 1 + Math.sin(this.elapsed * 22) * 0.1;
+        ctx.scale(pulse, pulse);
+        ctx.shadowColor = '#a855f7';
+        ctx.shadowBlur = 20;
+        ctx.strokeStyle = '#ffd400';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 26, 11, proj.spinAngle * 0.25, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#6b21a8';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#e879f9';
+        ctx.beginPath();
+        ctx.arc(-4, -5, 6, 0, Math.PI * 2);
+        ctx.fill();
       } else if (proj.kind === 'cursed_skull') {
         ctx.shadowColor = '#c084fc';
         ctx.shadowBlur = 14;
@@ -754,45 +797,44 @@ export class RenderSystem {
         ctx.fillStyle = '#ffd400';
         ctx.fillRect(-6, 5, 12, 5);
       } else if (proj.kind === 'ox_t8') {
-        // Stylized Spectral Tier 8 Transport Ox carrying stacked golden NOC tickets!
+        // Animated 2x2 HQ comic-book sprite sheet for Bruno's Spectral Tier 8 Transport Ox
+        const oxSheet = this.assets.get('bruno_ox_sheet');
         ctx.scale(tr.facing, 1);
-        ctx.shadowColor = '#c084fc';
-        ctx.shadowBlur = 18;
-        // Spectral Ox body
-        ctx.fillStyle = '#3b0764';
-        ctx.strokeStyle = '#06080f';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.roundRect(-58, -34, 108, 62, 16);
-        ctx.fill();
-        ctx.stroke();
-        // Golden ticket crates strapped to Ox saddle
-        ctx.fillStyle = '#ffd400';
-        ctx.fillRect(-38, -54, 48, 24);
-        ctx.strokeRect(-38, -54, 48, 24);
-        // Ox head & glowing golden horns
-        ctx.fillStyle = '#581c87';
-        ctx.beginPath();
-        ctx.roundRect(36, -30, 34, 38, 10);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#ffd400';
-        ctx.beginPath();
-        ctx.moveTo(54, -26);
-        ctx.lineTo(78, -50);
-        ctx.lineTo(66, -18);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // Glowing purple eye + galloping legs
-        ctx.fillStyle = '#00e5ff';
-        ctx.beginPath();
-        ctx.arc(58, -14, 4, 0, Math.PI * 2);
-        ctx.fill();
-        const stride = Math.sin(this.elapsed * 26) * 10;
-        ctx.fillStyle = '#1e1b4b';
-        ctx.fillRect(-44 + stride, 24, 16, 20);
-        ctx.fillRect(22 - stride, 24, 16, 20);
+        if (oxSheet) {
+          const frame = Math.floor(this.elapsed * 14) % 4;
+          const halfW = oxSheet.width * 0.5;
+          const halfH = oxSheet.height * 0.5;
+          const sx = (frame % 2) * halfW;
+          const sy = Math.floor(frame / 2) * halfH;
+          // Ground shadow under charging Ox
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+          ctx.beginPath();
+          ctx.ellipse(0, 62, 86, 16, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Speed lines / energy wake behind hooves
+          ctx.strokeStyle = 'rgba(0, 229, 255, 0.65)';
+          ctx.lineWidth = 3;
+          for (let i = 0; i < 3; i++) {
+            const ly = -24 + i * 28;
+            ctx.beginPath();
+            ctx.moveTo(-125 - (i % 2) * 18, ly);
+            ctx.lineTo(-76, ly);
+            ctx.stroke();
+          }
+          ctx.shadowColor = '#00e5ff';
+          ctx.shadowBlur = 16;
+          ctx.drawImage(oxSheet, sx, sy, halfW, halfH, -120, -108, 240, 200);
+        } else {
+          ctx.shadowColor = '#c084fc';
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = '#3b0764';
+          ctx.strokeStyle = '#ffd400';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(-58, -34, 108, 62, 16);
+          ctx.fill();
+          ctx.stroke();
+        }
       } else if (proj.kind === 'wind_blade') {
         // Paulo's glowing cyan Futon Wind-Style GPON crescent blade
         ctx.scale(tr.facing, 1);

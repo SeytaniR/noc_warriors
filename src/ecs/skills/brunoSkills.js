@@ -36,18 +36,45 @@ function spawnProjectile(world, { x, y, vx, vy, facing = 1, proj }) {
  */
 export const brunoSkills = {
   /**
-   * Cursed Staff melee swing with arcane purple sparks.
+   * Ranged Cursed Staff mage basic attack combo firing `cursed_bolt` / `cursed_orb`.
    */
-  onComboAttack({ world, tr, spec, step }) {
+  onComboAttack({ world, heroId, tr, combat, cfg, spec, step }) {
     world.eventBus.emit('sfx:curseCast', { step });
 
+    const kind = spec.projectileKind ?? (step === 2 ? 'cursed_orb' : 'cursed_bolt');
+    const dmg = Math.round(
+      combat.baseDamage *
+        spec.damageMult *
+        (combat.furyActiveTimer > 0 ? cfg.skills.ultimate.damageMult : 1)
+    );
+    const muzzleX = tr.x + tr.facing * 28;
+    const muzzleY = tr.y - 58;
+
+    spawnProjectile(world, {
+      x: muzzleX,
+      y: muzzleY,
+      vx: tr.facing * (spec.projectileSpeed ?? 780),
+      vy: 0,
+      facing: tr.facing,
+      proj: createProjectile({
+        kind,
+        ownerId: heroId,
+        damage: dmg,
+        radius: spec.projectileRadius ?? 16,
+        life: spec.projectileLife ?? 0.85,
+        startX: muzzleX,
+        explosionRadius: spec.explosionRadius ?? 0
+      })
+    });
+
+    spawnSparks(world, tr.x + tr.facing * 34, muzzleY, step === 2 ? '#ffd400' : '#c084fc', step === 2 ? 9 : 5);
     spawnVfxBurst(world, {
-      x: tr.x + tr.facing * (spec.reach * 0.55),
-      y: tr.y - 54,
+      x: tr.x + tr.facing * 36,
+      y: muzzleY,
       vfxFrame: step === 2 ? 2 : 1,
       facing: tr.facing,
-      size: spec.heavy ? 155 : 118,
-      life: 0.2
+      size: spec.heavy ? 115 : 88,
+      life: 0.16
     });
   },
 
@@ -128,10 +155,11 @@ export const brunoSkills = {
     health.invulnTimer = Math.max(health.invulnTimer, s.invulnSeconds);
     world.eventBus.emit('sfx:gankSlash');
 
+    const arenaW = world.meta?.arena?.width ?? NOC_ARENA.width;
     const startX = tr.x;
     const endX = Math.max(
       60,
-      Math.min(NOC_ARENA.width - 60, startX + tr.facing * s.dashDist)
+      Math.min(arenaW - 60, startX + tr.facing * s.dashDist)
     );
     const minX = Math.min(startX, endX) - 45;
     const maxX = Math.max(startX, endX) + 45;
@@ -168,6 +196,25 @@ export const brunoSkills = {
     }
 
     spawnSparks(world, (startX + endX) * 0.5, tr.y - 54, '#c084fc', 12);
+    // Fire 3 spread cursed arcane shards from arrival point for ranged mage pressure
+    const shardDmg = Math.round(dmg * 0.55);
+    for (const vy of [-110, 0, 110]) {
+      spawnProjectile(world, {
+        x: tr.x + tr.facing * 28,
+        y: tr.y - 58,
+        vx: tr.facing * 760,
+        vy,
+        facing: tr.facing,
+        proj: createProjectile({
+          kind: 'cursed_bolt',
+          ownerId: heroId,
+          damage: shardDmg,
+          radius: 15,
+          life: 0.72,
+          startX: tr.x
+        })
+      });
+    }
     spawnComicPopup(world, tr.x, tr.y - 130, i18n.t('callouts.gank'), '#c084fc', 25);
   },
 
@@ -183,10 +230,12 @@ export const brunoSkills = {
     world.eventBus.emit('camera:shake', { amount: 0.72 });
 
     // Spawn off-screen just behind Bruno's side so the Ox charges across the entire arena floor
-    const spawnX = tr.facing === 1 ? -80 : NOC_ARENA.width + 80;
+    const arena = world.meta?.arena ?? NOC_ARENA;
+    const spawnX = tr.facing === 1 ? -110 : arena.width + 110;
+    const oxLife = Math.max(2.6, (arena.width + 320) / u.oxSpeed);
     spawnProjectile(world, {
       x: spawnX,
-      y: NOC_ARENA.floorY - 46,
+      y: arena.floorY - 64,
       vx: tr.facing * u.oxSpeed,
       vy: 0,
       facing: tr.facing,
@@ -195,7 +244,7 @@ export const brunoSkills = {
         ownerId: heroId,
         damage: u.oxDamage,
         radius: u.oxRadius,
-        life: 2.6,
+        life: oxLife,
         startX: spawnX
       })
     });

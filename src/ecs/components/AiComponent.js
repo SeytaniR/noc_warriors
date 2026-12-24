@@ -44,6 +44,7 @@ export function createAi({
     bossPhase: 1,
     enragedAnnounced: false,
     slamPending: false,
+    rangedSnipeCooldown: 0.7,
     tauntKeys: Array.isArray(tauntKeys) ? [...tauntKeys] : [],
     tauntTimer: 2.0,
     activeTauntText: '',

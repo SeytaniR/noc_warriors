@@ -429,6 +429,105 @@
   font-size: var(--fs-sm);
 }
 
+/* Controls Customization Actions & Keybind Remapper Modal */
+.settings-controls-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
+.settings-controls-actions .comic-btn {
+  font-size: clamp(0.7rem, 1.5dvh, 0.84rem);
+  padding: 7px 8px;
+  white-space: normal;
+  line-height: 1.15;
+}
+
+.keybinds-card {
+  width: min(94vw, 620px);
+  text-align: center;
+}
+
+.keybinds-card h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  color: var(--accent-yellow);
+  text-shadow: 2px 2px 0 var(--ink-black);
+  margin: 0 0 6px;
+}
+
+.keybinds-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 12px;
+  margin: 12px 0 16px;
+}
+
+.keybind-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(9, 12, 22, 0.72);
+  border: 2px solid var(--ink-black);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.keybind-action-label {
+  font-size: clamp(0.68rem, 1.4dvh, 0.82rem);
+  font-weight: 800;
+  color: var(--text-light);
+  text-align: left;
+}
+
+.keybind-btn {
+  min-width: 68px;
+  padding: 4px 10px;
+  border: 2px solid var(--ink-black);
+  border-radius: 6px;
+  background: var(--accent-yellow);
+  color: var(--ink-black);
+  font-family: var(--font-display);
+  font-size: clamp(0.72rem, 1.4dvh, 0.86rem);
+  box-shadow: 2px 2px 0 var(--ink-black);
+  cursor: pointer;
+}
+
+.keybind-btn:hover {
+  filter: brightness(1.1);
+}
+
+.keybind-btn.is-listening {
+  background: var(--accent-red);
+  color: #ffffff;
+  border-color: var(--accent-yellow);
+  box-shadow: 0 0 10px rgba(255, 212, 0, 0.75), 2px 2px 0 var(--ink-black);
+  animation: keybindPulse 0.6s infinite alternate;
+}
+
+@keyframes keybindPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
+}
+
+@media (max-width: 520px) {
+  .keybinds-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 6px;
+  }
+  .keybind-row {
+    padding: 5px 6px;
+    gap: 4px;
+  }
+  .keybind-btn {
+    min-width: 52px;
+    padding: 3px 6px;
+    font-size: 0.68rem;
+  }
+}
+
 .gameover-title {
   color: var(--accent-red) !important;
 }

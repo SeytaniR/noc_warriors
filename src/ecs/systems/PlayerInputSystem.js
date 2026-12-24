@@ -289,20 +289,27 @@ export class PlayerInputSystem {
         : 1;
     const reach = spec.reach * reachMult;
 
-    combat.activeHitbox = {
-      // 360-degree spin attacks center the hitbox on the hero instead of offsetting forward
-      offsetX: spec.spin360 ? 0 : tr.facing * (reach * 0.55),
-      offsetY: -54,
-      width: reach,
-      height: spec.height,
-      damage: Math.round(combat.baseDamage * dmgMult),
-      knockbackX: tr.facing * spec.knockbackX,
-      knockbackY: spec.knockbackY,
-      heavy: spec.heavy
-    };
+    if (!cfg.rangedBasicAttack) {
+      combat.activeHitbox = {
+        // 360-degree spin attacks center the hitbox on the hero instead of offsetting forward
+        offsetX: spec.spin360 ? 0 : tr.facing * (reach * 0.55),
+        offsetY: -54,
+        width: reach,
+        height: spec.height,
+        damage: Math.round(combat.baseDamage * dmgMult),
+        knockbackX: tr.facing * spec.knockbackX,
+        knockbackY: spec.knockbackY,
+        heavy: spec.heavy
+      };
 
-    if (ph.grounded) {
-      ph.vx = tr.facing * (spec.heavy ? 240 : 140);
+      if (ph.grounded) {
+        ph.vx = tr.facing * (spec.heavy ? 240 : 140);
+      }
+    } else {
+      combat.activeHitbox = null;
+      if (ph.grounded) {
+        ph.vx = -tr.facing * 45;
+      }
     }
 
     skillSet.onComboAttack({

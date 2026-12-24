@@ -57,26 +57,33 @@ export class AiSystem {
 
       if (combat.slowTimer > 0) combat.slowTimer = Math.max(0, combat.slowTimer - dt);
 
-      // Reeled toward Cledenir when hooked by Garra Jacaré (Bosses resist full reel-in)
+      // Reeled toward Cledenir when hooked by Garra Jacaré (Bosses resist interrupt & keep fighting)
       if (combat.grapplePullTimer > 0) {
         combat.grapplePullTimer = Math.max(0, combat.grapplePullTimer - dt);
         const targetX = pTr.x + pTr.facing * 72;
-        tr.x += (targetX - tr.x) * Math.min(1, dt * (ai.isBoss ? 4 : 14));
-        tr.y += (pTr.y - tr.y) * Math.min(1, dt * (ai.isBoss ? 3 : 10));
-        ph.vx = 0;
-        ph.vy = 0;
-        combat.activeHitbox = null;
-        ai.slamPending = false;
-        continue;
+        tr.x += (targetX - tr.x) * Math.min(1, dt * (ai.isBoss ? 2.5 : 14));
+        tr.y += (pTr.y - tr.y) * Math.min(1, dt * (ai.isBoss ? 2 : 10));
+        if (!ai.isBoss) {
+          ph.vx = 0;
+          ph.vy = 0;
+          combat.activeHitbox = null;
+          ai.slamPending = false;
+          continue;
+        }
       }
 
-      // Stunned by Hold Music or heavy impact
+      // Stunned by Hold Music or heavy impact (Bosses convert stun into brief slow instead of hurt-lock)
       if (combat.stunTimer > 0) {
-        combat.stunTimer = Math.max(0, combat.stunTimer - dt);
-        ai.state = 'hurt';
-        combat.activeHitbox = null;
-        ai.slamPending = false;
-        continue;
+        if (ai.isBoss) {
+          combat.slowTimer = Math.max(combat.slowTimer, 1.1);
+          combat.stunTimer = 0;
+        } else {
+          combat.stunTimer = Math.max(0, combat.stunTimer - dt);
+          ai.state = 'hurt';
+          combat.activeHitbox = null;
+          ai.slamPending = false;
+          continue;
+        }
       }
 
       if (pHealth.dead) {
@@ -153,6 +160,33 @@ export class AiSystem {
         spawnShockRing(world, tr.x, tr.y - 16, 175, '#f97316', 0.42);
         spawnSparks(world, tr.x, tr.y - 24, '#ffd400', 16);
 
+        // Emit outward bouncing safety cones on slam impact for ranged pressure
+        for (const dir of [-1, 1]) {
+          const coneId = world.createEntity();
+          world.addComponent(
+            coneId,
+            'transform',
+            createTransform({ x: tr.x + dir * 28, y: tr.y - 42, facing: dir })
+          );
+          world.addComponent(
+            coneId,
+            'physics',
+            createPhysics({ vx: dir * 420, vy: -340, drag: 0.99, gravityScale: 0.78 })
+          );
+          world.addComponent(
+            coneId,
+            'projectile',
+            createProjectile({
+              kind: 'safety_cone',
+              ownerId: eid,
+              team: 'enemy',
+              damage: Math.round(combat.baseDamage * 0.72),
+              radius: 20,
+              life: 1.3
+            })
+          );
+        }
+
         if (!pHealth.dead && Math.abs(pTr.x - tr.x) <= 175 && Math.abs(pTr.y - tr.y) <= 85) {
           world.eventBus.emit('combat:applyDirectHit', {
             attackerId: eid,
@@ -164,6 +198,10 @@ export class AiSystem {
           });
         }
         continue;
+      }
+
+      if (ai.rangedSnipeCooldown > 0) {
+        ai.rangedSnipeCooldown = Math.max(0, ai.rangedSnipeCooldown - dt);
       }
 
       const dx = pTr.x - tr.x;
@@ -181,7 +219,7 @@ export class AiSystem {
 
       if (ai.state === 'hurt') {
         ai.stateTimer -= dt;
-        if (ai.stateTimer <= 0) ai.state = 'chase';
+        if (ai.stateTimer <= 0 || ai.isBoss) ai.state = 'chase';
       } else if (ai.state === 'chase') {
         tr.facing = dx >= 0 ? 1 : -1;
 
@@ -240,6 +278,29 @@ export class AiSystem {
             ai.attackPattern = 'default';
             ai.stateTimer = ai.telegraphDuration;
           }
+          ph.vx *= 0.25;
+        } else if (
+          ai.isBoss &&
+          absDx > ai.attackRange &&
+          absDx <= 860 &&
+          ai.rangedSnipeCooldown <= 0
+        ) {
+          // Every boss applies long-range projectile pressure when player kites far away
+          ai.state = 'telegraph';
+          ai.rangedSnipeCooldown = ai.bossPhase === 2 ? 1.5 : 2.2;
+          if (ai.archetype === 'field_supervisor') {
+            ai.attackPattern = 'cone_toss';
+          } else if (ai.archetype === 'sales_supervisor') {
+            ai.attackPattern = 'os_fan';
+          } else if (ai.archetype === 'hr_manager') {
+            ai.attackPattern = 'hr_meeting';
+          } else {
+            ai.attackPattern = 'gi_laser_barrage';
+          }
+          ai.stateTimer = Math.max(
+            0.34,
+            ai.telegraphDuration * (ai.bossPhase === 2 ? 0.84 : 1)
+          );
           ph.vx *= 0.25;
         } else {
           ph.vx = tr.facing * ai.moveSpeed * phaseSpeedMult * slowMult;
@@ -456,8 +517,16 @@ export class AiSystem {
     // Default / Pattern 3: cone_toss (parabolic bouncing orange safety cones)
     ai.stateTimer = 0.3;
     ph.vx = -tr.facing * 120;
+    const isLongRange = Math.abs(pTr.x - tr.x) > 360;
     const vxMults = ai.bossPhase === 2 ? [0.65, 1.0, 1.35] : [0.75, 1.18];
-    const vys = ai.bossPhase === 2 ? [-380, -490, -560] : [-410, -520];
+    const baseSpeedX = isLongRange ? 540 : 340;
+    const vys = isLongRange
+      ? ai.bossPhase === 2
+        ? [-260, -330, -390]
+        : [-280, -350]
+      : ai.bossPhase === 2
+        ? [-380, -490, -560]
+        : [-410, -520];
     const coneDamage = Math.round(combat.baseDamage * 0.78);
 
     for (let i = 0; i < vxMults.length; i++) {
@@ -471,10 +540,10 @@ export class AiSystem {
         projId,
         'physics',
         createPhysics({
-          vx: tr.facing * 340 * vxMults[i],
+          vx: tr.facing * baseSpeedX * vxMults[i],
           vy: vys[i],
           drag: 0.99,
-          gravityScale: 0.85
+          gravityScale: isLongRange ? 0.58 : 0.85
         })
       );
       world.addComponent(
@@ -486,7 +555,7 @@ export class AiSystem {
           team: 'enemy',
           damage: coneDamage,
           radius: 20,
-          life: 1.55
+          life: isLongRange ? 1.85 : 1.55
         })
       );
     }
@@ -548,7 +617,7 @@ export class AiSystem {
             team: 'enemy',
             damage: combat.baseDamage,
             radius: 19,
-            life: 1.05
+            life: 1.45
           })
         );
       }
@@ -836,7 +905,7 @@ export class AiSystem {
           team: 'enemy',
           damage: memoDmg,
           radius: 19,
-          life: 1.15
+          life: 1.5
         })
       );
     }

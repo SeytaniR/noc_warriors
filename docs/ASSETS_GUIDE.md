@@ -87,7 +87,7 @@ python scripts/process_sprites.py
 
 ---
 
-## 5. Inventário Oficial de Assets (`assets/` — 29 PNGs)
+## 5. Inventário Oficial de Assets (`assets/` — 30 PNGs)
 
 | Arquivo | Dimensão | Tipo | Personagem / Uso |
 | --- | --- | --- | --- |
@@ -95,6 +95,7 @@ python scripts/process_sprites.py
 | `thiago_portrait.png` / `thiago_sheet.png` | `256x256` / `512x512` | Herói 2 | Thiago — O Herói do Link (Up) |
 | `filipe_portrait.png` / `filipe_sheet.png` | `256x256` / `512x512` | Herói 3 | Filipe — O Cavaleiro do Prompt |
 | `bruno_portrait.png` / `bruno_sheet.png` | `256x256` / `512x512` | Herói 4 | Bruno — O Ceifador Tier 8.4 |
+| `bruno_ox_sheet.png` | `512x512` | Ultimate | Boi T8 Blindado (4 quadros de galope para Ultimate do Bruno) |
 | `paulo_portrait.png` / `paulo_sheet.png` | `256x256` / `512x512` | Herói 5 | Paulo — O Jounin da OLT |
 | `fernando_portrait.png` / `fernando_sheet.png` | `256x256` / `512x512` | NPC Mentor | Mestre Fernando — O Arquimago do NOC |
 | `giuliano_portrait.png` / `giuliano_sheet.png` | `256x256` / `512x512` | NPC Mercador | Giuliano — O Mercador do Lock Down (paródia RE4 Merchant) |

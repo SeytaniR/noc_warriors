@@ -80,9 +80,9 @@
       "name": "BRUNO",
       "furyLabel": "FURIA T8.4",
       "epithet": "El Segador Tier 8.4",
-      "bio": "¡Récord en atención al cliente del NOC y veterano de Zona Negra en Albion! Con su Báculo Maldito aplica DoT, roba Furia en Ganks y arrasa con el Buey T8!",
+      "bio": "¡Mago a distancia del NOC y veterano de Zona Negra en Albion! Con su Báculo Maldito dispara proyectiles y orbes arcanos desde lejos, aplica DoT, roba Furia en Ganks y convoca al Buey T8!",
       "skills": {
-        "attack": "Báculo 8.4",
+        "attack": "Orbes 8.4",
         "dash": "Capa Sombría",
         "skill1": "Broma Ácida",
         "skill2": "Build T8.4",
@@ -509,6 +509,34 @@
     "olt_substation": {
       "name": "TÚNEL OLT GPON",
       "subtitle": "Conductos ópticos pulsantes y turbinas"
+    }
+  },
+  "controls": {
+    "openKeybinds": "⌨ TECLAS (DESKTOP)",
+    "openTouchEditor": "📱 POSICIÓN Y TAMAÑO TOUCH",
+    "keybindsTitle": "CONFIGURAR TECLAS",
+    "keybindsHint": "Haz clic en un botón y presiona la nueva tecla (ESC cancela).",
+    "listening": "TECLA...",
+    "resetDefaults": "PADRÓN",
+    "saveClose": "GUARDAR Y CERRAR",
+    "touchEditorTitle": "EDITOR TOUCH",
+    "touchEditorHint": "Arrastra cualquier botón para mover y usa la barra para redimensionar.",
+    "touchScaleLabel": "TAMAÑO",
+    "touchGlobalLabel": "TODOS LOS BOTONES",
+    "cancel": "CANCELAR",
+    "save": "GUARDAR",
+    "actions": {
+      "moveLeft": "Mover Izquierda",
+      "moveRight": "Mover Derecha",
+      "jump": "Saltar",
+      "down": "Bajar Plataforma",
+      "attack": "Ataque",
+      "dash": "Esquiva / Dash",
+      "grapple": "Skill 1",
+      "shock90v": "Skill 2",
+      "holdMusic": "Skill 3",
+      "sipFury": "Ultimate / Furia",
+      "interact": "Interactuar NPC"
     }
   }
 }

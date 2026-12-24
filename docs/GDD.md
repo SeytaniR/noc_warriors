@@ -38,15 +38,15 @@
   4. **Bomba de Fumaça / `git revert` (Cooldown 5.0s):** Atordoa inimigos em área, concede invulnerabilidade breve e teleporta para trás do inimigo mais próximo com ataque surpresa.
   5. **Bat-Sinal `/swarm` (Ultimate — 100% Fúria):** Onda de choque massiva que invoca 3 Subagentes de IA simultâneos para varrer a arena.
 
-### Herói 4: Bruno — O Ceifador Tier 8.4
+### Herói 4: Bruno — O Ceifador Tier 8.4 (Mago Ranged)
 - **Inspiração:** Paródia de *Albion Online* (Set Tier 8.4 da Zona Preta + Cursed Staff + Boi de Transporte T8) aplicada ao recordista de atendimentos do NOC.
 - **Visual:** Cabelo escuro com franja e óculos retangulares fiéis à foto, manto/armadura T8.4 preta, roxa arcana e dourada com cordão RL NET, broche 5 estrelas, mochila de loot e Cajado Amaldiçoado com caveira neon.
-- **Habilidades:**
-  1. **Passiva Full-Loot + Toque Amaldiçoado (`J`/`Z`):** Aplica maldição contínua (DoT) nos golpes e ganha bônus extra de SLA + cura HP ao derrotar inimigos.
+- **Habilidades (Mago à Distância):**
+  1. **Passiva Full-Loot + Orbes 8.4 (`J`/`Z`):** Combo 100% à distância (`rangedBasicAttack: true`) disparando 2 dardos arcanos (`cursed_bolt`) e um orbe explosivo (`cursed_orb`), com leve homing vertical, DoT contínuo e bônus extra de SLA + cura HP ao abater inimigos.
   2. **Piada Ácida (`K`/`X`):** Dispara uma Caveira 404 teleguiada que explode e amaldiçoa em área.
   3. **Build Versátil T8.4 (`L`/`C`):** Recupera HP, ganha bônus de velocidade e repele inimigos ao redor.
-  4. **Gank na Zona Preta (`U`/`V`):** Avanço sombrio com invulnerabilidade que corta inimigos no caminho e rouba Fúria.
-  5. **Atropelo do Boi T8 (`I`/`Shift` — Ultimate):** Invoca um Boi de Transporte Tier 8 espectral carregado de tickets que atravessa a arena atropelando todos os inimigos.
+  4. **Gank na Zona Preta (`U`/`V`):** Avanço sombrio com invulnerabilidade que corta inimigos no caminho, rouba Fúria e dispara 3 estilhaços arcanos (`cursed_bolt`) em leque.
+  5. **Atropelo do Boi T8 (`I`/`Shift` — Ultimate):** Invoca um Boi de Transporte Tier 8 blindado com sprite sheet animado `2x2` (`assets/bruno_ox_sheet.png`) que galopa atravessando toda a arena.
 
 ### Herói 5: Paulo — O Jounin da OLT
 - **Inspiração:** Paródia do **Asuma Sarutobi** (*Naruto*) aplicada ao especialista polivalente em OLT e GPON da RL NET.
@@ -85,6 +85,11 @@
 8. **Unidade G.I-9000 — Robô Auditor (`gi_boss` — Chefe 4 da Pool `BOSSES`):**
    - Android corporativo gigante do setor **Gestão Inteligente (G.I)** (`224px`, HP `390`, dano `25`, `1050` base) com visor vermelho, canhão laser no braço e escudo holográfico de checklist ISO/POP.
    - **Padrões de Ataque:** alterna entre *Raio ISO 9001 (`gi_laser_barrage`)* (rajada miradada de 3/5 lasers), *Padrão Forçado (`gi_protocol_slam`)* (investida propulsada + onda sísmica), *Subindo Drones G.I (`gi_drone_deploy`)* (implanta drones voadores `gi_drone`) e *Chuva de POPs (`gi_audit_sweep`)* (arco de esferas de auditoria), entrando em **Fase 2 (Auditoria Geral Nível 5)** aos 50% de HP com 6 frases irônicas de burocracia corporativa em batalha.
+
+---
+
+- **Regra Global de Chefes (`BOSSES`):** Todos os 4 chefes possuem **Super Armor total** (nunca tocam animação de dano, não sofrem knockback e convertem stun em slow temporário) e **ataques à distância** dedicados para pressionar jogadores que tentam lutar de longe (`attackRange..860px`).
+- **Balanceamento Atual de Heróis:** `cledenir`, `thiago`, `filipe` e `bruno` foram reforçados (HP, dano, velocidade e recargas); **Paulo permaneceu intacto** por já estar forte.
 
 ---
 

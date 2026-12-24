@@ -71,7 +71,7 @@ export class CombatSystem {
           world,
           ec.curseOwnerId ?? eid,
           eid,
-          8,
+          11,
           0,
           0,
           false
@@ -208,7 +208,7 @@ export class CombatSystem {
     tHealth.current = Math.max(0, tHealth.current - finalDamage);
     tHealth.hitFlashTimer = 0.12;
 
-    if (tPh) {
+    if (tPh && !tAi?.isBoss) {
       tPh.vx = kbX;
       tPh.vy = kbY;
       tPh.grounded = false;
@@ -243,12 +243,10 @@ export class CombatSystem {
     }
 
     if (tAi && aCombat) {
-      // Partial Boss Super Armor: resists light-hit interruption during telegraph/attack
-      const bossResistsInterrupt =
-        tAi.isBoss && !heavy && (tAi.state === 'telegraph' || tAi.state === 'attack');
-      if (!bossResistsInterrupt) {
+      // Full Boss Super Armor: bosses never play hurt animation or abort attacks on hit
+      if (!tAi.isBoss) {
         tAi.state = 'hurt';
-        tAi.stateTimer = tAi.isBoss ? 0.14 : 0.24;
+        tAi.stateTimer = 0.24;
         tAi.slamPending = false;
         tCombat.activeHitbox = null;
       }

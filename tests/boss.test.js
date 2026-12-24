@@ -17,6 +17,7 @@ import { spawnBoss, spawnEnemy } from '../src/factories/EnemyFactory.js';
 import { spawnHero } from '../src/factories/HeroFactory.js';
 import { createPlatform } from '../src/ecs/components/PlatformComponent.js';
 import { AiSystem } from '../src/ecs/systems/AiSystem.js';
+import { AnimationSystem } from '../src/ecs/systems/AnimationSystem.js';
 import { CombatSystem } from '../src/ecs/systems/CombatSystem.js';
 import { CollisionSystem } from '../src/ecs/systems/CollisionSystem.js';
 import { NpcSystem } from '../src/ecs/systems/NpcSystem.js';
@@ -36,6 +37,7 @@ function createBossHarness() {
   };
 
   world.addSystem(new AiSystem(i18n));
+  world.addSystem(new AnimationSystem());
   const spawner = new WaveSpawnerSystem(NOC_ARENA, i18n, bus);
   world.addSystem(spawner);
   const npcSystem = new NpcSystem(input, bus, i18n);
@@ -142,12 +144,17 @@ test('field_supervisor cycles through ladder_charge, ladder_slam shockwave, and 
   }
   assert.equal(bAi.attackPattern, 'cone_toss');
 
+  const priorProjectiles = new Set(world.query('projectile'));
   let conesSpawned = 0;
   for (let i = 0; i < 60; i++) {
     world.update(1 / 60);
     const cones = world
       .query('projectile')
-      .filter((pid) => world.getComponent(pid, 'projectile').kind === 'safety_cone');
+      .filter(
+        (pid) =>
+          !priorProjectiles.has(pid) &&
+          world.getComponent(pid, 'projectile').kind === 'safety_cone'
+      );
     if (cones.length > 0) {
       conesSpawned = cones.length;
       break;
@@ -448,4 +455,77 @@ test('sales_supervisor cycles all 4 localized B2B Manager speech bubble phrases'
   combatSystem.destroy();
   npcSystem.destroy();
   spawner.destroy();
+});
+
+test('All 4 bosses have full Super Armor (never play hurt state/frame on light or heavy hits)', () => {
+  const bossIds = ['field_supervisor', 'sales_supervisor', 'hr_manager', 'gi_boss'];
+  for (const id of bossIds) {
+    const { bus, world, combatSystem, npcSystem, spawner } = createBossHarness();
+    const heroId = spawnHero(world, 'cledenir', 450, NOC_ARENA.floorY);
+    const bossId = spawnBoss(world, id, 760, NOC_ARENA.floorY, 1);
+
+    const bAi = world.getComponent(bossId, 'ai');
+    const bSpr = world.getComponent(bossId, 'sprite');
+    const bHp = world.getComponent(bossId, 'health');
+
+    for (const heavy of [false, true]) {
+      const prevState = bAi.state;
+      bus.emit('combat:applyDirectHit', {
+        attackerId: heroId,
+        targetId: bossId,
+        damage: 15,
+        knockbackX: 250,
+        knockbackY: -200,
+        heavy
+      });
+      world.update(1 / 60);
+
+      assert.notEqual(bAi.state, 'hurt', `${id} must never enter hurt state (heavy=${heavy})`);
+      assert.notEqual(bSpr.frame, 3, `${id} must never show hurt sprite frame 3 (heavy=${heavy})`);
+      assert.ok(bHp.current < bHp.max, `${id} must still take full damage`);
+      assert.ok(
+        ['chase', 'telegraph', 'attack', 'recover'].includes(bAi.state) && prevState !== 'hurt',
+        `${id} must keep active combat state`
+      );
+    }
+
+    // Even direct stunTimer gets converted to slow instead of hurt-locking bosses
+    world.getComponent(bossId, 'combat').stunTimer = 1.5;
+    world.update(1 / 60);
+    assert.notEqual(bAi.state, 'hurt', `${id} must resist stun hurt-lock`);
+    assert.notEqual(bSpr.frame, 3, `${id} must not render hurt frame while stunned`);
+
+    combatSystem.destroy();
+    npcSystem.destroy();
+    spawner.destroy();
+  }
+});
+
+test('All 4 bosses deal ranged projectile damage when player kites at long distance (540px)', () => {
+  const bossIds = ['field_supervisor', 'sales_supervisor', 'hr_manager', 'gi_boss'];
+  for (const id of bossIds) {
+    assert.equal(BOSSES[id].ranged, true, `${id} must be flagged ranged: true`);
+
+    const { world, combatSystem, npcSystem, spawner } = createBossHarness();
+    const heroId = spawnHero(world, 'cledenir', 400, NOC_ARENA.floorY);
+    const hHp = world.getComponent(heroId, 'health');
+    hHp.max = 500;
+    hHp.current = 500;
+    spawnBoss(world, id, 940, NOC_ARENA.floorY, 1);
+
+    let firedProjectile = false;
+    for (let i = 0; i < 240 && hHp.current === 500; i++) {
+      // Keep hero kiting 540px left of boss so melee cannot hit
+      world.getComponent(heroId, 'transform').x = 400;
+      world.update(1 / 60);
+      if (world.query('projectile').length > 0) firedProjectile = true;
+    }
+
+    assert.equal(firedProjectile, true, `${id} must fire ranged projectiles at 540px`);
+    assert.ok(hHp.current < 500, `${id} ranged projectile must damage hero at 540px`);
+
+    combatSystem.destroy();
+    npcSystem.destroy();
+    spawner.destroy();
+  }
 });

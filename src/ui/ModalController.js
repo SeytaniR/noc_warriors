@@ -31,6 +31,7 @@ export class ModalController {
       title: document.getElementById('modal-title'),
       pause: document.getElementById('modal-pause'),
       settings: document.getElementById('modal-settings'),
+      keybinds: document.getElementById('modal-keybinds'),
       gameover: document.getElementById('modal-gameover'),
       mentor: document.getElementById('modal-mentor'),
       auth: document.getElementById('modal-auth'),

@@ -39,7 +39,11 @@ export class ProjectileSystem {
 
       if (proj.kind === 'boomerang') {
         this._updateBoomerang(world, proj, tr, ph);
-      } else if (proj.kind === 'cursed_skull') {
+      } else if (
+        proj.kind === 'cursed_skull' ||
+        proj.kind === 'cursed_bolt' ||
+        proj.kind === 'cursed_orb'
+      ) {
         this._steerTowardNearestEnemy(world, tr, ph, targets);
       } else if (proj.kind === 'ash_cloud') {
         ph.vx *= Math.pow(0.92, dt * 60);
@@ -118,7 +122,31 @@ export class ProjectileSystem {
             break;
           }
           if (proj.kind === 'cursed_skull') {
-            this._detonateCursedSkull(world, pid, proj, tr, targets);
+            this._detonateCursedSkull(world, pid, proj, tr, targets, false);
+            break;
+          }
+          if (proj.kind === 'cursed_orb') {
+            this._detonateCursedSkull(world, pid, proj, tr, targets, true);
+            break;
+          }
+          if (proj.kind === 'cursed_bolt') {
+            const ec = world.getComponent(eid, 'combat');
+            if (ec) {
+              ec.curseTimer = Math.max(ec.curseTimer, 3.5);
+              ec.curseOwnerId = proj.ownerId;
+              if (ec.curseTickTimer <= 0) ec.curseTickTimer = 0.75;
+            }
+            proj.hitIds.push(eid);
+            world.eventBus.emit('combat:applyDirectHit', {
+              attackerId: proj.ownerId,
+              targetId: eid,
+              damage: proj.damage,
+              knockbackX: Math.sign(ph.vx || tr.facing) * 165,
+              knockbackY: -85,
+              heavy: false
+            });
+            spawnSparks(world, et.x, et.y - 54, '#c084fc', 7);
+            proj.life = 0;
             break;
           }
           if (proj.kind === 'ash_cloud') {
@@ -259,15 +287,16 @@ export class ProjectileSystem {
   }
 
   /**
-   * Explode Cursed Skull in purple AoE applying Albion Curse DoT to enemies in radius.
+   * Explode Cursed Skull / Cursed Orb in purple AoE applying Albion Curse DoT to enemies in radius.
    */
-  _detonateCursedSkull(world, pid, proj, tr, targets) {
+  _detonateCursedSkull(world, pid, proj, tr, targets, heavy = false) {
     if (proj.exploded) return;
     proj.exploded = true;
 
-    world.eventBus.emit('camera:shake', { amount: 0.3 });
-    spawnShockRing(world, tr.x, tr.y, proj.explosionRadius, '#c084fc', 0.34);
-    spawnSparks(world, tr.x, tr.y, '#c084fc', 10);
+    const radius = proj.explosionRadius || 96;
+    world.eventBus.emit('camera:shake', { amount: heavy ? 0.36 : 0.3 });
+    spawnShockRing(world, tr.x, tr.y, radius, '#c084fc', 0.34);
+    spawnSparks(world, tr.x, tr.y, '#c084fc', heavy ? 14 : 10);
 
     for (const eid of targets) {
       const eh = world.getComponent(eid, 'health');
@@ -275,7 +304,7 @@ export class ProjectileSystem {
       const et = world.getComponent(eid, 'transform');
       const dx = et.x - tr.x;
       const dy = et.y - 45 - tr.y;
-      if (Math.hypot(dx, dy) <= proj.explosionRadius) {
+      if (Math.hypot(dx, dy) <= radius) {
         const ec = world.getComponent(eid, 'combat');
         if (ec) {
           ec.curseTimer = Math.max(ec.curseTimer, 4.0);
@@ -286,9 +315,9 @@ export class ProjectileSystem {
           attackerId: proj.ownerId,
           targetId: eid,
           damage: proj.damage,
-          knockbackX: (dx >= 0 ? 1 : -1) * 260,
-          knockbackY: -170,
-          heavy: false
+          knockbackX: (dx >= 0 ? 1 : -1) * (heavy ? 310 : 260),
+          knockbackY: heavy ? -195 : -170,
+          heavy
         });
       }
     }

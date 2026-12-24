@@ -246,7 +246,7 @@ export function beginGiBossAttack(world, eid, ai, tr, ph, combat, pTr, playerId,
       muzzleY + Math.sin(ang) * 100,
       {
         speed,
-        life: 1.2,
+        life: 1.55,
         damage: Math.round(combat.baseDamage * 0.88),
         radius: 14
       }

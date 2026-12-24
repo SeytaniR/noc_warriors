@@ -291,11 +291,47 @@
               <input id="chk-force-touch" type="checkbox" />
             </div>
 
+            <div class="settings-controls-actions">
+              <button id="btn-open-keybinds" class="comic-btn comic-btn-accent" type="button" data-i18n="controls.openKeybinds"></button>
+              <button id="btn-open-touch-editor" class="comic-btn" type="button" data-i18n="controls.openTouchEditor"></button>
+            </div>
+
             <div class="modal-btn-row">
               <button id="btn-close-settings" class="comic-btn comic-btn-primary" type="button" data-i18n="modals.close"></button>
             </div>
           </div>
         </section>
+
+        <!-- Keybind Remapper Modal -->
+        <section id="modal-keybinds" class="comic-modal hidden">
+          <div class="modal-card keybinds-card">
+            <h2 data-i18n="controls.keybindsTitle"></h2>
+            <p id="keybinds-hint" class="online-subtitle" data-i18n="controls.keybindsHint"></p>
+            <div id="keybinds-grid" class="keybinds-grid"></div>
+            <div class="modal-btn-row">
+              <button id="btn-reset-keybinds" class="comic-btn comic-btn-danger" type="button" data-i18n="controls.resetDefaults"></button>
+              <button id="btn-close-keybinds" class="comic-btn comic-btn-primary" type="button" data-i18n="controls.saveClose"></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Floating Live Touch Controls Layout Editor Toolbar -->
+        <div id="touch-editor-bar" class="touch-editor-bar hidden" role="toolbar" aria-label="Touch Editor">
+          <div class="touch-editor-info">
+            <strong id="touch-editor-title" data-i18n="controls.touchEditorTitle"></strong>
+            <span id="touch-editor-selected" class="touch-editor-selected"></span>
+          </div>
+          <label class="touch-editor-scale-wrap">
+            <span data-i18n="controls.touchScaleLabel"></span>
+            <input id="touch-editor-scale" type="range" min="65" max="155" value="100" />
+            <strong id="touch-editor-scale-val">100%</strong>
+          </label>
+          <div class="touch-editor-btns">
+            <button id="btn-touch-editor-reset" class="comic-btn comic-btn-sm comic-btn-danger" type="button" data-i18n="controls.resetDefaults"></button>
+            <button id="btn-touch-editor-cancel" class="comic-btn comic-btn-sm" type="button" data-i18n="controls.cancel"></button>
+            <button id="btn-touch-editor-save" class="comic-btn comic-btn-sm comic-btn-primary" type="button" data-i18n="controls.save"></button>
+          </div>
+        </div>
 
         <!-- Game Over Modal -->
         <section id="modal-gameover" class="comic-modal hidden">
@@ -505,6 +541,7 @@
           <div
             id="touch-move-pad"
             class="touch-move-pad"
+            data-touch-id="move_pad"
             role="slider"
             aria-label="Move"
             aria-valuemin="-1"
@@ -517,6 +554,7 @@
           </div>
           <button
             class="touch-btn touch-drop"
+            data-touch-id="drop"
             data-action="down"
             data-i18n-aria="touch.down"
             type="button"
@@ -526,33 +564,33 @@
 
         <div class="touch-actions">
           <div class="touch-skill-row">
-            <button class="touch-btn touch-skill" data-action="grapple" type="button">
+            <button class="touch-btn touch-skill" data-touch-id="grapple" data-action="grapple" type="button">
               <span class="touch-label" data-skill-slot="skill1" data-i18n="touch.grapple"></span>
               <span class="touch-cd" id="touch-cd-skill1"></span>
             </button>
-            <button class="touch-btn touch-skill" data-action="shock90v" type="button">
+            <button class="touch-btn touch-skill" data-touch-id="shock90v" data-action="shock90v" type="button">
               <span class="touch-label" data-skill-slot="skill2" data-i18n="touch.shock90v"></span>
               <span class="touch-cd" id="touch-cd-skill2"></span>
             </button>
-            <button class="touch-btn touch-skill" data-action="holdMusic" type="button">
+            <button class="touch-btn touch-skill" data-touch-id="holdMusic" data-action="holdMusic" type="button">
               <span class="touch-label" data-skill-slot="skill3" data-i18n="touch.holdMusic"></span>
               <span class="touch-cd" id="touch-cd-skill3"></span>
             </button>
-            <button class="touch-btn touch-fury" id="btn-touch-fury" data-action="sipFury" type="button">
+            <button class="touch-btn touch-fury" id="btn-touch-fury" data-touch-id="sipFury" data-action="sipFury" type="button">
               <span class="touch-label" data-skill-slot="ultimate" data-i18n="touch.sipFury"></span>
               <span class="touch-cd" id="touch-fury-pct">0%</span>
             </button>
           </div>
           <div class="touch-primary-row">
-            <button class="touch-btn touch-dash" data-action="dash" type="button">
+            <button class="touch-btn touch-dash" data-touch-id="dash" data-action="dash" type="button">
               <span class="touch-label" data-skill-slot="dash" data-i18n="touch.dash"></span>
               <span class="touch-cd" id="touch-cd-dash"></span>
             </button>
-            <button class="touch-btn touch-jump" data-action="jump" data-i18n-aria="touch.jump" type="button">
+            <button class="touch-btn touch-jump" data-touch-id="jump" data-action="jump" data-i18n-aria="touch.jump" type="button">
               <span class="touch-label" data-i18n="touch.jumpShort"></span>
               <span class="touch-jump-arrow" aria-hidden="true">▲</span>
             </button>
-            <button class="touch-btn touch-attack" data-action="attack" type="button">
+            <button class="touch-btn touch-attack" data-touch-id="attack" data-action="attack" type="button">
               <span class="touch-label" data-skill-slot="attack" data-i18n="touch.attack"></span>
             </button>
           </div>

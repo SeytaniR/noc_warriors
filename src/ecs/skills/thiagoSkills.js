@@ -75,7 +75,7 @@ export const thiagoSkills = {
     const hpRatio = health.current / Math.max(1, health.max);
     if (hpRatio >= (cfg.beamHpThreshold ?? 0.8)) {
       const beamDmg = Math.round(
-        16 * (combat.furyActiveTimer > 0 ? cfg.skills.ultimate.damageMult : 1)
+        24 * (combat.furyActiveTimer > 0 ? cfg.skills.ultimate.damageMult : 1)
       );
       spawnProjectile(world, {
         x: tr.x + tr.facing * 42,

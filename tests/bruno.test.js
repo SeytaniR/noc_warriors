@@ -11,6 +11,7 @@ import { EventBus } from '../src/core/EventBus.js';
 import { I18nManager } from '../src/i18n/I18nManager.js';
 import { World } from '../src/ecs/World.js';
 import { CombatSystem } from '../src/ecs/systems/CombatSystem.js';
+import { PlayerInputSystem } from '../src/ecs/systems/PlayerInputSystem.js';
 import { ProjectileSystem } from '../src/ecs/systems/ProjectileSystem.js';
 import { PhysicsSystem } from '../src/ecs/systems/PhysicsSystem.js';
 import { CollisionSystem } from '../src/ecs/systems/CollisionSystem.js';
@@ -114,7 +115,7 @@ test('Bruno Build Versatil heals HP and Gank steals Fury while dashing through e
     cfg: HEROES.bruno,
     i18n
   });
-  assert.equal(hHealth.current, 112);
+  assert.equal(hHealth.current, 90 + HEROES.bruno.skills.skill2.heal);
   assert.ok(hCombat.versatileBuffTimer > 0);
 
   const furyBefore = hCombat.fury;
@@ -160,5 +161,46 @@ test('Bruno Ultimate A (Atropelo do Boi T8) spawns ox_t8 and tramples enemies ac
   for (let i = 0; i < 65; i++) world.update(1 / 60);
 
   assert.ok(eHealth.current < eHealth.max, 'T8 Ox Stampede must trample enemies along the floor');
+  combatSystem.destroy();
+});
+
+test('Bruno ranged mage basic combo shoots cursed_bolt/cursed_orb without melee hitbox and curses distant target', () => {
+  const { i18n, world, combatSystem } = createBrunoWorld();
+  const held = new Set(['attack']);
+  const input = {
+    beginTick() {},
+    isDown: (a) => held.has(a),
+    justPressed: () => false,
+    justReleased: () => false
+  };
+  world.addSystem(new PlayerInputSystem(input, i18n));
+
+  const heroId = spawnHero(world, 'bruno', 300, 660);
+  const enemyId = spawnEnemy(world, 'field_tech', 640, 660, 1);
+  const hCombat = world.getComponent(heroId, 'combat');
+  const eHealth = world.getComponent(enemyId, 'health');
+  const eCombat = world.getComponent(enemyId, 'combat');
+  eHealth.max = 500;
+  eHealth.current = 500;
+
+  world.update(1 / 60);
+  assert.equal(hCombat.activeHitbox, null, 'Bruno ranged mage basic attack must not use melee hitbox');
+  const firstProjs = world.query('projectile');
+  assert.equal(firstProjs.length, 1);
+  assert.equal(world.getComponent(firstProjs[0], 'projectile').kind, 'cursed_bolt');
+
+  let sawOrb = false;
+  for (let i = 0; i < 65; i++) {
+    world.update(1 / 60);
+    for (const pid of world.query('projectile')) {
+      if (world.getComponent(pid, 'projectile').kind === 'cursed_orb') {
+        sawOrb = true;
+      }
+    }
+  }
+
+  assert.equal(sawOrb, true, 'Bruno 3rd ranged combo hit must fire cursed_orb');
+  assert.ok(eHealth.current < 500, 'Bruno ranged projectiles must hit distant enemy 340px away');
+  assert.ok(eCombat.curseTimer > 0, 'Bruno ranged projectiles must apply Curse DoT');
   combatSystem.destroy();
 });
