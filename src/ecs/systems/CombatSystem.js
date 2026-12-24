@@ -7,6 +7,7 @@
 
 import { HEROES } from '../../data/heroes.js';
 import { spawnComicPopup, spawnShockRing, spawnSparks } from '../../factories/VfxFactory.js';
+import { triggerTatianeBossReveal } from './GiAiHelpers.js';
 
 /**
  * Checks axis-aligned overlap between an attack hitbox and a target collider box.
@@ -285,6 +286,10 @@ export class CombatSystem {
       }
 
       if (tHealth.current <= 0) {
+        if (tAi.archetype === 'gi_boss' && !tAi.secondStageTriggered) {
+          triggerTatianeBossReveal(world, targetId, tAi, tTr, tHealth, tCombat, this.i18n);
+          return;
+        }
         tHealth.dead = true;
         let points = tAi.scoreValue + aCombat.comboCount * 15;
         if (aPc) {

@@ -369,7 +369,8 @@
     "giBossSlam": "MANDATORY SOP!",
     "giBossDeploy": "DEPLOYING G.I DRONES!",
     "giBossSweep": "POLICY BARRAGE!",
-    "giBossEnrage": "CRITICAL COMPLIANCE AUDIT!"
+    "giBossEnrage": "CRITICAL COMPLIANCE AUDIT!",
+    "giBossTatianeReveal": "NOW IT'S PERSONAL! TATIANE TAKES OVER!"
   },
   "pets": {
     "gilbert": {
@@ -394,6 +395,7 @@
     "hr_manager": "João Lopes — HR Manager",
     "gi_drone": "G.I Audit Drone",
     "gi_boss": "Unit G.I-9000 — Audit Mech",
+    "gi_boss_tatiane": "Tatiane — G.I Manager",
     "lp_goblin": "LP Blue Goblin",
     "lp_goblin_taunts": {
       "t0": "Nos es mi, es mi hermanos",
@@ -429,6 +431,14 @@
       "q3": "Following standard workflow 4.2.1... time to audit your HP!",
       "q4": "Was that special skill approved in the process governance sync?",
       "q5": "ISO 9001 failed! Initiating automated corrective action!"
+    },
+    "gi_boss_tatiane": {
+      "q0": "YOU BROKE MY MECH?! Now I'm auditing you PERSONALLY!",
+      "q1": "Maximum non-compliance! Escalating this combo to the board!",
+      "q2": "Where is the approved flowchart for hitting a department head?!",
+      "q3": "KPI ruined! Emergency G.I alignment meeting RIGHT NOW!",
+      "q4": "Nobody leaves shift until every hit is documented on the Wiki!",
+      "q5": "I'm reviewing every process... and FAILING ALL OF THEM!"
     }
   },
   "auth": {

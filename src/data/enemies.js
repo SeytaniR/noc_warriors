@@ -255,6 +255,18 @@ export const BOSSES = {
     phases: [{ hpRatio: 0.5, speedMult: 1.22, telegraphMult: 0.82, label: 'enraged' }],
     calloutKey: 'callouts.giBossLaser',
     titleKey: 'enemies.gi_boss',
+    secondStageSheetKey: 'gi_boss_tatiane_sheet',
+    secondStageTitleKey: 'enemies.gi_boss_tatiane',
+    secondStageHpMult: 1.15,
+    secondStageDamageMult: 1.2,
+    secondStageTauntKeys: [
+      'bossTaunts.gi_boss_tatiane.q0',
+      'bossTaunts.gi_boss_tatiane.q1',
+      'bossTaunts.gi_boss_tatiane.q2',
+      'bossTaunts.gi_boss_tatiane.q3',
+      'bossTaunts.gi_boss_tatiane.q4',
+      'bossTaunts.gi_boss_tatiane.q5'
+    ],
     tauntKeys: [
       'bossTaunts.gi_boss.q0',
       'bossTaunts.gi_boss.q1',

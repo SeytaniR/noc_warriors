@@ -363,6 +363,8 @@ export class NocArenaScene {
         prev.hp = e.hp;
         prev.maxHp = e.maxHp;
         prev.activeTauntText = e.activeTauntText || '';
+        prev.sheetKey = e.sheetKey || prev.sheetKey;
+        prev.secondStageTriggered = Boolean(e.secondStageTriggered);
       } else {
         this.remoteEnemies.set(e.id, {
           ...e,
@@ -502,7 +504,9 @@ export class NocArenaScene {
             state: ea.state,
             hp: Math.ceil(eh.current),
             maxHp: eh.max,
-            activeTauntText: ea.activeTauntTimer > 0 ? ea.activeTauntText : ''
+            activeTauntText: ea.activeTauntTimer > 0 ? ea.activeTauntText : '',
+            sheetKey: es.sheetKey,
+            secondStageTriggered: Boolean(ea.secondStageTriggered)
           });
         }
         this.eventBus.emit('net:outCoopEnemies', {

@@ -160,3 +160,58 @@ export function spawnComicPopup(
   );
   return id;
 }
+
+/**
+ * Spawn spinning sprite debris (e.g., blown-off G.I-9000 robot head flying through the air).
+ * @param {import('../ecs/World.js').World} world - Active ECS World.
+ * @param {object} opts - Debris parameters.
+ * @returns {number} Particle entity ID.
+ */
+export function spawnSpriteDebris(
+  world,
+  {
+    x,
+    y,
+    vx = -220,
+    vy = -540,
+    sheetKey,
+    srcX = 0,
+    srcY = 0,
+    srcW = 64,
+    srcH = 64,
+    size = 62,
+    spinRate = -10,
+    life = 1.55
+  }
+) {
+  const id = world.createEntity();
+  world.addComponent(id, 'transform', createTransform({ x, y, facing: 1 }));
+  world.addComponent(
+    id,
+    'physics',
+    createPhysics({
+      vx,
+      vy,
+      gravityScale: 0.9,
+      drag: 0.99
+    })
+  );
+  world.addComponent(
+    id,
+    'particle',
+    createParticle({
+      kind: 'debris',
+      sheetKey,
+      srcX,
+      srcY,
+      srcW,
+      srcH,
+      size,
+      spinRate,
+      angle: 0,
+      life,
+      maxLife: life
+    })
+  );
+  return id;
+}

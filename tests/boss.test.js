@@ -289,6 +289,21 @@ test('End-of-stage spawns drafted boss from BOSSES pool after Stage 1 enemies cl
   world.update(1 / 60);
   world.update(1 / 60);
 
+  // If the drafted boss has a Stage 2 reveal (gi_boss -> Tatiane), finish Stage 2 too
+  if (world.hasComponent(bossEntities[0], 'health')) {
+    world.getComponent(bossEntities[0], 'health').invulnTimer = 0;
+    bus.emit('combat:applyDirectHit', {
+      attackerId: heroId,
+      targetId: bossEntities[0],
+      damage: 9999,
+      knockbackX: 0,
+      knockbackY: 0,
+      heavy: true
+    });
+    world.update(1 / 60);
+    world.update(1 / 60);
+  }
+
   const pc = world.getComponent(heroId, 'playerControl');
   assert.ok(pc.score >= spawnedCfg.scoreValue);
   assert.equal(spawner.stagePhase, 'mentor');

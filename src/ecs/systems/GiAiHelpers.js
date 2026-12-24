@@ -6,9 +6,15 @@
  *   and parabolic audit orb sweeps) for `gi_boss` (Unidade G.I-9000).
  */
 
-import { ENEMIES } from '../../data/enemies.js';
+import { BOSSES, ENEMIES } from '../../data/enemies.js';
 import { spawnEnemy } from '../../factories/EnemyFactory.js';
-import { spawnComicPopup, spawnShockRing, spawnSparks } from '../../factories/VfxFactory.js';
+import {
+  spawnComicPopup,
+  spawnShockRing,
+  spawnSparks,
+  spawnSpriteDebris,
+  spawnVfxBurst
+} from '../../factories/VfxFactory.js';
 import { createPhysics } from '../components/PhysicsComponent.js';
 import { createProjectile } from '../components/ProjectileComponent.js';
 import { createTransform } from '../components/TransformComponent.js';
@@ -107,7 +113,93 @@ export function updateGiDroneAi(world, eid, ai, tr, ph, combat, pTr, dt, i18n) {
 }
 
 /**
- * Execute one of Unidade G.I-9000's 4 automated audit boss patterns.
+ * Trigger the dramatic Stage 2 reveal when `gi_boss` hits 0 HP the first time:
+ * explodes the robot head off into spinning debris, swaps sprite to Tatiane piloting
+ * furiously from the open top cockpit, refills & upgrades boss stats, and unlocks her final kit.
+ */
+export function triggerTatianeBossReveal(world, bossId, ai, tr, health, combat, i18n) {
+  const cfg = BOSSES.gi_boss;
+  ai.secondStageTriggered = true;
+  ai.bossPhase = 2;
+  ai.enragedAnnounced = true;
+  ai.state = 'transforming';
+  ai.stateTimer = 1.45;
+  ai.transformFxTimer = 0.16;
+  ai.slamPending = false;
+  combat.activeHitbox = null;
+
+  health.dead = false;
+  health.invulnTimer = 1.55;
+  health.max = Math.round(health.max * (cfg.secondStageHpMult ?? 1.15));
+  health.current = health.max;
+  combat.baseDamage = Math.round(combat.baseDamage * (cfg.secondStageDamageMult ?? 1.2));
+  ai.scoreValue = Math.round(ai.scoreValue * 1.35);
+
+  const spr = world.getComponent(bossId, 'sprite');
+  if (spr) {
+    spr.sheetKey = cfg.secondStageSheetKey;
+  }
+
+  ai.tauntKeys = [...cfg.secondStageTauntKeys];
+  ai.lastTauntIdx = -1;
+  ai.activeTauntText = '';
+  ai.activeTauntTimer = 0;
+  ai.tauntTimer = 0.72;
+
+  world.eventBus.emit('camera:shake', { amount: 0.78 });
+  world.eventBus.emit('sfx:bombExplode');
+  world.eventBus.emit('sfx:npcAppear');
+
+  // Blow the G.I-9000 robot head straight off into spinning smoking debris!
+  spawnSpriteDebris(world, {
+    x: tr.x,
+    y: tr.y - 196,
+    vx: -tr.facing * 310,
+    vy: -560,
+    sheetKey: 'gi_boss_sheet',
+    srcX: 104,
+    srcY: 8,
+    srcW: 56,
+    srcH: 56,
+    size: 64,
+    spinRate: -tr.facing * 12,
+    life: 1.55
+  });
+
+  spawnVfxBurst(world, {
+    x: tr.x,
+    y: tr.y - 186,
+    vfxFrame: 3,
+    facing: tr.facing,
+    size: 220,
+    life: 0.42
+  });
+  spawnVfxBurst(world, {
+    x: tr.x,
+    y: tr.y - 150,
+    vfxFrame: 0,
+    facing: -tr.facing,
+    size: 200,
+    life: 0.36
+  });
+
+  spawnShockRing(world, tr.x, tr.y - 165, 240, '#ef4444', 0.48);
+  spawnShockRing(world, tr.x, tr.y - 165, 195, '#ffd400', 0.42);
+  spawnShockRing(world, tr.x, tr.y - 165, 150, '#38bdf8', 0.36);
+  spawnSparks(world, tr.x, tr.y - 180, '#ffd400', 18);
+  spawnSparks(world, tr.x, tr.y - 180, '#ef4444', 16);
+  spawnComicPopup(
+    world,
+    tr.x,
+    tr.y - 250,
+    i18n.t('callouts.giBossTatianeReveal'),
+    '#ffd400',
+    28
+  );
+}
+
+/**
+ * Execute one of Unidade G.I-9000 / Tatiane's 4 automated audit boss patterns.
  */
 export function beginGiBossAttack(world, eid, ai, tr, ph, combat, pTr, playerId, pHealth, i18n) {
   const pattern = ai.attackPattern || 'gi_laser_barrage';
@@ -122,7 +214,7 @@ export function beginGiBossAttack(world, eid, ai, tr, ph, combat, pTr, playerId,
       return !oHp.dead && oAi.archetype === 'gi_drone';
     });
 
-    const maxDrones = 3;
+    const maxDrones = phase2 ? 4 : 3;
     const room = maxDrones - existingDrones.length;
     if (room > 0) {
       const count = phase2 ? Math.min(2, room) : 1;
@@ -133,7 +225,18 @@ export function beginGiBossAttack(world, eid, ai, tr, ph, combat, pTr, playerId,
         spawnEnemy(world, 'gi_drone', droneX, droneY, 1, ENEMIES);
         spawnSparks(world, droneX, droneY - 30, '#38bdf8', 12);
       }
-      spawnShockRing(world, tr.x, tr.y - 110, 175, '#38bdf8', 0.38);
+      if (phase2) {
+        // Tatiane covers her drone deployment with 2 aimed high-speed lasers
+        for (const spreadY of [-20, 20]) {
+          _fireLaserBolt(world, eid, muzzleX, muzzleY, pTr.x, pTr.y - 52 + spreadY, {
+            speed: 620,
+            life: 1.5,
+            damage: Math.round(combat.baseDamage * 0.9),
+            radius: 14
+          });
+        }
+      }
+      spawnShockRing(world, tr.x, tr.y - 110, phase2 ? 205 : 175, phase2 ? '#ff2e63' : '#38bdf8', 0.38);
       world.eventBus.emit('sfx:spawnAgent');
       spawnComicPopup(
         world,
@@ -150,24 +253,37 @@ export function beginGiBossAttack(world, eid, ai, tr, ph, combat, pTr, playerId,
 
   if (pattern === 'gi_protocol_slam') {
     ai.stateTimer = 0.42;
-    ph.vx = tr.facing * (phase2 ? 490 : 420);
+    ph.vx = tr.facing * (phase2 ? 530 : 420);
     ph.vy = -190;
     ph.grounded = false;
 
-    spawnShockRing(world, tr.x, tr.y - 46, 195, '#ef4444', 0.44);
-    spawnSparks(world, tr.x, tr.y - 46, '#38bdf8', 16);
+    const slamRadius = phase2 ? 225 : 195;
+    spawnShockRing(world, tr.x, tr.y - 46, slamRadius, phase2 ? '#ff2e63' : '#ef4444', 0.44);
+    spawnSparks(world, tr.x, tr.y - 46, phase2 ? '#ffd400' : '#38bdf8', phase2 ? 20 : 16);
     world.eventBus.emit('sfx:bombExplode');
-    world.eventBus.emit('camera:shake', { amount: 0.44 });
+    world.eventBus.emit('camera:shake', { amount: phase2 ? 0.56 : 0.44 });
     spawnComicPopup(
       world,
       tr.x,
       tr.y - 205,
       i18n.t('callouts.giBossSlam'),
-      '#ef4444',
+      phase2 ? '#ff2e63' : '#ef4444',
       26
     );
 
-    if (!pHealth.dead && Math.abs(pTr.x - tr.x) <= 195 && Math.abs(pTr.y - tr.y) <= 95) {
+    if (phase2) {
+      // Tatiane Final Boss slam shoots twin ground-skimming lasers left & right!
+      for (const dir of [-1, 1]) {
+        _fireLaserBolt(world, eid, tr.x + dir * 40, tr.y - 46, tr.x + dir * 200, tr.y - 46, {
+          speed: 620,
+          life: 1.35,
+          damage: Math.round(combat.baseDamage * 0.9),
+          radius: 15
+        });
+      }
+    }
+
+    if (!pHealth.dead && Math.abs(pTr.x - tr.x) <= slamRadius && Math.abs(pTr.y - tr.y) <= 95) {
       world.eventBus.emit('combat:applyDirectHit', {
         attackerId: eid,
         targetId: playerId,
@@ -182,8 +298,8 @@ export function beginGiBossAttack(world, eid, ai, tr, ph, combat, pTr, playerId,
 
   if (pattern === 'gi_audit_sweep') {
     ai.stateTimer = 0.38;
-    const count = phase2 ? 6 : 4;
-    const baseSpeedX = phase2 ? 320 : 265;
+    const count = phase2 ? 7 : 4;
+    const baseSpeedX = phase2 ? 350 : 265;
     for (let i = 0; i < count; i++) {
       const spreadFrac = (i / Math.max(1, count - 1)) * 2 - 1;
       const vx = tr.facing * (180 + Math.abs(spreadFrac) * baseSpeedX) + spreadFrac * 150;
@@ -226,14 +342,14 @@ export function beginGiBossAttack(world, eid, ai, tr, ph, combat, pTr, playerId,
     return;
   }
 
-  // Default / gi_laser_barrage (3 lasers Phase 1, 5 lasers Phase 2)
+  // Default / gi_laser_barrage (3 lasers Stage 1, 5 high-speed lasers Stage 2 Tatiane)
   ai.stateTimer = 0.34;
   ph.vx = -tr.facing * 95;
   const aimX = pTr.x - muzzleX;
   const aimY = pTr.y - 52 - muzzleY;
   const baseAngle = Math.atan2(aimY, aimX || tr.facing);
-  const spreads = phase2 ? [-0.28, -0.14, 0, 0.14, 0.28] : [-0.18, 0, 0.18];
-  const speed = phase2 ? 620 : 570;
+  const spreads = phase2 ? [-0.32, -0.16, 0, 0.16, 0.32] : [-0.18, 0, 0.18];
+  const speed = phase2 ? 660 : 570;
 
   for (const offset of spreads) {
     const ang = baseAngle + offset;
@@ -246,8 +362,8 @@ export function beginGiBossAttack(world, eid, ai, tr, ph, combat, pTr, playerId,
       muzzleY + Math.sin(ang) * 100,
       {
         speed,
-        life: 1.55,
-        damage: Math.round(combat.baseDamage * 0.88),
+        life: phase2 ? 1.65 : 1.55,
+        damage: phase2 ? combat.baseDamage : Math.round(combat.baseDamage * 0.88),
         radius: 14
       }
     );

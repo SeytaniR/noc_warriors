@@ -303,11 +303,15 @@ export class RenderSystem {
         if (ai.archetype === 'hr_manager') {
           ctx.shadowColor = ai.bossPhase === 2 ? '#ec4899' : '#06b6d4';
         } else if (ai.archetype === 'gi_boss') {
-          ctx.shadowColor = ai.bossPhase === 2 ? '#ef4444' : '#38bdf8';
+          ctx.shadowColor = ai.secondStageTriggered
+            ? '#ff2e63'
+            : ai.bossPhase === 2
+              ? '#ef4444'
+              : '#38bdf8';
         } else {
           ctx.shadowColor = ai.bossPhase === 2 ? '#ff3b30' : '#ffd400';
         }
-        ctx.shadowBlur = ai.bossPhase === 2 ? 24 : 16;
+        ctx.shadowBlur = ai.secondStageTriggered ? 28 : ai.bossPhase === 2 ? 24 : 16;
       } else if (ai && ai.archetype === 'gi_drone') {
         ctx.shadowColor = '#ef4444';
         ctx.shadowBlur = 14;
@@ -407,11 +411,16 @@ export class RenderSystem {
           ctx.strokeStyle = '#ffd400';
           ctx.lineWidth = 2;
           ctx.strokeRect(bx - 2, by - 2, barW + 4, barH + 4);
-          ctx.fillStyle = '#dc2626';
+          ctx.fillStyle =
+            ai.archetype === 'gi_boss' && ai.secondStageTriggered ? '#ff2e63' : '#dc2626';
           ctx.fillRect(bx, by, barW * Math.max(0, health.current / health.max), barH);
 
           // Localized Boss nameplate above HP bar
-          const title = this.i18n?.t(`enemies.${ai.archetype}`) ?? 'BOSS';
+          const titleKey =
+            ai.archetype === 'gi_boss' && ai.secondStageTriggered
+              ? 'enemies.gi_boss_tatiane'
+              : `enemies.${ai.archetype}`;
+          const title = this.i18n?.t(titleKey) ?? 'BOSS';
           ctx.save();
           ctx.font = '900 13px Impact, "Arial Black", sans-serif';
           ctx.textAlign = 'center';
@@ -1255,6 +1264,26 @@ export class RenderSystem {
         ctx.beginPath();
         ctx.arc(tr.x, tr.y, radius, 0, Math.PI * 2);
         ctx.stroke();
+      } else if (p.kind === 'debris') {
+        const sheet = this.assets.get(p.sheetKey);
+        if (sheet) {
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 0.3));
+          ctx.translate(tr.x, tr.y);
+          ctx.rotate(p.angle || 0);
+          ctx.shadowColor = '#ef4444';
+          ctx.shadowBlur = 12;
+          ctx.drawImage(
+            sheet,
+            p.srcX,
+            p.srcY,
+            p.srcW,
+            p.srcH,
+            -p.size * 0.5,
+            -p.size * 0.5,
+            p.size,
+            p.size
+          );
+        }
       } else if (p.kind === 'text') {
         ctx.font = `900 ${p.size}px Impact, "Arial Black", sans-serif`;
         ctx.textAlign = 'center';
@@ -1281,7 +1310,12 @@ export class RenderSystem {
         ? BOSSES[enemy.archetype]
         : (ENEMIES[enemy.archetype] ?? EVENT_ENEMIES[enemy.archetype]);
       if (!cfg) continue;
-      const sheet = this.assets.get(cfg.sheetKey);
+      const sheetKey =
+        enemy.sheetKey ||
+        (enemy.isBoss && enemy.archetype === 'gi_boss' && enemy.secondStageTriggered
+          ? 'gi_boss_tatiane_sheet'
+          : cfg.sheetKey);
+      const sheet = this.assets.get(sheetKey);
       if (!sheet) continue;
 
       const drawW = cfg.sprite.drawWidth;
@@ -1320,8 +1354,24 @@ export class RenderSystem {
         ctx.strokeStyle = '#ffd400';
         ctx.lineWidth = 2;
         ctx.strokeRect(bx - 2, by - 2, barW + 4, barH + 4);
-        ctx.fillStyle = '#dc2626';
+        ctx.fillStyle =
+          enemy.archetype === 'gi_boss' && enemy.secondStageTriggered ? '#ff2e63' : '#dc2626';
         ctx.fillRect(bx, by, barW * Math.max(0, enemy.hp / Math.max(1, enemy.maxHp)), barH);
+
+        const titleKey =
+          enemy.archetype === 'gi_boss' && enemy.secondStageTriggered
+            ? 'enemies.gi_boss_tatiane'
+            : `enemies.${enemy.archetype}`;
+        const title = this.i18n?.t(titleKey) ?? 'BOSS';
+        ctx.save();
+        ctx.font = '900 13px Impact, "Arial Black", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#06080f';
+        ctx.fillStyle = '#ffd400';
+        ctx.strokeText(title.toUpperCase(), enemy.x, by - 7);
+        ctx.fillText(title.toUpperCase(), enemy.x, by - 7);
+        ctx.restore();
 
         if (enemy.activeTauntText) {
           this._drawBossSpeechBubble(ctx, enemy.x, by - 34, enemy.activeTauntText, 1);
@@ -1350,7 +1400,12 @@ export class RenderSystem {
 
     for (const peer of mp.remotePlayers) {
       const cfg = HEROES[peer.heroId] ?? HEROES.cledenir;
-      const sheet = this.assets.get(cfg.sheetKey);
+      const sheetKey =
+        enemy.sheetKey ||
+        (enemy.isBoss && enemy.archetype === 'gi_boss' && enemy.secondStageTriggered
+          ? 'gi_boss_tatiane_sheet'
+          : cfg.sheetKey);
+      const sheet = this.assets.get(sheetKey);
       if (!sheet) continue;
 
       const drawW = cfg.sprite.drawWidth;

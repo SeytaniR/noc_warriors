@@ -104,13 +104,12 @@ export class AiSystem {
         continue;
       }
 
-      // Trigger Boss Phase 2 Enrage at <= 50% HP
+      // Trigger Boss Phase 2 Enrage at <= 50% HP (`gi_boss` transitions exclusively at 0 HP -> Tatiane reveal)
       if (
         ai.isBoss &&
         (ai.archetype === 'field_supervisor' ||
           ai.archetype === 'sales_supervisor' ||
-          ai.archetype === 'hr_manager' ||
-          ai.archetype === 'gi_boss') &&
+          ai.archetype === 'hr_manager') &&
         ai.bossPhase === 1 &&
         health.current / Math.max(1, health.max) <= 0.5
       ) {
@@ -213,9 +212,25 @@ export class AiSystem {
           ? ai.archetype === 'sales_supervisor'
             ? 1.2
             : ai.archetype === 'gi_boss'
-              ? 1.22
+              ? 1.28
               : 1.18
           : 1;
+
+      if (ai.state === 'transforming') {
+        ph.vx *= 0.75;
+        ai.stateTimer -= dt;
+        ai.transformFxTimer = (ai.transformFxTimer ?? 0) - dt;
+        if (ai.transformFxTimer <= 0) {
+          ai.transformFxTimer = 0.18;
+          spawnSparks(world, tr.x, tr.y - 175, Math.random() < 0.5 ? '#ffd400' : '#ff2e63', 8);
+          spawnShockRing(world, tr.x, tr.y - 165, 115, '#ff2e63', 0.25);
+        }
+        if (ai.stateTimer <= 0) {
+          ai.state = 'chase';
+          ai.rangedSnipeCooldown = 0.25;
+        }
+        continue;
+      }
 
       if (ai.state === 'hurt') {
         ai.stateTimer -= dt;
@@ -271,8 +286,8 @@ export class AiSystem {
             ai.attackPattern = patterns[ai.patternIndex % patterns.length];
             ai.patternIndex += 1;
             ai.stateTimer = Math.max(
-              0.32,
-              ai.telegraphDuration * (ai.bossPhase === 2 ? 0.82 : 1)
+              0.28,
+              ai.telegraphDuration * (ai.bossPhase === 2 ? 0.76 : 1)
             );
           } else {
             ai.attackPattern = 'default';
@@ -287,7 +302,11 @@ export class AiSystem {
         ) {
           // Every boss applies long-range projectile pressure when player kites far away
           ai.state = 'telegraph';
-          ai.rangedSnipeCooldown = ai.bossPhase === 2 ? 1.5 : 2.2;
+          ai.rangedSnipeCooldown = ai.bossPhase === 2
+            ? ai.archetype === 'gi_boss'
+              ? 1.35
+              : 1.5
+            : 2.2;
           if (ai.archetype === 'field_supervisor') {
             ai.attackPattern = 'cone_toss';
           } else if (ai.archetype === 'sales_supervisor') {
@@ -321,7 +340,10 @@ export class AiSystem {
         if (ai.stateTimer <= 0) {
           combat.activeHitbox = null;
           ai.state = 'recover';
-          ai.stateTimer = ai.recoverDuration;
+          ai.stateTimer =
+            ai.archetype === 'gi_boss' && ai.bossPhase === 2
+              ? ai.recoverDuration * 0.78
+              : ai.recoverDuration;
         }
       } else if (ai.state === 'recover') {
         ph.vx *= 0.8;

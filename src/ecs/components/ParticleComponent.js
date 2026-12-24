@@ -25,7 +25,14 @@ export function createParticle({
   color = '#ffd400',
   vfxFrame = 0,
   text = '',
-  additive = false
+  additive = false,
+  sheetKey = null,
+  srcX = 0,
+  srcY = 0,
+  srcW = 0,
+  srcH = 0,
+  spinRate = 0,
+  angle = 0
 } = {}) {
   return {
     kind,
@@ -35,6 +42,13 @@ export function createParticle({
     color,
     vfxFrame,
     text,
-    additive
+    additive,
+    sheetKey,
+    srcX,
+    srcY,
+    srcW,
+    srcH,
+    spinRate,
+    angle
   };
 }

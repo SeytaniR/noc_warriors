@@ -82,9 +82,9 @@
 7. **Drone Auditor G.I (`gi_drone` — Pool `ENEMIES`):**
    - Drone voador automatizado (`gravityScale: 0`) do setor **Gestão Inteligente (G.I)** equipado com sensor laser.
    - **Função Evasiva/Sniping:** flutua acima da arena, **foge e sobe** quando o jogador se aproxima (`fleeRange: 230px`) e dispara lasers `gi_laser` de longo alcance (`440px`), sendo ágil e incômodo para abater.
-8. **Unidade G.I-9000 — Robô Auditor (`gi_boss` — Chefe 4 da Pool `BOSSES`):**
-   - Android corporativo gigante do setor **Gestão Inteligente (G.I)** (`224px`, HP `390`, dano `25`, `1050` base) com visor vermelho, canhão laser no braço e escudo holográfico de checklist ISO/POP.
-   - **Padrões de Ataque:** alterna entre *Raio ISO 9001 (`gi_laser_barrage`)* (rajada miradada de 3/5 lasers), *Padrão Forçado (`gi_protocol_slam`)* (investida propulsada + onda sísmica), *Subindo Drones G.I (`gi_drone_deploy`)* (implanta drones voadores `gi_drone`) e *Chuva de POPs (`gi_audit_sweep`)* (arco de esferas de auditoria), entrando em **Fase 2 (Auditoria Geral Nível 5)** aos 50% de HP com 6 frases irônicas de burocracia corporativa em batalha.
+8. **Unidade G.I-9000 → Tatiane — Gestora do G.I (`gi_boss` — Chefe 4 em 2 Etapas na Pool `BOSSES`):**
+   - **Etapa 1:** Android corporativo gigante do setor **Gestão Inteligente (G.I)** (`224px`, HP `390`, dano `25`, `1050` base) com visor vermelho, canhão laser no braço e escudo holográfico de checklist ISO/POP.
+   - **Etapa 2 (Boss Final — Revelação no Cockpit!):** Ao cair a `0 HP` pela primeira vez, o robô **explode e a cabeça sai voando** (`debris` girando com fumaça!), revelando **Tatiane (Gestora do G.I)** enfurecida no topo do cockpit aberto (`gi_boss_tatiane_sheet.png`). A barra de vida recarrega mais forte (`+15%` HP, `+20%` dano, `+35%` pontos SLA) e seu kit evolui: `5` lasers rápidos em `gi_laser_barrage`, **2 lasers rasteiros** no `gi_protocol_slam`, até `4` drones + `2` lasers de cobertura no `gi_drone_deploy`, `7` orbes em `gi_audit_sweep` e **6 falas furiosas de auditoria/RNC/diretoria**.
 
 ---
 

@@ -369,7 +369,8 @@
     "giBossSlam": "¡ESTÁNDAR FORZADO!",
     "giBossDeploy": "¡DESPLEGANDO DRONES G.I!",
     "giBossSweep": "¡LLUVIA DE PROCESOS!",
-    "giBossEnrage": "¡AUDITORÍA CRÍTICA NIVEL 5!"
+    "giBossEnrage": "¡AUDITORÍA CRÍTICA NIVEL 5!",
+    "giBossTatianeReveal": "¡AHORA ES PERSONAL! ¡TATIANE AL MANDO!"
   },
   "pets": {
     "gilbert": {
@@ -394,6 +395,7 @@
     "hr_manager": "João Lopes — Gestor de RRHH",
     "gi_drone": "Dron Auditor G.I",
     "gi_boss": "Unidad G.I-9000 — Robot Auditor",
+    "gi_boss_tatiane": "Tatiane — Gestora de G.I",
     "lp_goblin": "Duende Azul de LP",
     "lp_goblin_taunts": {
       "t0": "Nos es mi, es mi hermanos",
@@ -429,6 +431,14 @@
       "q3": "Siguiendo el flujo estándar 4.2.1... ¡hora de auditar tu HP!",
       "q4": "¿Ese golpe fue aprobado en el comité de procesos?",
       "q5": "¡ISO 9001 reprobada! ¡Iniciando corrección automatizada!"
+    },
+    "gi_boss_tatiane": {
+      "q0": "¡¿ROMPIERON MI ROBOT?! ¡Ahora los audito YO MISMA!",
+      "q1": "¡No conformidad máxima! ¡Voy a escalar esto a la directiva!",
+      "q2": "¡¿Dónde está el flujograma aprobado para golpear a una jefa?!",
+      "q3": "¡KPI arruinado! ¡Reunión urgente con G.I AHORA!",
+      "q4": "¡Nadie sale del turno hasta documentar cada golpe en la Wiki!",
+      "q5": "¡Voy a revisar cada proceso... y REPROBARLOS TODOS!"
     }
   },
   "auth": {

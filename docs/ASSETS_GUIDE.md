@@ -87,7 +87,7 @@ python scripts/process_sprites.py
 
 ---
 
-## 5. Inventário Oficial de Assets (`assets/` — 30 PNGs)
+## 5. Inventário Oficial de Assets (`assets/` — 31 PNGs)
 
 | Arquivo | Dimensão | Tipo | Personagem / Uso |
 | --- | --- | --- | --- |
@@ -109,7 +109,8 @@ python scripts/process_sprites.py
 | `hr_manager_sheet.png` | `512x512` | Boss 3 | João Lopes — Gestor de RH (Martelo-Carimbo Gigante + Blazer Naval) |
 | `lp_goblin_sheet.png` | `512x512` | Evento Aleatório | Duende Azul da LP Internet (Moletom Azul Royal com Logo LP + BGP Roubado) |
 | `gi_drone_sheet.png` | `512x512` | Inimigo 4 | Drone Auditor G.I (Drone Voador Evasivo Ranged do Setor G.I) |
-| `gi_boss_sheet.png` | `512x512` | Boss 4 | Unidade G.I-9000 — Robô Auditor (Android Gigante + Escudo ISO/POP) |
+| `gi_boss_sheet.png` | `512x512` | Boss 4 (Etapa 1) | Unidade G.I-9000 — Robô Auditor (Android Gigante + Escudo ISO/POP) |
+| `gi_boss_tatiane_sheet.png` | `512x512` | Boss 4 (Etapa 2) | Tatiane — Gestora do G.I pilotando o robô sem cabeça (cockpit aberto) |
 | `vfx_sheet.png` | `512x512` | VFX | Impactos, cortes e explosões HQ |
 | `noc_arena_bg.png` | `1280x720` | Cenário | Sala de Servidores do NOC (RL NET) |
 
