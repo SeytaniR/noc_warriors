@@ -98,7 +98,11 @@ export class ModalController {
     const cEl = document.getElementById('go-combo');
     if (subEl) {
       subEl.textContent = this.i18n.t(
-        reason === 'bgp_lost' ? 'lpEvent.gameOverSubtitle' : 'modals.gameOverSubtitle'
+        reason === 'bgp_lost'
+          ? 'lpEvent.gameOverSubtitle'
+          : reason === 'megachips_lost'
+            ? 'megachipsEvent.gameOverSubtitle'
+            : 'modals.gameOverSubtitle'
       );
     }
     if (wEl) wEl.textContent = String(Math.max(1, wave));

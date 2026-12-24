@@ -370,7 +370,12 @@
     "giBossDeploy": "SUBINDO DRONES G.I!",
     "giBossSweep": "CHUVA DE POPs!",
     "giBossEnrage": "AUDITORIA GERAL NÍVEL 5!",
-    "giBossTatianeReveal": "AGORA É PESSOAL! TATIANE ASSUMIU!"
+    "giBossTatianeReveal": "AGORA É PESSOAL! TATIANE ASSUMIU!",
+    "megachipsStart": "CHAMADO URGENTE: MEGACHIPS!",
+    "megachipsCatch": "PONG!",
+    "megachipsDrop": "TIMEOUT!",
+    "megachipsWon": "MEGACHIPS RESOLVIDO! (+550 SLA)",
+    "megachipsLost": "MEGACHIPS CANCELOU! (>25% PERDA)"
   },
   "pets": {
     "gilbert": {
@@ -502,6 +507,18 @@
     "bgpPedestalLabel": "BGP RL NET",
     "timerLabel": "TEMPO",
     "gameOverSubtitle": "O Duende Azul da LP fugiu com o BGP e exportou nosso AS pro mundo inteiro!"
+  },
+  "megachipsEvent": {
+    "bannerTitle": "CHAMADO URGENTE: CLIENTE MEGACHIPS",
+    "lossLabel": "PERDA: {pct}% / 25%",
+    "caughtLabel": "OK: {caught}/{total}",
+    "gameOverSubtitle": "A perda de pacotes da Megachips passou de 25% e o cliente cancelou o contrato!",
+    "quotes": {
+      "q0": "Meu ping tá oscilando do nada! Se não resolver, vou cancelar!",
+      "q1": "25% de perda de pacote! Abre prioridade máxima ou cancelo hoje!",
+      "q2": "Chamado URGENTE: meu sistema tá caindo toda hora!",
+      "q3": "Não dá pra trabalhar assim! Vou mudar de provedor!"
+    }
   },
   "maps": {
     "noc_datacenter": {

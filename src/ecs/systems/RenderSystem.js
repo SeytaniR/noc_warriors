@@ -9,6 +9,7 @@ import { HEROES } from '../../data/heroes.js';
 import { PETS, DEFAULT_PET_ID } from '../../data/pets.js';
 import { BOSSES, ENEMIES, EVENT_ENEMIES } from '../../data/enemies.js';
 import { ArenaBackgroundRenderer } from './ArenaBackgroundRenderer.js';
+import { drawMegachipsOverlay, drawMegachipsPackets } from './MegachipsOverlayRenderer.js';
 
 const CELL_SIZE = 256;
 
@@ -69,12 +70,14 @@ export class RenderSystem {
     this._drawAgentDrones(world, ctx);
     this._drawBadiscoCables(world, ctx);
     this._drawProjectiles(world, ctx);
+    drawMegachipsPackets(world, ctx, this.arena, this.elapsed);
     this._drawParticles(world, ctx);
 
     ctx.restore();
 
     this._drawMultiplayerOverlay(world, ctx, width);
     this._drawLpEventOverlay(world, ctx, width);
+    drawMegachipsOverlay(world, ctx, width, this.i18n);
   }
 
   /**

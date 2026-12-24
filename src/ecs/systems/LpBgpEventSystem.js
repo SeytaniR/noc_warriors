@@ -166,7 +166,9 @@ export class LpBgpEventSystem {
     if (pHealth.dead) return;
 
     if (this.state === 'inactive') {
+      const otherEventActive = Boolean(world.resources?.megachipsEvent?.active);
       if (
+        !otherEventActive &&
         this.waveSystem.stagePhase === 'enemies' &&
         !this.waveSystem.awaitingMentor &&
         !this.waveSystem.pausedByEvent &&

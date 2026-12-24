@@ -67,6 +67,8 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
 
 - **`src/ecs/systems/`**
   - `AiSystem.js` + `GiAiHelpers.js`: máquina de estados dos inimigos terrestres, drones voadores evasivos (`gi_drone`) e 4 chefes com múltiplos padrões e Fase 2.
+  - `LpBgpEventSystem.js`: evento aleatório do Duende Azul da LP Internet (pausa waves, perseguição de 30s pelo BGP).
+  - `MegachipsPingEventSystem.js` + `MegachipsOverlayRenderer.js`: evento aleatório do Cliente Megachips (pacotes ICMP `PING` caindo com oscilação, limite de `25%` de perda e monitor HUD dedicado), mutuamente exclusivo com `LpBgpEventSystem` via `world.resources`.
 
 - **`src/audio/` (Web Audio API + Vozes & Trilhas MP3)**
   - `AudioEngine.js`, `SfxSynth.js` (SFX 100% procedurais), `VoiceManager.js` (28 falas em inglês sem sobreposição), `MusicSynth.js` (trilhas `menu_theme.mp3` / `battle_theme.mp3` com ducking + chimes procedurais de Hold Music).

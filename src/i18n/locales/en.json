@@ -370,7 +370,12 @@
     "giBossDeploy": "DEPLOYING G.I DRONES!",
     "giBossSweep": "POLICY BARRAGE!",
     "giBossEnrage": "CRITICAL COMPLIANCE AUDIT!",
-    "giBossTatianeReveal": "NOW IT'S PERSONAL! TATIANE TAKES OVER!"
+    "giBossTatianeReveal": "NOW IT'S PERSONAL! TATIANE TAKES OVER!",
+    "megachipsStart": "URGENT TICKET: MEGACHIPS!",
+    "megachipsCatch": "PONG!",
+    "megachipsDrop": "TIMEOUT!",
+    "megachipsWon": "MEGACHIPS RESOLVED! (+550 SLA)",
+    "megachipsLost": "MEGACHIPS CANCELED! (>25% LOSS)"
   },
   "pets": {
     "gilbert": {
@@ -502,6 +507,18 @@
     "bgpPedestalLabel": "RL NET BGP",
     "timerLabel": "TIME",
     "gameOverSubtitle": "The LP Blue Goblin escaped with RL NET's BGP and leaked our AS globally!"
+  },
+  "megachipsEvent": {
+    "bannerTitle": "URGENT TICKET: MEGACHIPS CLIENT",
+    "lossLabel": "LOSS: {pct}% / 25%",
+    "caughtLabel": "OK: {caught}/{total}",
+    "gameOverSubtitle": "Megachips packet loss exceeded 25% and the client canceled their contract!",
+    "quotes": {
+      "q0": "My ping keeps spiking out of nowhere! Fix it or I'm canceling!",
+      "q1": "25% packet loss! Escalate this right now or I cancel today!",
+      "q2": "URGENT ticket: our system keeps dropping nonstop!",
+      "q3": "Impossible to work like this! Moving to another ISP!"
+    }
   },
   "maps": {
     "noc_datacenter": {
