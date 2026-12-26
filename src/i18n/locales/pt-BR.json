@@ -375,7 +375,11 @@
     "megachipsCatch": "PONG!",
     "megachipsDrop": "TIMEOUT!",
     "megachipsWon": "MEGACHIPS RESOLVIDO! (+550 SLA)",
-    "megachipsLost": "MEGACHIPS CANCELOU! (>25% PERDA)"
+    "megachipsLost": "MEGACHIPS CANCELOU! (>25% PERDA)",
+    "cabeloPortal": "PORTAL: BAR DO CABELO!",
+    "cabeloFull": "SALGADO MILAGROSO! 100% HP!",
+    "cabeloSick": "DOR DE BARRIGA! (50% HP / LENTO)",
+    "cabeloDead": "INTOXICAÇÃO ALIMENTAR!"
   },
   "pets": {
     "gilbert": {
@@ -518,6 +522,37 @@
       "q1": "25% de perda de pacote! Abre prioridade máxima ou cancelo hoje!",
       "q2": "Chamado URGENTE: meu sistema tá caindo toda hora!",
       "q3": "Não dá pra trabalhar assim! Vou mudar de provedor!"
+    }
+  },
+  "cabelo": {
+    "portalText": "UMA FENDA SE ABRIU... BAR DO CABELO (MUNDO INVERTIDO)",
+    "name": "CABELO",
+    "epithet": "KING DOG • MUNDO INVERTIDO",
+    "onceTag": "ÚLTIMA CHANCE (1×)",
+    "chooseTitle": "TRÊS SALGADOS IDÊNTICOS POR R$ 8 — ESCOLHA SEU DESTINO!",
+    "snackName": "SALGADO #{num}",
+    "priceTag": "R$ {price},00",
+    "mysteryHint": "PROCEDÊNCIA: ???",
+    "gameOverSubtitle": "Intoxicação alimentar no Bar do Cabelo! O salgado de R$ 8 venceu o plantão...",
+    "quotes": {
+      "q0": "Caiu no Mundo Invertido, campeão? Oito conto o salgado, saiu agora!",
+      "q1": "É o famoso Bar do Cabelo! Escolhe um aí e confia na maionese caseira!",
+      "q2": "Última saída antes do Link Down: três salgados iguais, só R$ 8 cada!",
+      "q3": "Se não matar a fome, mata outra coisa... brincadeira, tá fresquinho!"
+    },
+    "outcomes": {
+      "full_heal": {
+        "title": "SALGADO MILAGROSO! 100% HP!",
+        "desc": "Estava fresquinho! Sinal restaurado em 100% — voltando pro combate!"
+      },
+      "stomach_ache": {
+        "title": "DOR DE BARRIGA!",
+        "desc": "Volta com 50% do Sinal e movimento mais lento por 22s!"
+      },
+      "food_poisoning": {
+        "title": "INTOXICAÇÃO ALIMENTAR!",
+        "desc": "A maionese de ontem venceu... Game Over imediato!"
+      }
     }
   },
   "maps": {

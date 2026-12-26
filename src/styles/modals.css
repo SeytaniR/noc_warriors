@@ -1432,3 +1432,403 @@ html[data-layout-mode='mobile-landscape'] .title-footer .comic-btn {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================================
+   Bar do Cabelo (King Dog) — Stranger Things Upside Down Portal & Modal
+   ========================================================================= */
+
+.cabelo-portal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(circle at center, rgba(24, 4, 16, 0.85), rgba(4, 2, 10, 0.96));
+  pointer-events: all;
+}
+
+.cabelo-portal-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 15%, rgba(190, 18, 60, 0.45) 75%, #090108 100%);
+  animation: cabeloPulseBg 0.55s ease-in-out infinite alternate;
+}
+
+.cabelo-portal-rift {
+  position: relative;
+  width: 24px;
+  height: 82dvh;
+  transform: scale(0.08, 0.04) rotate(-4deg);
+  filter: drop-shadow(0 0 26px #e11d48) drop-shadow(0 0 64px #ff2e63);
+}
+
+.cabelo-portal-core {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    48% 0%, 62% 8%, 54% 18%, 78% 28%, 68% 40%, 96% 50%, 72% 62%, 86% 74%,
+    56% 84%, 64% 94%, 49% 100%, 34% 92%, 42% 80%, 16% 69%, 30% 58%, 4% 48%,
+    28% 36%, 14% 24%, 40% 14%
+  );
+  background:
+    radial-gradient(ellipse at center, rgba(255, 46, 99, 0.35) 0%, rgba(9, 1, 14, 0.85) 70%),
+    url('../../assets/kingdog_upside_down.png') center center / cover no-repeat;
+  box-shadow: inset 0 0 56px #020007, 0 0 44px rgba(255, 46, 99, 0.95);
+  border: none;
+}
+
+.cabelo-portal-core::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 46, 99, 0.72) 0%,
+    transparent 16%,
+    transparent 84%,
+    rgba(255, 46, 99, 0.72) 100%
+  );
+  mix-blend-mode: screen;
+}
+
+.cabelo-portal-overlay.is-opening .cabelo-portal-rift {
+  animation: cabeloRiftTear 1.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cabelo-portal-text {
+  position: relative;
+  z-index: 2;
+  margin-top: 18px;
+  padding: 6px 16px;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.8vw, 1.65rem);
+  letter-spacing: 0.08em;
+  color: #fda4af;
+  text-shadow: 0 0 18px #e11d48, 3px 3px 0 #06080f;
+  text-align: center;
+  animation: cabeloPulseBg 0.45s infinite alternate;
+}
+
+@keyframes cabeloRiftTear {
+  0% {
+    width: 12px;
+    transform: scale(0.12, 0.05) rotate(-8deg);
+    opacity: 0;
+  }
+  28% {
+    width: 34px;
+    transform: scale(1, 0.85) rotate(-4deg);
+    opacity: 1;
+  }
+  72% {
+    width: min(70vw, 440px);
+    transform: scale(1, 1.05) rotate(-1deg);
+    opacity: 1;
+  }
+  100% {
+    width: 125vw;
+    height: 125dvh;
+    transform: scale(1.2, 1.2) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes cabeloPulseBg {
+  from { opacity: 0.78; }
+  to { opacity: 1; }
+}
+
+.cabelo-modal {
+  z-index: 96;
+  overflow: hidden;
+  padding: clamp(6px, 1.4dvh, 16px);
+  align-items: flex-end;
+  padding-bottom: clamp(14px, 4.5dvh, 42px);
+}
+
+.cabelo-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(11, 4, 18, 0.12) 0%, rgba(11, 4, 18, 0.42) 52%, rgba(8, 2, 12, 0.88) 100%),
+    url('../../assets/kingdog_upside_down.png') center 22% / cover no-repeat;
+  filter: saturate(1.22) contrast(1.06);
+  z-index: 0;
+}
+
+.cabelo-spores {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.cabelo-spore {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(254, 205, 211, 0.75);
+  box-shadow: 0 0 8px #f43f5e;
+  animation: cabeloFloatSpore 6s linear infinite;
+}
+
+@keyframes cabeloFloatSpore {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  20% { opacity: 0.9; }
+  80% { opacity: 0.7; }
+  100% { transform: translateY(-90px) translateX(26px); opacity: 0; }
+}
+
+.cabelo-card {
+  position: relative;
+  z-index: 2;
+  width: min(95vw, 760px);
+  max-height: 94dvh;
+  background: rgba(14, 7, 22, 0.86);
+  border: 4px solid #06080f;
+  box-shadow:
+    0 0 0 2px #e11d48,
+    0 0 38px rgba(225, 29, 72, 0.55),
+    8px 8px 0 #06080f;
+  padding: clamp(10px, 1.8dvh, 18px) clamp(12px, 2.2vw, 22px);
+  backdrop-filter: blur(2px);
+}
+
+.cabelo-header {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.8vw, 16px);
+  margin-bottom: clamp(8px, 1.4dvh, 14px);
+}
+
+.cabelo-portrait {
+  width: clamp(68px, 13dvh, 108px);
+  height: clamp(68px, 13dvh, 108px);
+  object-fit: cover;
+  border-radius: 12px;
+  border: 3.5px solid #e11d48;
+  box-shadow: 0 0 18px rgba(225, 29, 72, 0.6), 4px 4px 0 #06080f;
+  flex-shrink: 0;
+}
+
+.cabelo-bubble {
+  flex: 1;
+  background: rgba(25, 11, 34, 0.92);
+  border: 3px solid #06080f;
+  border-radius: 12px;
+  padding: clamp(8px, 1.2dvh, 12px) clamp(10px, 1.6vw, 14px);
+  box-shadow: inset 0 0 0 1.5px rgba(244, 63, 94, 0.45), 3px 3px 0 #06080f;
+  text-align: left;
+}
+
+.cabelo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 4px;
+}
+
+.cabelo-meta strong {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 2.2vw, 1.28rem);
+  color: #ffd400;
+  text-shadow: 2px 2px 0 #06080f;
+}
+
+.cabelo-epithet {
+  font-size: clamp(0.66rem, 1.3vw, 0.78rem);
+  font-weight: 800;
+  color: #fda4af;
+}
+
+.cabelo-once-tag {
+  margin-left: auto;
+  background: #e11d48;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: clamp(0.58rem, 1.1vw, 0.68rem);
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 2px solid #06080f;
+}
+
+.cabelo-quote {
+  margin: 0;
+  font-size: clamp(0.76rem, 1.65vw, 0.96rem);
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.28;
+}
+
+.cabelo-choose-title {
+  margin: 0 0 clamp(8px, 1.2dvh, 12px);
+  font-family: var(--font-display);
+  font-size: clamp(0.82rem, 1.8vw, 1.05rem);
+  color: #fef08a;
+  letter-spacing: 0.04em;
+  text-shadow: 2px 2px 0 #06080f;
+}
+
+.cabelo-snack-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1.6vw, 14px);
+}
+
+.cabelo-snack-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(3px, 0.7dvh, 6px);
+  padding: clamp(8px, 1.3dvh, 12px) clamp(6px, 1vw, 10px);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #16142c 0%, #0d0b1a 100%);
+  border: 3px solid #06080f;
+  box-shadow: inset 0 0 0 1.5px rgba(244, 63, 94, 0.5), 4px 4px 0 #06080f;
+  color: #f8fafc;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.2s ease;
+}
+
+.cabelo-snack-card:hover:not(:disabled) {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: inset 0 0 0 2px #ffd400, 0 0 18px rgba(255, 212, 0, 0.45), 5px 7px 0 #06080f;
+}
+
+.cabelo-snack-key {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #ffd400;
+  color: #06080f;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  display: grid;
+  place-items: center;
+  border: 2px solid #06080f;
+}
+
+.cabelo-snack-card img {
+  width: clamp(58px, 13dvh, 112px);
+  height: clamp(58px, 13dvh, 112px);
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 212, 0, 0.45);
+}
+
+.cabelo-snack-title {
+  font-family: var(--font-display);
+  font-size: clamp(0.72rem, 1.5vw, 0.94rem);
+  color: #fef08a;
+  letter-spacing: 0.03em;
+}
+
+.cabelo-snack-price {
+  background: #16a34a;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: clamp(0.72rem, 1.5vw, 0.88rem);
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 2px solid #06080f;
+}
+
+.cabelo-snack-mystery {
+  font-size: clamp(0.6rem, 1.1vw, 0.72rem);
+  color: #fda4af;
+  font-weight: 800;
+}
+
+.cabelo-snack-card.is-dimmed {
+  opacity: 0.35;
+  transform: scale(0.95);
+}
+
+.cabelo-snack-card.is-picked.outcome-full_heal {
+  box-shadow: inset 0 0 0 3px #4ade80, 0 0 26px rgba(74, 222, 128, 0.8), 4px 4px 0 #06080f;
+}
+
+.cabelo-snack-card.is-picked.outcome-stomach_ache {
+  box-shadow: inset 0 0 0 3px #a3e635, 0 0 26px rgba(163, 230, 53, 0.8), 4px 4px 0 #06080f;
+}
+
+.cabelo-snack-card.is-picked.outcome-food_poisoning {
+  box-shadow: inset 0 0 0 3px #ef4444, 0 0 26px rgba(239, 68, 68, 0.9), 4px 4px 0 #06080f;
+}
+
+.cabelo-result-banner {
+  margin-top: clamp(8px, 1.3dvh, 12px);
+  padding: clamp(7px, 1.2dvh, 11px) 14px;
+  border-radius: 10px;
+  border: 3px solid #06080f;
+  text-align: center;
+}
+
+.cabelo-result-banner strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(0.92rem, 2.2vw, 1.2rem);
+  letter-spacing: 0.04em;
+}
+
+.cabelo-result-banner p {
+  margin: 2px 0 0;
+  font-size: clamp(0.72rem, 1.45vw, 0.86rem);
+  font-weight: 700;
+}
+
+.cabelo-result-banner.outcome-full_heal {
+  background: rgba(20, 83, 45, 0.94);
+  color: #bbf7d0;
+  border-color: #4ade80;
+}
+
+.cabelo-result-banner.outcome-stomach_ache {
+  background: rgba(54, 83, 20, 0.94);
+  color: #ecfccb;
+  border-color: #a3e635;
+}
+
+.cabelo-result-banner.outcome-food_poisoning {
+  background: rgba(127, 29, 29, 0.96);
+  color: #fecaca;
+  border-color: #ef4444;
+}
+
+html[data-layout-mode='mobile-portrait'] .cabelo-modal {
+  align-items: center;
+  padding-bottom: 12px;
+}
+
+html[data-layout-mode='mobile-portrait'] .cabelo-card {
+  width: 96vw;
+  padding: 10px;
+}
+
+html[data-layout-mode='mobile-portrait'] .cabelo-snack-card img {
+  width: clamp(54px, 18vw, 76px);
+  height: clamp(54px, 18vw, 76px);
+}
+
+html[data-layout-mode='mobile-landscape'] .cabelo-card {
+  width: min(95vw, 820px);
+  padding: 8px 14px;
+}
+
+html[data-layout-mode='mobile-landscape'] .cabelo-portrait {
+  width: clamp(54px, 16dvh, 76px);
+  height: clamp(54px, 16dvh, 76px);
+}
+
+html[data-layout-mode='mobile-landscape'] .cabelo-snack-card img {
+  width: clamp(46px, 14dvh, 72px);
+  height: clamp(46px, 14dvh, 72px);
+}

@@ -55,7 +55,8 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
 - **`src/data/` (Tabelas de Balanceamento Puras)**
   - `heroes.js`: Stats, combos, cooldowns, `furyLabelKey`, `skillKeys`, `touchKeys` dos 5 heróis.
   - `pets.js`: Stats e buffs dos 2 estagiários-pet (`gilbert`, `joao`).
-  - `voices.js`: Manifesto dos 28 clipes de voz em inglês (`assets/voices/*.mp3`) e das trilhas sonoras de Menu/Batalha (`assets/music/*.mp3`).
+  - `voices.js`: Manifesto dos 32 clipes de voz em inglês (`assets/voices/*.mp3`) e das trilhas sonoras de Menu/Batalha (`assets/music/*.mp3`).
+  - `cabelo.js`: Regras puras do evento único de segunda chance **Bar do Cabelo (King Dog)** (`CABELO_PRICE_BRL`, `shuffleCabeloOutcomes`, `applyCabeloOutcome`).
   - `enemies.js`: Pool regular `ENEMIES` (`field_tech`, `sales_rep`, `hr_analyst`, `gi_drone`), pool de chefes `BOSSES` (`field_supervisor`, `sales_supervisor`, `hr_manager`, `gi_boss`) e `EVENT_ENEMIES` (`lp_goblin` do evento aleatório da LP Internet), mais helpers `getEligibleEnemyPool` e `getEligibleBossPool`.
   - `stages.js`: Gerador procedural de fases (`computeStageDifficulty`, `rollEnemiesFromPool`, `rollBossFromPool`, `generateStagePlan`), escalando HP, dano, velocidade, telégrafo, recuperação, simultaneidade e pontuação por fase.
   - `arenaLayout.js`: Pool expandida de 4 mapas (`MAP_POOL`: `noc_datacenter`, `telecom_rooftop`, `fiber_street`, `olt_substation` em `2520–2640 x 780`, `floorY: 660`), `pickRandomMap` e `pickMapForRoomCode`.
@@ -84,7 +85,7 @@ O motor foi projetado sem dependências de engine externa, utilizando **Entity-C
   - `server/index.js`: Servidor HTTP + WebSocket (`ws`) servindo `dist/`, CORS, `/health`, `/api/auth/{register,login,me}`, `/api/ranking`, `/api/ranking/submit`, `/api/rooms` e upgrade `/ws`.
 
 - **`src/ui/` & `src/styles/`**
-  - `HudController.js`, `ModalController.js`, `TouchControlsController.js`, `ControlsEditorController.js`.
+  - `HudController.js`, `ModalController.js`, `CabeloEventController.js`, `TouchControlsController.js`, `ControlsEditorController.js`.
   - CSS modular em `tokens.css`, `layout.css`, `hud.css`, `modals.css`, `touch.css`.
 
 ---

@@ -82,7 +82,11 @@ export class VoiceManager {
       `${petId}_leave`,
       `${petId}_deliver`,
       'fernando_appear',
-      'fernando_vanish'
+      'fernando_vanish',
+      'cabelo_offer',
+      'cabelo_full',
+      'cabelo_sick',
+      'cabelo_dead'
     ];
     for (const id of ids) {
       if (VOICE_CLIPS[id]) this._fetchRaw(id);
@@ -154,6 +158,18 @@ export class VoiceManager {
       this.eventBus.on('sfx:npcVanish', (p) => {
         if (p?.npcId && p.npcId !== 'fernando') return;
         this.play('fernando_vanish', { priority: 'high' });
+      }),
+      this.eventBus.on('cabelo:triggerPortal', () => {
+        this.play('cabelo_offer', { priority: 'high' });
+      }),
+      this.eventBus.on('cabelo:outcome', (p) => {
+        const clipMap = {
+          full_heal: 'cabelo_full',
+          stomach_ache: 'cabelo_sick',
+          food_poisoning: 'cabelo_dead'
+        };
+        const clipId = clipMap[p?.outcome];
+        if (clipId) this.play(clipId, { priority: 'high' });
       })
     ];
 

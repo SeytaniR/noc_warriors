@@ -42,6 +42,7 @@ export function createCombat({
     },
     holdMusicTimer: 0,
     slowTimer: 0,
+    stomachAcheTimer: 0,
     stunTimer: 0,
     grapplePullTimer: 0,
     curseTimer: 0,

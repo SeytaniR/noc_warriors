@@ -375,7 +375,11 @@
     "megachipsCatch": "¡PONG!",
     "megachipsDrop": "¡TIMEOUT!",
     "megachipsWon": "¡MEGACHIPS RESUELTO! (+550 SLA)",
-    "megachipsLost": "¡MEGACHIPS CANCELÓ! (>25% PÉRDIDA)"
+    "megachipsLost": "¡MEGACHIPS CANCELÓ! (>25% PÉRDIDA)",
+    "cabeloPortal": "¡PORTAL: BAR DE CABELO!",
+    "cabeloFull": "¡BOCADILLO MILAGROSO! ¡100% HP!",
+    "cabeloSick": "¡DOLOR DE ESTÓMAGO! (50% HP / LENTO)",
+    "cabeloDead": "¡INTOXICACIÓN ALIMENTARIA!"
   },
   "pets": {
     "gilbert": {
@@ -518,6 +522,37 @@
       "q1": "¡25% de pérdida de paquetes! ¡Prioridad máxima o cancelo hoy!",
       "q2": "¡Ticket URGENTE: mi sistema se cae todo el tiempo!",
       "q3": "¡Así no se puede trabajar! ¡Me cambio de proveedor!"
+    }
+  },
+  "cabelo": {
+    "portalText": "SE ABRIÓ UNA GRIETA... BAR DE CABELO (MUNDO DEL REVÉS)",
+    "name": "CABELO",
+    "epithet": "KING DOG • MUNDO DEL REVÉS",
+    "onceTag": "ÚLTIMA OPORTUNIDAD (1×)",
+    "chooseTitle": "¡TRES BOCADILLOS IDÉNTICOS POR R$ 8 — ELIGE TU DESTINO!",
+    "snackName": "BOCADILLO #{num}",
+    "priceTag": "R$ {price},00",
+    "mysteryHint": "ORIGEN: ???",
+    "gameOverSubtitle": "¡Intoxicación alimentaria en el Bar de Cabelo! El bocadillo de R$ 8 ganó el turno...",
+    "quotes": {
+      "q0": "¿Caíste al Mundo del Revés, campeón? ¡Ocho reales el bocadillo, recién salido!",
+      "q1": "¡Bienvenido al Bar de Cabelo! ¡Elige uno y confía en la mayonesa casera!",
+      "q2": "Última salida antes del Link Down: tres iguales, solo R$ 8 cada uno.",
+      "q3": "Si no mata el hambre, mata otra cosa... broma, ¡está fresquito!"
+    },
+    "outcomes": {
+      "full_heal": {
+        "title": "¡BOCADILLO MILAGROSO! ¡100% HP!",
+        "desc": "¡Estaba fresquito! ¡Señal al 100% — de vuelta al combate!"
+      },
+      "stomach_ache": {
+        "title": "¡DOLOR DE ESTÓMAGO!",
+        "desc": "¡Vuelves con 50% de Señal y movimiento más lento por 22s!"
+      },
+      "food_poisoning": {
+        "title": "¡INTOXICACIÓN ALIMENTARIA!",
+        "desc": "La mayonesa de ayer atacó de vuelta... ¡Game Over inmediato!"
+      }
     }
   },
   "maps": {

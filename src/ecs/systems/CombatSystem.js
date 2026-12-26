@@ -328,6 +328,26 @@ export class CombatSystem {
 
       if (tHealth.current <= 0) {
         tHealth.dead = true;
+        if (world.resources?.cabeloAvailable) {
+          world.resources.cabeloAvailable = false;
+          spawnShockRing(world, tTr.x, tTr.y - 54, 210, '#e11d48', 0.65);
+          spawnSparks(world, tTr.x, tTr.y - 54, '#ff2e63', 20);
+          spawnComicPopup(
+            world,
+            tTr.x,
+            tTr.y - 140,
+            this.i18n.t('callouts.cabeloPortal'),
+            '#ff2e63',
+            28
+          );
+          this.eventBus.emit('cabelo:triggerPortal', {
+            heroId: targetId,
+            score: tPc.score,
+            bestCombo: tCombat.bestCombo,
+            enemiesDefeated: tPc.enemiesDefeated ?? 0
+          });
+          return;
+        }
         this.eventBus.emit('game:over', {
           score: tPc.score,
           bestCombo: tCombat.bestCombo,

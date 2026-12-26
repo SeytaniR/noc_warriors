@@ -15,8 +15,8 @@ import { VoiceManager } from '../src/audio/VoiceManager.js';
 import { MusicSynth } from '../src/audio/MusicSynth.js';
 import { VOICE_CLIPS, SELECT_VOICE_IDS, MUSIC_TRACKS } from '../src/data/voices.js';
 
-test('All 28 voice MP3 clips and both Menu/Battle soundtrack MP3s exist and are non-empty', () => {
-  assert.equal(Object.keys(VOICE_CLIPS).length, 28);
+test('All 32 voice MP3 clips and both Menu/Battle soundtrack MP3s exist and are non-empty', () => {
+  assert.equal(Object.keys(VOICE_CLIPS).length, 32);
   assert.equal(SELECT_VOICE_IDS.length, 7);
 
   for (const [id, relPath] of Object.entries(VOICE_CLIPS)) {

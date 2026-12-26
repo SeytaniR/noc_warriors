@@ -102,7 +102,9 @@ export class ModalController {
           ? 'lpEvent.gameOverSubtitle'
           : reason === 'megachips_lost'
             ? 'megachipsEvent.gameOverSubtitle'
-            : 'modals.gameOverSubtitle'
+            : reason === 'food_poisoning'
+              ? 'cabelo.gameOverSubtitle'
+              : 'modals.gameOverSubtitle'
       );
     }
     if (wEl) wEl.textContent = String(Math.max(1, wave));

@@ -12,6 +12,7 @@ import {
 } from '../data/arenaLayout.js';
 import { HEROES } from '../data/heroes.js';
 import { PETS, DEFAULT_PET_ID } from '../data/pets.js';
+import { applyCabeloOutcome } from '../data/cabelo.js';
 import { World } from '../ecs/World.js';
 import { createPlatform } from '../ecs/components/PlatformComponent.js';
 import { spawnComicPopup, spawnShockRing, spawnSparks } from '../factories/VfxFactory.js';
@@ -54,6 +55,7 @@ export class NocArenaScene {
     /** @type {object} Shared mutable arena reference updated atomically on map draft */
     this.activeArena = { ...NOC_ARENA };
     this.lastMapId = NOC_ARENA.id;
+    this.cabeloUsed = false;
     this.world = new World(eventBus, { arena: this.activeArena });
     this.heroId = null;
     this.petEntityId = null;
@@ -207,6 +209,8 @@ export class NocArenaScene {
 
     const mode = this.matchConfig.mode || 'solo';
     this.waveSystem.enabled = mode === 'solo' || mode === 'coop_host';
+    this.cabeloUsed = false;
+    this.world.resources.cabeloAvailable = mode === 'solo';
 
     this.remotePlayers.clear();
     this.remoteEnemies.clear();
@@ -610,6 +614,65 @@ export class NocArenaScene {
         }
       }
     }
+  }
+
+  /**
+   * Apply a chosen Bar do Cabelo (King Dog) mystery snack outcome once per run.
+   * @param {'full_heal' | 'stomach_ache' | 'food_poisoning'} outcome - Shuffled snack outcome.
+   * @returns {{ revived: boolean, reason?: string, hpAfter: number, stomachAcheSeconds: number }}
+   */
+  resolveCabeloChoice(outcome) {
+    this.cabeloUsed = true;
+    this.world.resources.cabeloAvailable = false;
+    const h = this.heroId !== null ? this.world.getComponent(this.heroId, 'health') : null;
+    const c = this.heroId !== null ? this.world.getComponent(this.heroId, 'combat') : null;
+    const tr = this.heroId !== null ? this.world.getComponent(this.heroId, 'transform') : null;
+    const pc = this.heroId !== null ? this.world.getComponent(this.heroId, 'playerControl') : null;
+    if (!h || !c || !tr || !pc) {
+      return { revived: false, reason: 'food_poisoning', hpAfter: 0, stomachAcheSeconds: 0 };
+    }
+
+    const res = applyCabeloOutcome(outcome, h, c);
+    if (outcome === 'full_heal') {
+      spawnShockRing(this.world, tr.x, tr.y - 54, 210, '#22c55e', 0.55);
+      spawnSparks(this.world, tr.x, tr.y - 54, '#ffd400', 22);
+      spawnComicPopup(
+        this.world,
+        tr.x,
+        tr.y - 150,
+        this.i18n.t('callouts.cabeloFull'),
+        '#4ade80',
+        28
+      );
+      this.eventBus.emit('sfx:upgradePick');
+    } else if (outcome === 'stomach_ache') {
+      spawnShockRing(this.world, tr.x, tr.y - 54, 185, '#a3e635', 0.55);
+      spawnSparks(this.world, tr.x, tr.y - 54, '#84cc16', 18);
+      spawnComicPopup(
+        this.world,
+        tr.x,
+        tr.y - 150,
+        this.i18n.t('callouts.cabeloSick'),
+        '#a3e635',
+        26
+      );
+      this.eventBus.emit('sfx:bombExplode');
+    } else {
+      spawnShockRing(this.world, tr.x, tr.y - 54, 220, '#ef4444', 0.6);
+      spawnSparks(this.world, tr.x, tr.y - 54, '#ef4444', 24);
+      spawnComicPopup(
+        this.world,
+        tr.x,
+        tr.y - 150,
+        this.i18n.t('callouts.cabeloDead'),
+        '#ef4444',
+        28
+      );
+      this.eventBus.emit('camera:shake', { amount: 0.45 });
+      this.eventBus.emit('sfx:bombExplode');
+    }
+    this.emitHudSnapshot();
+    return res;
   }
 
   /**

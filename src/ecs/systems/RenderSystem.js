@@ -563,6 +563,31 @@ export class RenderSystem {
         ctx.restore();
       }
 
+      // Sickly green wavy stomach-ache fumes while Cabelo snack debuff is active
+      if (combat.stomachAcheTimer > 0) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(132, 204, 22, 0.72)';
+        ctx.strokeStyle = '#06080f';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 3; i++) {
+          const px = tr.x + Math.sin(this.elapsed * 5 + i * 2.1) * 20;
+          const py = tr.y - 36 - ((this.elapsed * 34 + i * 24) % 72);
+          ctx.beginPath();
+          ctx.arc(px, py, 4.5 + Math.sin(this.elapsed * 7 + i) * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.font = '900 11px Impact, "Arial Black", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#06080f';
+        ctx.fillStyle = '#a3e635';
+        const sec = Math.ceil(combat.stomachAcheTimer);
+        ctx.strokeText(`🤢 ${sec}s`, tr.x, tr.y - 122);
+        ctx.fillText(`🤢 ${sec}s`, tr.x, tr.y - 122);
+        ctx.restore();
+      }
+
       // Towering golden Guardião da OLT (Mil Braços do GPON) silhouette during Paulo's Ultimate B
       if (combat.guardianTimer > 0) {
         const fade = Math.min(1, combat.guardianTimer * 1.4);

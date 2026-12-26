@@ -42,7 +42,12 @@ export const VOICE_CLIPS = {
   joao_deliver: './assets/voices/joao_deliver.mp3',
 
   fernando_appear: './assets/voices/fernando_appear.mp3',
-  fernando_vanish: './assets/voices/fernando_vanish.mp3'
+  fernando_vanish: './assets/voices/fernando_vanish.mp3',
+
+  cabelo_offer: './assets/voices/cabelo_offer.mp3',
+  cabelo_full: './assets/voices/cabelo_full.mp3',
+  cabelo_sick: './assets/voices/cabelo_sick.mp3',
+  cabelo_dead: './assets/voices/cabelo_dead.mp3'
 };
 
 /**

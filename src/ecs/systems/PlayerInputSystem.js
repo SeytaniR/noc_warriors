@@ -12,6 +12,7 @@ import { filipeSkills } from '../skills/filipeSkills.js';
 import { brunoSkills } from '../skills/brunoSkills.js';
 import { pauloSkills } from '../skills/pauloSkills.js';
 import { spawnSparks } from '../../factories/VfxFactory.js';
+import { CABELO_STOMACH_ACHE_SPEED_MULT } from '../../data/cabelo.js';
 
 const HERO_SKILLS = {
   cledenir: cledenirSkills,
@@ -76,6 +77,8 @@ export class PlayerInputSystem {
         combat.versatileBuffTimer > 0 ? (cfg.skills.skill2?.speedMult ?? 1.25) : 1;
       const upgradeSpeedMult = upg?.speedMult ?? 1;
       const hrSlowMult = combat.slowTimer > 0 ? 0.65 : 1;
+      const stomachSlowMult =
+        combat.stomachAcheTimer > 0 ? CABELO_STOMACH_ACHE_SPEED_MULT : 1;
       const cdMult = upg?.cooldownMult ?? 1;
 
       if (pc.dashTimer > 0) {
@@ -91,6 +94,7 @@ export class PlayerInputSystem {
           versatileMult *
           upgradeSpeedMult *
           hrSlowMult *
+          stomachSlowMult *
           swingFactor;
       } else if (!ph.grounded) {
         ph.vx *= Math.pow(0.92, dt * 60);
@@ -251,6 +255,10 @@ export class PlayerInputSystem {
 
     if (combat.slowTimer > 0) {
       combat.slowTimer = Math.max(0, combat.slowTimer - dt);
+    }
+
+    if (combat.stomachAcheTimer > 0) {
+      combat.stomachAcheTimer = Math.max(0, combat.stomachAcheTimer - dt);
     }
 
     if (chain) {

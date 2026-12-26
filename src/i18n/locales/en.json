@@ -375,7 +375,11 @@
     "megachipsCatch": "PONG!",
     "megachipsDrop": "TIMEOUT!",
     "megachipsWon": "MEGACHIPS RESOLVED! (+550 SLA)",
-    "megachipsLost": "MEGACHIPS CANCELED! (>25% LOSS)"
+    "megachipsLost": "MEGACHIPS CANCELED! (>25% LOSS)",
+    "cabeloPortal": "PORTAL: CABELO'S DINER!",
+    "cabeloFull": "MIRACLE SNACK! 100% HP!",
+    "cabeloSick": "STOMACH ACHE! (50% HP / SLOW)",
+    "cabeloDead": "FOOD POISONING!"
   },
   "pets": {
     "gilbert": {
@@ -518,6 +522,37 @@
       "q1": "25% packet loss! Escalate this right now or I cancel today!",
       "q2": "URGENT ticket: our system keeps dropping nonstop!",
       "q3": "Impossible to work like this! Moving to another ISP!"
+    }
+  },
+  "cabelo": {
+    "portalText": "A RIFT OPENED... KING DOG (THE UPSIDE DOWN)",
+    "name": "CABELO",
+    "epithet": "KING DOG • UPSIDE DOWN",
+    "onceTag": "LAST CHANCE (1×)",
+    "chooseTitle": "THREE IDENTICAL R$ 8 SNACKS — PICK YOUR FATE!",
+    "snackName": "SNACK #{num}",
+    "priceTag": "R$ {price}.00",
+    "mysteryHint": "FRESHNESS: ???",
+    "gameOverSubtitle": "Food poisoning at Cabelo's King Dog! The R$ 8 mystery snack finished you off...",
+    "quotes": {
+      "q0": "Fell into the Upside Down, champ? Eight bucks a snack, fresh out of the fryer!",
+      "q1": "Welcome to Cabelo's! Pick one and trust the homemade mayo!",
+      "q2": "Last exit before Link Down: three identical snacks, only R$ 8 each!",
+      "q3": "If it doesn't kill your hunger, well... relax, totally fresh!"
+    },
+    "outcomes": {
+      "full_heal": {
+        "title": "MIRACLE SNACK! 100% HP!",
+        "desc": "Fresh and crispy! Full 100% Signal restored — back to battle!"
+      },
+      "stomach_ache": {
+        "title": "STOMACH ACHE!",
+        "desc": "Back at 50% Signal HP with slower movement for 22s!"
+      },
+      "food_poisoning": {
+        "title": "FOOD POISONING!",
+        "desc": "Yesterday's mayo struck back... Instant Game Over!"
+      }
     }
   },
   "maps": {

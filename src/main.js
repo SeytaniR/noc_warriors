@@ -18,6 +18,7 @@ import { VoiceManager } from './audio/VoiceManager.js';
 import { NocArenaScene } from './scenes/NocArenaScene.js';
 import { HudController } from './ui/HudController.js';
 import { ModalController } from './ui/ModalController.js';
+import { CabeloEventController } from './ui/CabeloEventController.js';
 import { TouchControlsController } from './ui/TouchControlsController.js';
 import { ControlsEditorController } from './ui/ControlsEditorController.js';
 import { OnlineClient } from './net/OnlineClient.js';
@@ -40,6 +41,9 @@ const ASSET_MANIFEST = {
   fernando_portrait: './assets/fernando_portrait.png',
   giuliano_sheet: './assets/giuliano_sheet.png',
   giuliano_portrait: './assets/giuliano_portrait.png',
+  cabelo_portrait: './assets/cabelo_portrait.png',
+  kingdog_upside_down: './assets/kingdog_upside_down.png',
+  salgado_8reais: './assets/salgado_8reais.png',
   gilbert_sheet: './assets/gilbert_sheet.png',
   gilbert_portrait: './assets/gilbert_portrait.png',
   joao_sheet: './assets/joao_sheet.png',
@@ -124,6 +128,7 @@ async function bootstrap() {
     viewport,
     onlineClient
   });
+  const cabeloController = new CabeloEventController({ eventBus, i18n });
   const touchControls = new TouchControlsController(input, controlsConfig, viewport);
   const controlsEditor = new ControlsEditorController({
     eventBus,
@@ -187,6 +192,7 @@ async function bootstrap() {
 
   /** Return cleanly to Title Screen. */
   function backToMenu() {
+    cabeloController.close();
     onlineClient.leaveRoom();
     scene.setMatchConfig({ mode: 'solo' });
     scene.reset();
@@ -222,7 +228,10 @@ async function bootstrap() {
     scene.setMatchConfig({ mode: 'solo' });
     startNewGame();
   });
-  eventBus.on('ui:restartGame', startNewGame);
+  eventBus.on('ui:restartGame', () => {
+    cabeloController.close();
+    startNewGame();
+  });
   eventBus.on('ui:pauseGame', pauseGame);
   eventBus.on('ui:resumeGame', resumeGame);
   eventBus.on('ui:mainMenu', backToMenu);
@@ -274,8 +283,36 @@ async function bootstrap() {
     eventBus.emit('mentor:selectUpgrade', { upgradeId });
   });
 
+  eventBus.on('cabelo:triggerPortal', (payload) => {
+    if (gameState !== 'playing' || scene.matchConfig.mode !== 'solo') return;
+    gameState = 'cabelo';
+    gameLoop.setPaused(true);
+    input.clearAll();
+    music.setDuck('pause', true);
+    cabeloController.open(payload);
+  });
+
+  eventBus.on('cabelo:resolved', ({ outcome, deathPayload }) => {
+    if (gameState !== 'cabelo') return;
+    const res = scene.resolveCabeloChoice(outcome);
+    if (res.revived) {
+      gameState = 'playing';
+      gameLoop.setPaused(false);
+      music.setDuck('pause', false);
+      modals.show('none');
+      return;
+    }
+    eventBus.emit('game:over', {
+      score: deathPayload?.score ?? 0,
+      bestCombo: deathPayload?.bestCombo ?? 0,
+      enemiesDefeated: deathPayload?.enemiesDefeated ?? 0,
+      reason: 'food_poisoning'
+    });
+  });
+
   eventBus.on('game:over', ({ score, bestCombo, reason }) => {
     if (scene.matchConfig.mode === 'pvp') return;
+    cabeloController.close();
     gameState = 'gameover';
     gameLoop.setPaused(true);
     music.stop();
@@ -301,7 +338,15 @@ async function bootstrap() {
   modals.show('title');
   music.playTrack('menu');
   if (typeof window !== 'undefined' && window.location.search.includes('qa=1')) {
-    window.__NOC_QA__ = { scene, eventBus, modals, hud, controlsConfig, controlsEditor };
+    window.__NOC_QA__ = {
+      scene,
+      eventBus,
+      modals,
+      hud,
+      controlsConfig,
+      controlsEditor,
+      cabeloController
+    };
   }
   gameLoop.start();
 }

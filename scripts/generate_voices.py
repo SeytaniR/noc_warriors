@@ -54,6 +54,11 @@ VOICE_LINES = [
     # Mestre Fernando — Wise British NOC Archmage
     ("fernando_appear", "en-GB-ThomasNeural", "-10Hz", "-8%", "Before escalating the ticket, check the physical layer!"),
     ("fernando_vanish", "en-GB-ThomasNeural", "-10Hz", "-8%", "Ziiiiiiip!"),
+    # Cabelo — Cheeky Upside Down King Dog diner owner
+    ("cabelo_offer", "en-US-RogerNeural", "-12Hz", "-4%", "Welcome to Cabelo's King Dog! Eight reais for a mystery snack. Totally fresh... trust me, boss!"),
+    ("cabelo_full", "en-US-RogerNeural", "-12Hz", "+2%", "Jackpot! Straight out of the fryer! Full signal restored!"),
+    ("cabelo_sick", "en-US-RogerNeural", "-12Hz", "-8%", "Ooh... maybe that mayo was from yesterday. Good luck out there!"),
+    ("cabelo_dead", "en-US-RogerNeural", "-12Hz", "-10%", "Oof! Food poisoning! Blame the supplier!"),
 ]
 
 
