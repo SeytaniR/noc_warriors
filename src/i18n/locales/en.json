@@ -533,6 +533,11 @@
     "snackName": "SNACK #{num}",
     "priceTag": "R$ {price}.00",
     "mysteryHint": "FRESHNESS: ???",
+    "revealTags": {
+      "full_heal": "✓ 100% HP",
+      "stomach_ache": "⚠ STOMACH ACHE",
+      "food_poisoning": "☠ POISONED!"
+    },
     "gameOverSubtitle": "Food poisoning at Cabelo's King Dog! The R$ 8 mystery snack finished you off...",
     "quotes": {
       "q0": "Fell into the Upside Down, champ? Eight bucks a snack, fresh out of the fryer!",

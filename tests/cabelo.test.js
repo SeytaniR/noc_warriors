@@ -51,12 +51,28 @@ test('Bar do Cabelo assets (portrait, Upside Down King Dog BG, snack icon & 4 MP
   }
 });
 
-test('shuffleCabeloOutcomes always produces exactly one of each outcome', () => {
+test('shuffleCabeloOutcomes always produces exactly one of each outcome and distributes evenly', () => {
   const seeds = [() => 0.0, () => 0.49, () => 0.75, () => 0.99];
   for (const rng of seeds) {
     const shuffled = shuffleCabeloOutcomes(rng);
     assert.equal(shuffled.length, 3);
     assert.deepEqual([...shuffled].sort(), [...CABELO_OUTCOMES].sort());
+  }
+
+  // Statistical uniformity check across 3,000 runs (each slot should hold full_heal ~1/3 of the time)
+  const fullHealCounts = [0, 0, 0];
+  for (let i = 0; i < 3000; i++) {
+    const shuffled = shuffleCabeloOutcomes();
+    fullHealCounts[shuffled.indexOf('full_heal')] += 1;
+  }
+  for (const count of fullHealCounts) {
+    assert.ok(count > 850 && count < 1150, `Slot distribution skewed: ${JSON.stringify(fullHealCounts)}`);
+  }
+
+  // Consecutive anti-repeat guarantee when avoidFullHealIndex is passed
+  for (const avoid of [0, 1, 2]) {
+    const next = shuffleCabeloOutcomes(() => 0.99, avoid);
+    assert.notEqual(next.indexOf('full_heal'), avoid, 'Must not repeat full_heal on same slot');
   }
 });
 

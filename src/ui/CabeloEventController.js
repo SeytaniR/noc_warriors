@@ -7,6 +7,7 @@
 
 import {
   CABELO_PRICE_BRL,
+  defaultCryptoRng,
   pickCabeloQuoteKey,
   shuffleCabeloOutcomes
 } from '../data/cabelo.js';
@@ -21,7 +22,7 @@ export class CabeloEventController {
    * @param {import('../i18n/I18nManager.js').I18nManager} deps.i18n
    * @param {() => number} [deps.rng=Math.random]
    */
-  constructor({ eventBus, i18n, rng = Math.random }) {
+  constructor({ eventBus, i18n, rng = defaultCryptoRng }) {
     this.eventBus = eventBus;
     this.i18n = i18n;
     this.rng = rng;
@@ -38,6 +39,7 @@ export class CabeloEventController {
     this.active = false;
     this.locked = false;
     this.outcomes = [];
+    this._lastFullHealIndex = -1;
     this.quoteKey = 'cabelo.quotes.q0';
     this.lastDeathPayload = null;
     this._timers = [];
@@ -91,7 +93,8 @@ export class CabeloEventController {
     this.active = true;
     this.locked = false;
     this.lastDeathPayload = deathPayload;
-    this.outcomes = shuffleCabeloOutcomes(this.rng);
+    this.outcomes = shuffleCabeloOutcomes(this.rng, this._lastFullHealIndex);
+    this._lastFullHealIndex = this.outcomes.indexOf('full_heal');
     this.quoteKey = pickCabeloQuoteKey(this.rng);
 
     this.resultEl?.classList.add('hidden');
@@ -175,12 +178,20 @@ export class CabeloEventController {
     this.eventBus.emit('sfx:uiClick');
     this.eventBus.emit('cabelo:outcome', { outcome, index });
 
-    // Visually stamp the picked card and fade the unpicked ones
+    // Visually reveal all 3 snacks so players clearly see the true random shuffle
     this.gridEl?.classList.add('is-revealed');
     for (const card of this.gridEl?.querySelectorAll('.cabelo-snack-card') || []) {
       const cIdx = Number(card.getAttribute('data-snack-index'));
+      const cOutcome = this.outcomes[cIdx];
+      if (cOutcome) {
+        card.classList.add(`outcome-${cOutcome}`);
+        const badgeEl = card.querySelector('.cabelo-snack-mystery');
+        if (badgeEl) {
+          badgeEl.textContent = this.i18n.t(`cabelo.revealTags.${cOutcome}`);
+        }
+      }
       if (cIdx === index) {
-        card.classList.add('is-picked', `outcome-${outcome}`);
+        card.classList.add('is-picked');
       } else {
         card.classList.add('is-dimmed');
       }

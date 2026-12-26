@@ -27,15 +27,40 @@ export const CABELO_QUOTE_KEYS = Object.freeze([
 ]);
 
 /**
+ * Unbiased `[0, 1)` random value using Web Crypto when available, falling back to `Math.random`.
+ * @returns {number}
+ */
+export function defaultCryptoRng() {
+  if (typeof globalThis.crypto?.getRandomValues === 'function') {
+    const buf = new Uint32Array(1);
+    globalThis.crypto.getRandomValues(buf);
+    return buf[0] / 0x100000000;
+  }
+  return Math.random();
+}
+
+/**
  * Fisher-Yates shuffle returning the 3 mystery snack outcomes in random order.
- * @param {() => number} [rng=Math.random] - Random source in `[0, 1)`.
+ * Optionally prevents `full_heal` from landing on the exact same slot twice in a row.
+ * @param {() => number} [rng=defaultCryptoRng] - Random source in `[0, 1)`.
+ * @param {number} [avoidFullHealIndex=-1] - Optional previous `full_heal` index (`0|1|2`) to avoid repeating.
  * @returns {Array<'full_heal' | 'stomach_ache' | 'food_poisoning'>} Shuffled 3-item outcome array.
  */
-export function shuffleCabeloOutcomes(rng = Math.random) {
+export function shuffleCabeloOutcomes(rng = defaultCryptoRng, avoidFullHealIndex = -1) {
   const arr = [...CABELO_OUTCOMES];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
+  for (let attempt = 0; attempt < 6; attempt++) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    if (avoidFullHealIndex < 0 || arr.indexOf('full_heal') !== avoidFullHealIndex) {
+      return arr;
+    }
+  }
+  // Deterministic fallback rotation if custom seeded RNG kept landing on the excluded slot
+  if (avoidFullHealIndex >= 0 && arr.indexOf('full_heal') === avoidFullHealIndex) {
+    const swapIdx = (avoidFullHealIndex + 1) % arr.length;
+    [arr[avoidFullHealIndex], arr[swapIdx]] = [arr[swapIdx], arr[avoidFullHealIndex]];
   }
   return arr;
 }

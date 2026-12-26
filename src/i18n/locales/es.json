@@ -533,6 +533,11 @@
     "snackName": "BOCADILLO #{num}",
     "priceTag": "R$ {price},00",
     "mysteryHint": "ORIGEN: ???",
+    "revealTags": {
+      "full_heal": "✓ 100% HP",
+      "stomach_ache": "⚠ DOLOR ESTÓMAGO",
+      "food_poisoning": "☠ ¡INTOXICACIÓN!"
+    },
     "gameOverSubtitle": "¡Intoxicación alimentaria en el Bar de Cabelo! El bocadillo de R$ 8 ganó el turno...",
     "quotes": {
       "q0": "¿Caíste al Mundo del Revés, campeón? ¡Ocho reales el bocadillo, recién salido!",

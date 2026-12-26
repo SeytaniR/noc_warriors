@@ -533,6 +533,11 @@
     "snackName": "SALGADO #{num}",
     "priceTag": "R$ {price},00",
     "mysteryHint": "PROCEDÊNCIA: ???",
+    "revealTags": {
+      "full_heal": "✓ 100% HP",
+      "stomach_ache": "⚠ DOR DE BARRIGA",
+      "food_poisoning": "☠ INTOXICAÇÃO!"
+    },
     "gameOverSubtitle": "Intoxicação alimentar no Bar do Cabelo! O salgado de R$ 8 venceu o plantão...",
     "quotes": {
       "q0": "Caiu no Mundo Invertido, campeão? Oito conto o salgado, saiu agora!",
